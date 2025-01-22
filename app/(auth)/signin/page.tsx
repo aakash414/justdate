@@ -26,6 +26,7 @@ export default function Page() {
         throw error;
       }
     } catch (error) {
+        console.log(error);
       setIsGoogleLoading(false);
     }
   }
