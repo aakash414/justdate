@@ -1,4 +1,4 @@
-import { TypedSupabaseClient } from "../../../types/supabase/types";
+import { TypedSupabaseClient } from "@/types/supabase/types";
 import { jwtDecode, type JwtPayload } from "jwt-decode";
 
 type SupabaseJwtPayload = JwtPayload & {
@@ -9,13 +9,8 @@ type SupabaseJwtPayload = JwtPayload & {
 
 export function getUserById(client: TypedSupabaseClient, userId: string) {
   return client
-    .from("users")
-    .select(
-      `
-      id,
-      name
-    `,
-    )
+    .from("user")
+    .select("*")
     .eq("id", userId)
     .throwOnError()
     .single();
