@@ -6,7 +6,17 @@ import gsap from "gsap";
 
 gsap.registerPlugin(ScrollTrigger);
 
+
 export default function Match() {
+
+  const [profiles, setProfiles] = React.useState([
+    { name: "John Doe", age: 25 },
+    { name: "Jane Doe", age: 30 },
+    { name: "Alex Smith", age: 28 },
+    { name: "Emily Davis", age: 24 },
+    { name: "Chris Johnson", age: 32 },
+    { name: "Sophia Brown", age: 26 },
+  ]);
 
   React.useEffect(() => {
     const throttleWheel = (e: WheelEvent) => {
@@ -39,12 +49,16 @@ export default function Match() {
 
     return () => {
       window.removeEventListener('wheel', throttleWheel);
+      
+
     };
   }, []);
 
+  
+
   return (
     <div >
-    {[...Array(6)].map((_, index) => (
+      {profiles.map((profile, index) => (
         <div className="profile" key={index}>
           <Profile />
         </div>
