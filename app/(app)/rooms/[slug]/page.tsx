@@ -6,9 +6,7 @@ import gsap from "gsap";
 
 gsap.registerPlugin(ScrollTrigger);
 
-
 export default function Match() {
-
   const [profiles, setProfiles] = React.useState([
     { name: "John Doe", age: 25 },
     { name: "Jane Doe", age: 30 },
@@ -38,9 +36,17 @@ export default function Match() {
         end: "bottom top",
         snap: {
           snapTo: 1,
-          duration: { min: 0.2, max: 0.5 },
+          duration: { min: 0.3, max: 0.4 },
           delay: 0.2,
           ease: "power1.inOut",
+        },
+        onUpdate: (self) => {
+          const scale = 1 - (self.progress * 0.5); // Decrease scale as the user scrolls down
+          gsap.to(profileElement, {
+            scale: scale, // Apply scaling effect
+            ease: "power1.inOut",
+            duration: 0.2
+          });
         }
       });
 
@@ -49,15 +55,11 @@ export default function Match() {
 
     return () => {
       window.removeEventListener('wheel', throttleWheel);
-      
-
     };
   }, []);
 
-  
-
   return (
-    <div >
+    <div>
       {profiles.map((profile, index) => (
         <div className="profile" key={index}>
           <Profile />

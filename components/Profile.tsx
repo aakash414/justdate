@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Headertoggle from "./ui/Headertoggle";
+import Drawer from "./ui/Drawer";
 
 const Profile = () => {
   const images = [
@@ -11,15 +12,6 @@ const Profile = () => {
 
   const [index, setIndex] = useState(0);
   const [prevIndex, setPrevIndex] = useState(1);
-
-  // useEffect(() => {
-  //   const interval = setInterval(() => {
-  //     setPrevIndex(index);
-  //     setIndex((index + 1) % images.length);
-  //   }, 5000);
-    
-  //   return () => clearInterval(interval);
-  // }, [images.length ,index]);
 
   const handleLeftClick = () => {
     setPrevIndex(index);
@@ -58,6 +50,7 @@ const Profile = () => {
         onClick={handleRightClick}
         className="absolute top-0 right-0 h-full w-1/2 cursor-pointer bg-transparent z-50"
       />
+      <Drawer />
     </div>
   );
 };
