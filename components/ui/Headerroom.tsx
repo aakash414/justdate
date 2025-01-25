@@ -2,7 +2,7 @@ import React from 'react'
 
 const Headerroom = () => {
   return (
-    <div>Logo</div>
+    <div className='relative z-50'>Logo</div>
   )
 }
 

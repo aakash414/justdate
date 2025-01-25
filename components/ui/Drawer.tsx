@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Kmeter from './Kmeter';
 
 const Drawer = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -25,6 +26,7 @@ const Drawer = () => {
                             <p className='text-xs font-semibold'>#tag1</p>
                         </div>
                     </div>
+                    <Kmeter />
                     <div className={`overflow-hidden transition-all duration-500 ease-in-out ${isOpen ? 'max-h-[500px]' : 'max-h-0'}`}>
                         {isOpen && (
                             <div>

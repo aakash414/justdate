@@ -14,12 +14,14 @@ export default function Match() {
     { name: "Emily Davis", age: 24 },
     { name: "Chris Johnson", age: 32 },
     { name: "Sophia Brown", age: 26 },
+    { name: "Sophia Brown", age: 26 },
+
   ]);
 
   React.useEffect(() => {
     const throttleWheel = (e: WheelEvent) => {
       if (e.deltaY < 0) {
-        e.preventDefault();
+        e.preventDefault(); 
       }
     };
 
@@ -36,14 +38,14 @@ export default function Match() {
         end: "bottom top",
         snap: {
           snapTo: 1,
-          duration: { min: 0.3, max: 0.4 },
-          delay: 0.2,
-          ease: "power1.inOut",
+          duration: { min: 0.1, max: 0.2 },
+          delay: 0,
+          ease: "power1.out",
         },
         onUpdate: (self) => {
-          const scale = 1 - (self.progress * 0.5); // Decrease scale as the user scrolls down
+          const scale = 1 - (self.progress * 0.5); 
           gsap.to(profileElement, {
-            scale: scale, // Apply scaling effect
+            scale: scale,
             ease: "power1.inOut",
             duration: 0.2
           });

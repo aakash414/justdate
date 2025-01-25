@@ -2,12 +2,13 @@
 import React, { useEffect, useState } from "react";
 import Headertoggle from "./ui/Headertoggle";
 import Drawer from "./ui/Drawer";
+import Headerroom from "./ui/Headerroom";
 
 const Profile = () => {
   const images = [
     "https://images.unsplash.com/photo-1544005313-94ddf0286df2",
     "https://plus.unsplash.com/premium_photo-1664351560745-a14ed7bfee3d",
-    "https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9",
+    // "https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9",
   ]; 
 
   const [index, setIndex] = useState(0);
@@ -26,6 +27,7 @@ const Profile = () => {
 
   return (
     <div className="relative h-screen w-screen overflow-hidden">
+      <Headerroom />
       <Headertoggle size={images.length} index={index} />
       {images.map((src, i) => (
         <div
