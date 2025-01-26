@@ -25,7 +25,7 @@ export default function MessagesPage() {
 
       <div className="flex-1 overflow-auto">
         <div className="divide-y">
-          <Link href="/messages/yazmin" className="flex items-center gap-3 p-4 hover:bg-pink-100/50">
+          <Link href="messages/yazmin" className="flex items-center gap-3 p-4 hover:bg-pink-100/50">
             <Avatar className="h-12 w-12">
               <AvatarImage
                 src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/messages-chat-ZbAqMvfThAiZ2U3JRujk15oD4lv91o.png"
@@ -46,7 +46,7 @@ export default function MessagesPage() {
             </div>
           </Link>
 
-          <Link href="/messages/albina" className="flex items-center gap-3 p-4 hover:bg-pink-100/50">
+          <Link href="messages/albina" className="flex items-center gap-3 p-4 hover:bg-pink-100/50">
             <Avatar className="h-12 w-12">
               <AvatarImage src="/placeholder.svg" alt="Albina" />
               <AvatarFallback>AL</AvatarFallback>
