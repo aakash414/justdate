@@ -29,7 +29,7 @@ const Headertoggle: React.FC<HeaderToggleProps> = ({ size, index }) => {
     }, [size]);
 
     return (
-        <div className="flex gap-3 mx-6 z-50 relative mt-10">
+        <div className="flex gap-3 mx-4 z-50 relative">
             {Array.from({ length: size }, (_, i) => (
                 <div
                     key={i}
