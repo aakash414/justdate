@@ -1,8 +1,9 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Headertoggle from "./ui/Headertoggle";
 import Drawer from "./ui/Drawer";
 import Headerroom from "./ui/Headerroom";
+import Image from "next/image";
 
 const Profile = () => {
   const images = [
@@ -41,7 +42,7 @@ const Profile = () => {
               : "opacity-100 z-0"
           }`}
         >
-          <img src={src} className="object-cover h-full w-full" alt={`slide-${i}`} />
+          <Image src={src} className="object-cover h-full w-full" alt={`slide-${i}`} />
         </div>
       ))}
       <div

@@ -7,7 +7,7 @@ import gsap from "gsap";
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Match() {
-  const [profiles, setProfiles] = React.useState([
+  const profiles = [
     { name: "John Doe", age: 25 },
     { name: "Jane Doe", age: 30 },
     { name: "Alex Smith", age: 28 },
@@ -16,7 +16,7 @@ export default function Match() {
     { name: "Sophia Brown", age: 26 },
     { name: "Sophia Brown", age: 26 },
 
-  ]);
+  ]
 
   React.useEffect(() => {
     const throttleWheel = (e: WheelEvent) => {
@@ -29,7 +29,7 @@ export default function Match() {
 
     const profileElements = document.querySelectorAll(".profile");
 
-    profileElements.forEach((profileElement, index) => {
+    profileElements.forEach((profileElement) => {
       const pinTrigger = ScrollTrigger.create({
         trigger: profileElement,
         start: "top top",
@@ -41,9 +41,11 @@ export default function Match() {
           duration: { min: 0.1, max: 0.2 },
           delay: 0,
           ease: "power1.out",
+
+          
         },
         onUpdate: (self) => {
-          const scale = 1 - (self.progress * 0.5); 
+          const scale = 1 - (self.progress * 0.2); 
           gsap.to(profileElement, {
             scale: scale,
             ease: "power1.inOut",
