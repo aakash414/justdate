@@ -118,7 +118,7 @@ export function ChatContent({ username }: { username: string }) {
         </div>
       </header>
 
-      <div ref={chatContainerRef} className="flex-1 overflow-auto p-4 relative scroll-smooth">
+      <div ref={chatContainerRef} className="flex-1 overflow-auto p-4 pb-16 relative scroll-smooth">
         <div className="space-y-4">
           {Object.entries(groupMessagesByDate()).map(([date, dateMessages]) => (
             <div key={date}>
@@ -147,7 +147,7 @@ export function ChatContent({ username }: { username: string }) {
         {showScrollDown && (
           <button
             onClick={scrollToBottom}
-            className="absolute bottom-4 right-4 bg-white/90 backdrop-blur-sm shadow-lg rounded-full p-2 text-gray-600 hover:bg-white transition-all"
+            className="fixed bottom-[80px] right-4 bg-white/90 backdrop-blur-sm shadow-lg rounded-full p-2 text-gray-600 hover:bg-white transition-all z-10"
           >
             <ChevronDown className="h-6 w-6" />
           </button>
