@@ -44,7 +44,7 @@ export function ChatContent({ username }: { username: string }) {
 
   useEffect(() => {
     scrollToBottom()
-  }, [messages])
+  }, [messages, scrollToBottom])
 
   useEffect(() => {
     const chatContainer = chatContainerRef.current
@@ -128,7 +128,7 @@ export function ChatContent({ username }: { username: string }) {
                 </div>
               </div>
               {dateMessages.map((message) => (
-                <div key={message.id} className={`flex ${message.sender === "me" ? "justify-end" : "justify-start"}`}>
+                <div key={message.id} className={`flex ${message.sender === "me" ? "justify-end" : "justify-start"} mt-1`}>
                   <div
                     className={`max-w-[75%] rounded-2xl px-4 py-2 ${
                       message.sender === "me" ? "bg-[#FFC8B0] text-black" : "bg-[#FFE6E6] text-black"

@@ -1,19 +1,15 @@
 import { ChatContent } from "./chat-content"
 
-type PageProps = {
-  params: {
+type Props = {
+  params: Promise<{
     username: string
     roomid: string
-  }
+  }>
 }
 
-async function getData(username: string) {
-  // This simulates fetching data asynchronously
-  await new Promise(resolve => setTimeout(resolve, 0))
-  return { username }
-}
-
-export default async function ChatPage({ params }: PageProps) {
-  const data = await getData(params.username)
-  return <ChatContent username={data.username} />
+export default async function ChatPage(props: Props) {
+  const [{ username }] = await Promise.all([
+    props.params
+  ])
+  return <ChatContent username={username} />
 }
