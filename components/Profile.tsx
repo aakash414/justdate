@@ -21,7 +21,7 @@ const Profile = () => {
   const [showHeart, setShowHeart] = useState(false);
   const [loadedImages, setLoadedImages] = useState(new Array(images.length).fill(false));
 
-  const handleTap = (direction: any) => {
+  const handleTap = (direction: "left" | "right") => {
     const now = Date.now();
     const DOUBLE_TAP_DELAY = 300;
 

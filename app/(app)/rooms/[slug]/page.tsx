@@ -25,12 +25,12 @@ export default function Match() {
       e.preventDefault();
       setIsSwiping(true);
 
-      if (e.deltaY > 0) {
-        window.scrollBy({
-          top: window.innerHeight,
-          behavior: "smooth",
-        });
-      } 
+      // if (e.deltaY > 0) {
+      //   window.scrollBy({
+      //     top: window.innerHeight,
+      //     behavior: "smooth",
+      //   });
+      // } 
       // else {
       //   window.scrollBy({
       //     top: -window.innerHeight,
