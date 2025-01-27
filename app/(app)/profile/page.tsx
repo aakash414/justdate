@@ -86,7 +86,7 @@ export default function ProfileSetup() {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem asChild>
-              <Link href="/profile/edit">Edit Profile</Link>
+              <Link href="/app/(app)/profile/edit">Edit Profile</Link>
             </DropdownMenuItem>
             <DropdownMenuItem>Settings</DropdownMenuItem>
           </DropdownMenuContent>
@@ -102,7 +102,7 @@ export default function ProfileSetup() {
         <h2 className="mt-4 text-xl font-semibold">Ignatius</h2>
       </div>
 
-     
+
 
       {/* Action Button */}
       <div className="px-4 mt-6">

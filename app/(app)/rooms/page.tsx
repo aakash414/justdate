@@ -9,7 +9,7 @@ export default function Match() {
 
   return (
     <div className={"text-red-800"}>
-        app
+        rooms
     </div>
   );
 }

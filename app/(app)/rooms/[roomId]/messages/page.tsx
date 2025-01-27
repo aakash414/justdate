@@ -4,7 +4,7 @@ import Link from "next/link"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { ChevronLeft } from "lucide-react"  
+import { ChevronLeft } from "lucide-react"
 
 export default function MessagesPage() {
   return (
@@ -25,7 +25,7 @@ export default function MessagesPage() {
 
       <div className="flex-1 overflow-auto">
         <div className="divide-y">
-          <Link href="/rooms/1/messages/yazmin" className="flex items-center gap-3 p-4 hover:bg-pink-100/50">
+          <Link href="/app/(app)/rooms/[roomId]/messages/yazmin" className="flex items-center gap-3 p-4 hover:bg-pink-100/50">
             <Avatar className="h-12 w-12">
               <AvatarImage
                 src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/messages-chat-ZbAqMvfThAiZ2U3JRujk15oD4lv91o.png"
@@ -46,7 +46,7 @@ export default function MessagesPage() {
             </div>
           </Link>
 
-          <Link href="/rooms/1/messages/albina" className="flex items-center gap-3 p-4 hover:bg-pink-100/50">
+          <Link href="/app/(app)/rooms/[roomId]/messages/albina" className="flex items-center gap-3 p-4 hover:bg-pink-100/50">
             <Avatar className="h-12 w-12">
               <AvatarImage src="/placeholder.svg" alt="Albina" />
               <AvatarFallback>AL</AvatarFallback>
