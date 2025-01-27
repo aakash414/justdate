@@ -67,7 +67,7 @@ const Profile = () => {
   };
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden">
+    <div className="relative h-dvh w-screen overflow-hidden">
       <Headerroom />
       <Headertoggle size={images.length} index={index} />
       {images.map((src, i) => (

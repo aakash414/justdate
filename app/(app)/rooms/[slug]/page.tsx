@@ -20,30 +20,45 @@ export default function Match() {
   const [isSwiping, setIsSwiping] = useState(false);
 
   React.useEffect(() => {
-    const throttleWheel = (e: WheelEvent) => {
-      if (isSwiping) return; 
+    let touchStartY = 0;
+    let touchEndY = 0;
+
+    const throttleTouchMove = (e: TouchEvent) => {
+      if (isSwiping) return;
       e.preventDefault();
-      setIsSwiping(true);
 
-      // if (e.deltaY > 0) {
-      //   window.scrollBy({
-      //     top: window.innerHeight,
-      //     behavior: "smooth",
-      //   });
-      // } 
-      // else {
-      //   window.scrollBy({
-      //     top: -window.innerHeight,
-      //     behavior: "smooth",
-      //   });
-      // }
+      touchEndY = e.touches[0].clientY;
 
-      setTimeout(() => {
-        setIsSwiping(false);
-      }, 2000);
+      if (touchStartY === 0) {
+        touchStartY = touchEndY;
+        return;
+      }
+
+      const deltaY = touchEndY - touchStartY;
+
+      if (Math.abs(deltaY) > 30) {
+        setIsSwiping(true);
+
+        if (deltaY < 0) {
+          window.scrollBy({
+            top: window.innerHeight,
+            behavior: "smooth",
+          });
+        } 
+        else {
+          window.scrollBy({
+            top: -window.innerHeight,
+            behavior: "smooth",
+          });
+        }
+
+        setTimeout(() => {
+          setIsSwiping(false);
+        }, 1000);
+      }
     };
 
-    window.addEventListener('wheel', throttleWheel, { passive: false });
+    window.addEventListener('touchmove', throttleTouchMove, { passive: false });
 
     const profileElements = document.querySelectorAll(".profile");
 
@@ -54,12 +69,12 @@ export default function Match() {
         end: "bottom top",
         snap: {
           snapTo: 1,
-          duration: { min: 0.1, max: 0.8 },
+          duration: { min: 0.2, max: 0.3 },
           delay: 0,
           ease: "power4.out",
         },
         onUpdate: (self) => {
-          const scale = 1 - (self.progress * 0.3);
+          const scale = 1 - (self.progress * 0.2);
           gsap.to(profileElement, {
             scale: scale,
             ease: "power1.inOut",
@@ -72,7 +87,7 @@ export default function Match() {
     });
 
     return () => {
-      window.removeEventListener('wheel', throttleWheel);
+      window.removeEventListener('touchmove', throttleTouchMove);
     };
   }, [isSwiping]);
 

@@ -23,7 +23,7 @@ const Drawer = () => {
         <div>
             <div
                 onClick={() => setIsOpen(!isOpen)}
-                className={`absolute z-[100] bottom-0 left-0 w-full bg-[#F7EAEE] shadow-lg rounded-t-2xl py-5 transition-all duration-500 ease-in-out ${isOpen ? 'min-h-[500px]' : 'min-h-0'}`}
+                className={`absolute z-[100] bottom-0 left-0 w-full bg-[#F7EAEE] shadow-lg rounded-t-2xl py-6 transition-all duration-500 ease-in-out max-h-dvh ${isOpen ? 'min-h-[500px]' : 'min-h-0'}`}
             >
                 <div className="flex flex-col px-6 gap-3">
                     <div className="flex justify-center items-center h-1 w-10 mx-auto rounded-full bg-[#B7ABB5]"></div>
@@ -32,22 +32,21 @@ const Drawer = () => {
                         <span className="text-base font-semibold">•</span>
                         <p className="text-base font-normal font-sans">21</p>
                     </div>
-                    <div className='flex flex-row gap-3 '>
-                        <div className='flex flex-row bg-[#FFFCF9] rounded-full p-2'>
-                            <p className='text-base font-normal'>👩‍🎓</p>
-                            <p className='text-base font-normal !font-sans'>Singer</p>
+                    <div className='flex flex-row gap-2'>
+                        <div className='flex flex-row bg-[#FFFCF9] rounded-full px-4 py-2 gap-1'>
+                            <p className='text-sm font-normal'>👩‍🎓</p>
+                            <p className='text-sm font-normal !font-sans'>Singer</p>
                         </div>
-                        <div className='flex flex-row bg-[#FFFCF9] rounded-full p-2'>
-                            <p className='text-base font-normal'>👩‍🎓</p>
-                            <p className='text-base font-normal'>Model</p>
+                        <div className='flex flex-row bg-[#FFFCF9] rounded-full px-4 py-2 gap-1'>
+                            <p className='text-sm font-normal'>👩‍🎓</p>
+                            <p className='text-sm font-normal'>Model</p>
                         </div>
                     </div>
                     <Kmeter />
                     {isOpen && (
                         <div className={`overflow-hidden transition-all duration-10000 ease-in-out ${isOpen ? 'h-auto opacity-100' : 'h-0 opacity-0'}`}>
-                            <div className='flex flex-col gap-6 justify-between text-base font-normal !font-sans'>
+                            <div className='flex flex-col gap-6 justify-between text-sm font-normal !font-sans'>
                                 <div>
-                                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam nec purus nec enim facilisis tristique</p>
                                     <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam nec purus nec enim facilisis tristique</p>
                                     <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam nec purus nec enim facilisis tristique</p>
                                     <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam nec purus nec enim facilisis tristique</p>
