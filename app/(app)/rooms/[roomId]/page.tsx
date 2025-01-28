@@ -69,7 +69,7 @@ export default function Match() {
         onTouchMove={handleTouchMove}
       >
         {DUMMY_DATA.map((item, index) => (
-          <div key={`${item.id}-${index}`} className="h-full w-full snap-start">
+          <div key={`-${index}`} className="h-full w-full snap-start">
             <FeedCard />
           </div>
         ))}

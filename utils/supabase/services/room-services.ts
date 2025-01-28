@@ -86,7 +86,7 @@ export async function getAllRoomsForCurrentUser(client: TypedSupabaseClient) {
 
   console.log("roomQuery", roomQuery.data);
 
-  let rooms = [];
+  const rooms = [];
 
   for (let i = 0; i < roomQuery.data.length; i++) {
     const room = await getRoomDetailsById(client, {
@@ -134,7 +134,7 @@ export async function getRoomFeed(
     throw new Error("Error fetching room users");
   }
 
-  let users = [];
+  const users = [];
 
   for (let i = 0; i < roomUserQuery.data.length; i++) {
     const user = await client

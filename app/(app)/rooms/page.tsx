@@ -5,7 +5,7 @@ import { RoomCard } from "@/components/room/room-card";
 
 const rooms = [
   {
-    id: 1,
+    id: "1",
     image:
       "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-wjHquXEYTRKGgFKGxryLuJAFaHm8CN.png",
     date: "14th Aug",
@@ -13,39 +13,25 @@ const rooms = [
     subtitle: "The dating co",
   },
   {
-    id: 2,
+    id: "2",
     image: "/placeholder.svg?height=200&width=400",
     date: "15th Aug",
     title: "Coffee Date",
     subtitle: "Casual meetup",
   },
   {
-    id: 3,
+    id: "3",
     image: "/placeholder.svg?height=200&width=400",
     date: "16th Aug",
     title: "Dinner Plans",
     subtitle: "Fine dining",
   },
   {
-    id: 4,
+    id: "4",
     image: "/placeholder.svg?height=200&width=400",
     date: "17th Aug",
     title: "Movie Night",
     subtitle: "Entertainment",
-  },
-  {
-    id: 5,
-    image: "/placeholder.svg?height=200&width=400",
-    date: "18th Aug",
-    title: "Beach Walk",
-    subtitle: "Outdoor activity",
-  },
-  {
-    id: 6,
-    image: "/placeholder.svg?height=200&width=400",
-    date: "19th Aug",
-    title: "Art Gallery",
-    subtitle: "Cultural experience",
   },
 ];
 
@@ -77,9 +63,10 @@ export default function Match() {
       <main className="pt-16 px-4 py-6">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {rooms.map((date) => (
+            {rooms.map((date, index) => (
               <RoomCard
-                key={date.id}
+                key={index}
+                id={date.id}
                 image={date.image}
                 date={date.date}
                 title={date.title}
