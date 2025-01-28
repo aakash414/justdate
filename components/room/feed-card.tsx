@@ -6,7 +6,7 @@ import Headerroom from "../ui/Headerroom";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 
-const FeedCard = () => {
+export const FeedCard = () => {
   const images = [
     "https://plus.unsplash.com/premium_photo-1664351560745-a14ed7bfee3d",
     "https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9",
@@ -86,9 +86,7 @@ const FeedCard = () => {
           }`}
         >
           {!loadedImages[i] && (
-            <div className="absolute inset-0 flex items-center justify-center bg-gray-300 animate-pulse">
-              <div className="w-1/2 h-1/2 bg-gray-400 rounded-lg"></div>
-            </div>
+            <div className="absolute inset-0 flex items-center justify-center bg-gray-300 animate-pulse" />
           )}
           <Image
             src={src}
@@ -129,5 +127,3 @@ const FeedCard = () => {
     </div>
   );
 };
-
-export default FeedCard;
