@@ -1,15 +1,12 @@
-"use client"
-import {useGetUserById} from "@/hooks/user-hook";
+"use client";
 
 export default function Home() {
+  // const supabase = useSupabaseBrowser();
+  //
+  // useEffect(() => {
+  //   // console.log(addUserToRoom(supabase, {inviteCode: "ROOM456"}))
+  //   getAllRoomsForCurrentUser(supabase);
+  // }, []);
 
-    const {data} = useGetUserById("021203e2-304f-4518-a4e0-09d3939b6e03");
-
-    console.log({data})
-
-  return (
-    <div className={"text-red-800"}>
-        app
-    </div>
-  );
+  return <div className={"text-red-800"}>app</div>;
 }

@@ -7,11 +7,14 @@ type SupabaseJwtPayload = JwtPayload & {
   };
 };
 
-export function getUserById(client: TypedSupabaseClient, userId: string) {
+export function getUserById(
+  client: TypedSupabaseClient,
+  data: { userId: string },
+) {
   return client
     .from("user")
     .select("*")
-    .eq("id", userId)
+    .eq("id", data.userId)
     .throwOnError()
     .single();
 }

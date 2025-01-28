@@ -16,5 +16,5 @@ export function useGetCurrentUser() {
 
 export function useGetUserById(id: string) {
   const supabase = useSupabaseBrowser();
-  return usePostgrestQuery(getUserById(supabase, id));
+  return usePostgrestQuery(getUserById(supabase, {userId: id}));
 }

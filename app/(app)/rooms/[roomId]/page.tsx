@@ -1,13 +1,9 @@
 "use client";
-import Profile from "@/components/Profile";
-import React, { useState } from "react";
-import ScrollTrigger from 'gsap/ScrollTrigger';
-import gsap from "gsap";
-
-gsap.registerPlugin(ScrollTrigger);
+import React, { useEffect, useRef, useState } from "react";
+import { FeedCard } from "@/components/room/feed-card";
 
 export default function Match() {
-  const profiles = [
+  const DUMMY_DATA = [
     { name: "John Doe", age: 25 },
     { name: "Jane Doe", age: 30 },
     { name: "Alex Smith", age: 28 },
@@ -17,87 +13,67 @@ export default function Match() {
     { name: "Sophia Brown", age: 26 },
   ];
 
-  const [isSwiping, setIsSwiping] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const feedRef = useRef<HTMLDivElement>(null);
+  const [dragStart, setDragStart] = useState(0);
 
-  React.useEffect(() => {
-    let touchStartY = 0;
-    let touchEndY = 0;
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setDragStart(e.touches[0].clientY);
+  };
 
-    const throttleTouchMove = (e: TouchEvent) => {
-      if (isSwiping) return;
-      e.preventDefault();
+  const handleTouchMove = (e: React.TouchEvent) => {
+    const touchY = e.touches[0].clientY;
+    const deltaY = touchY - dragStart;
 
-      touchEndY = e.touches[0].clientY;
-
-      if (touchStartY === 0) {
-        touchStartY = touchEndY;
-        return;
+    if (Math.abs(deltaY) > 50) {
+      if (deltaY < 0) {
+        setCurrentIndex((prevIndex) =>
+          Math.min(prevIndex + 1, DUMMY_DATA.length - 1),
+        );
+      } else {
+        setCurrentIndex((prevIndex) => Math.max(prevIndex - 1, 0));
       }
+      setDragStart(touchY);
+    }
+  };
 
-      const deltaY = touchEndY - touchStartY;
+  const handleScroll = () => {
+    if (feedRef.current) {
+      const { scrollTop, scrollHeight, clientHeight } = feedRef.current;
+      const scrollPercentage =
+        (scrollTop / (scrollHeight - clientHeight)) * 100;
 
-      if (Math.abs(deltaY) > 30) {
-        setIsSwiping(true);
-
-        if (deltaY < 0) {
-          window.scrollBy({
-            top: window.innerHeight,
-            behavior: "smooth",
-          });
-        } 
-        else {
-          window.scrollBy({
-            top: -window.innerHeight,
-            behavior: "smooth",
-          });
-        }
-
-        setTimeout(() => {
-          setIsSwiping(false);
-        }, 1000);
+      if (scrollPercentage > 80 && currentIndex < DUMMY_DATA.length - 1) {
+        setCurrentIndex((prevIndex) => prevIndex + 1);
+      } else if (scrollPercentage < 20 && currentIndex > 0) {
+        setCurrentIndex((prevIndex) => prevIndex - 1);
       }
-    };
+    }
+  };
 
-    window.addEventListener('touchmove', throttleTouchMove, { passive: false });
-
-    const profileElements = document.querySelectorAll(".profile");
-
-    profileElements.forEach((profileElement) => {
-      const pinTrigger = ScrollTrigger.create({
-        trigger: profileElement,
-        start: "top top",
-        end: "bottom top",
-        snap: {
-          snapTo: 1,
-          duration: { min: 0.2, max: 0.3 },
-          delay: 0,
-          ease: "power4.out",
-        },
-        onUpdate: (self) => {
-          const scale = 1 - (self.progress * 0.2);
-          gsap.to(profileElement, {
-            scale: scale,
-            ease: "power1.inOut",
-            duration: 0.2
-          });
-        }
-      });
-
-      return () => pinTrigger.kill();
-    });
-
-    return () => {
-      window.removeEventListener('touchmove', throttleTouchMove);
-    };
-  }, [isSwiping]);
+  useEffect(() => {
+    const feedElement = feedRef.current;
+    if (feedElement) {
+      feedElement.addEventListener("scroll", handleScroll);
+      return () => feedElement.removeEventListener("scroll", handleScroll);
+    }
+  }, [handleScroll]);
 
   return (
-    <div className="bg-black">
-      {profiles.map((profile, index) => (
-        <div className="profile rounded-xl overflow-hidden" key={index}>
-          <Profile />
-        </div>
-      ))}
+    <div className="h-screen w-full bg-black overflow-hidden">
+      <div
+        ref={feedRef}
+        className="h-full overflow-y-auto snap-y snap-mandatory"
+        style={{ scrollSnapType: "y mandatory" }}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+      >
+        {DUMMY_DATA.map((item, index) => (
+          <div key={`-${index}`} className="h-full w-full snap-start">
+            <FeedCard />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

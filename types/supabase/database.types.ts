@@ -219,7 +219,7 @@ export type Database = {
           date_of_birth: string
           email: string
           gender: Database["public"]["Enums"]["gender"]
-          id?: string
+          id: string
           name: string
           updated_at?: string
         }
@@ -273,7 +273,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      execute_sql: {
+        Args: {
+          query: string
+          params: Json
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       gender: "MALE" | "FEMALE"
