@@ -7,28 +7,28 @@ const rooms = [
   {
     id: "1",
     image:
-      "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-wjHquXEYTRKGgFKGxryLuJAFaHm8CN.png",
+      "https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9",
     date: "14th Aug",
     title: "Kaathal",
     subtitle: "The dating co",
   },
   {
     id: "2",
-    image: "/placeholder.svg?height=200&width=400",
+    image: "https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9",
     date: "15th Aug",
     title: "Coffee Date",
     subtitle: "Casual meetup",
   },
   {
     id: "3",
-    image: "/placeholder.svg?height=200&width=400",
+    image: "https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9",
     date: "16th Aug",
     title: "Dinner Plans",
     subtitle: "Fine dining",
   },
   {
     id: "4",
-    image: "/placeholder.svg?height=200&width=400",
+    image: "https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9",
     date: "17th Aug",
     title: "Movie Night",
     subtitle: "Entertainment",
