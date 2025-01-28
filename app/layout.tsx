@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Open_Sans, Poppins } from "next/font/google";
 import "./globals.css";
 import { QueryClientProvider } from "@/providers/CustomQueryClientProvider";
 import {Suspense} from "react";
+import { ThemeProvider } from "@/lib/ThemeContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -41,9 +42,11 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${opensans.variable} ${poppins.variable} antialiased`}
       >
+        <ThemeProvider>
       <Suspense> {/*todo: */}
         <QueryClientProvider>{children}</QueryClientProvider>
       </Suspense>
+      </ThemeProvider>
       </body>
     </html>
   );

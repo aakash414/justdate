@@ -3,7 +3,7 @@ import type { CustomMiddleware } from "./chain";
 import { createServerClient } from "@supabase/ssr";
 import { getUserRole } from "@/utils/supabase/get-user-role";
 
-const publicRoutes = [/^\/signin/, /^\/auth\/callback/];
+const publicRoutes = [/^\/signin/, /^\/auth\/callback/, /^\/$/];
 
 const adminRoutes = [/^\/dashboard/];
 
