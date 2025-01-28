@@ -2,27 +2,39 @@
 
 import { motion } from "framer-motion";
 
-const floatingAnimation = {
-  initial: { y: 0 },
-  animate: {
-    y: [-10, 10, -10],
-    transition: {
-      duration: 6,
-      repeat: Infinity,
-      ease: "easeInOut",
-    },
-  },
-};
+// const floatingAnimation = {
+//   initial: { y: 0 },
+//   animate: {
+//     y: [-10, 10, -10],
+//     transition: {
+//       duration: 6,
+//       repeat: Infinity,
+//       ease: "easeInOut",
+//     },
+//   },
+// };
 
 export const Hero = () => {
   return (
     <section className="relative min-h-screen overflow-hidden bg-gradient-to-br from-primary-50 via-secondary-50 to-navy-50">
       {/* Valentine&apos;s Day Theme Pattern */}
       <div className="absolute inset-0 opacity-10">
-        <svg className="w-full h-full" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <pattern id="hearts" width="10" height="10" patternUnits="userSpaceOnUse">
-            <path d="M5,3 C5,2 4,1 3,1 C1,1 0,3 0,3 C0,3 1,5 3,5 C4,5 5,4 5,3" 
-                  fill="currentColor" className="text-primary-300"/>
+        <svg
+          className="w-full h-full"
+          viewBox="0 0 100 100"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <pattern
+            id="hearts"
+            width="10"
+            height="10"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M5,3 C5,2 4,1 3,1 C1,1 0,3 0,3 C0,3 1,5 3,5 C4,5 5,4 5,3"
+              fill="currentColor"
+              className="text-primary-300"
+            />
           </pattern>
           <rect width="100" height="100" fill="url(#hearts)" />
         </svg>
@@ -43,7 +55,9 @@ export const Hero = () => {
             Host Magical Dating Events at Your Community
           </h1>
           <p className="text-lg md:text-xl text-navy-700 mb-8">
-            Create unforgettable connections this Valentine&apos;s season. The perfect platform for colleges and organizations to host memorable dating events.
+            Create unforgettable connections this Valentine&apos;s season. The
+            perfect platform for colleges and organizations to host memorable
+            dating events.
           </p>
 
           {/* CTA Buttons */}
@@ -52,7 +66,7 @@ export const Hero = () => {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="bg-gradient-to-r from-primary-500 to-secondary-500 text-white px-8 py-4 rounded-full font-semibold text-lg shadow-lg hover:shadow-xl transition-shadow"
-              onClick={() => window.location.href = '/host'}
+              onClick={() => (window.location.href = "/host")}
             >
               Host an Event
             </motion.button>
@@ -60,7 +74,7 @@ export const Hero = () => {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="bg-white text-navy-800 px-8 py-4 rounded-full font-semibold text-lg shadow-lg hover:shadow-xl transition-shadow border-2 border-navy-100"
-              onClick={() => window.location.href = '/join'}
+              onClick={() => (window.location.href = "/join")}
             >
               Join Events
             </motion.button>

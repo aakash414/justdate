@@ -3,7 +3,6 @@
 import Link from "next/link";
 import Logo from "../ui/Logo";
 import { motion } from "framer-motion";
-import { useTheme } from "@/lib/ThemeContext";
 import { cn } from "@/lib/utils";
 
 const footerLinks = {
@@ -24,8 +23,6 @@ const socialLinks = [
 ];
 
 export const Footer = () => {
-  const { currentTheme } = useTheme();
-
   return (
     <footer className="bg-navy-50 border-t border-navy-100">
       <div className="container mx-auto px-4 sm:px-6 py-12">
@@ -36,7 +33,8 @@ export const Footer = () => {
             <div className="max-w-xs mx-auto md:mx-0">
               <Logo size={45} />
               <p className="mt-4 text-navy-600">
-                Connecting visionary founders to build the next generation of world-changing startups.
+                Connecting visionary founders to build the next generation of
+                world-changing startups.
               </p>
               {/* Social Links */}
               <div className="flex gap-4 mt-6 justify-center md:justify-start">
@@ -63,7 +61,9 @@ export const Footer = () => {
               {/* Links Sections */}
               {Object.entries(footerLinks).map(([title, links]) => (
                 <div key={title} className="text-center md:text-left">
-                  <h3 className="font-display font-bold text-navy-800 mb-4">{title}</h3>
+                  <h3 className="font-display font-bold text-navy-800 mb-4">
+                    {title}
+                  </h3>
                   <ul className="space-y-3">
                     {links.map((link) => (
                       <li key={link.name}>
@@ -71,7 +71,7 @@ export const Footer = () => {
                           href={link.href}
                           className={cn(
                             "text-navy-600 hover:text-pink-600 transition-colors",
-                            "block w-full text-center md:text-left"
+                            "block w-full text-center md:text-left",
                           )}
                         >
                           {link.name}
