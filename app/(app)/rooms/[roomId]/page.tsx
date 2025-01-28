@@ -1,11 +1,6 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import ScrollTrigger from "gsap/ScrollTrigger";
-import gsap from "gsap";
-import FeedCard from "@/components/room/feed-card";
-import { PanInfo } from "framer-motion";
-
-gsap.registerPlugin(ScrollTrigger);
+import { FeedCard } from "@/components/room/feed-card";
 
 export default function Match() {
   const DUMMY_DATA = [
@@ -19,24 +14,8 @@ export default function Match() {
   ];
 
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [expandedBio, setExpandedBio] = useState(false);
-  const [likeAnimation, setLikeAnimation] = useState(false);
   const feedRef = useRef<HTMLDivElement>(null);
   const [dragStart, setDragStart] = useState(0);
-
-  const handleDragEnd = (
-    event: MouseEvent | TouchEvent | PointerEvent,
-    info: PanInfo,
-  ) => {
-    const dragDistance = info.offset.y;
-    const dragThreshold = 50;
-
-    if (dragDistance < -dragThreshold) {
-      setExpandedBio(true);
-    } else if (dragDistance > dragThreshold) {
-      setExpandedBio(false);
-    }
-  };
 
   const handleTouchStart = (e: React.TouchEvent) => {
     setDragStart(e.touches[0].clientY);
@@ -78,14 +57,7 @@ export default function Match() {
       feedElement.addEventListener("scroll", handleScroll);
       return () => feedElement.removeEventListener("scroll", handleScroll);
     }
-  }, [handleScroll]); // Added handleScroll to dependencies
-
-  const currentItem = DUMMY_DATA[currentIndex];
-
-  const handleLike = () => {
-    setLikeAnimation(true);
-    setTimeout(() => setLikeAnimation(false), 1000);
-  };
+  }, [handleScroll]);
 
   return (
     <div className="h-screen w-full bg-black overflow-hidden">
