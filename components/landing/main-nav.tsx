@@ -4,7 +4,10 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Logo } from "@/components/ui/Logo";
 import { useTheme } from "@/lib/ThemeContext";
-import { useGetUserById } from "@/hooks/user-hook";
+import { useGetCurrentUser } from "@/hooks/user-hook";
+import { useState } from "react";
+import useSupabaseBrowser from "@/utils/supabase/browser-client";
+import { useSearchParams } from "next/navigation";
 
 const navConfig = {
   pink: {
@@ -25,14 +28,40 @@ const navConfig = {
 };
 
 export const MainNav = () => {
+  const [isGoogleLoading, setIsGoogleLoading] = useState<boolean>(false);
+  const supabase = useSupabaseBrowser();
+  const searchParams = useSearchParams();
+  const next = searchParams.get("next");
   const { currentTheme } = useTheme();
   const themeKey = currentTheme as keyof typeof navConfig;
   const config = navConfig[themeKey];
-  const { data } = useGetUserById("021203e2-304f-4518-a4e0-09d3939b6e03");
-  console.log("data", data);
+  const { data } = useGetCurrentUser();
+  const isAuthenticated = data?.session;
+  console.log(data);
 
   const colorClass = currentTheme;
   const secondaryColorClass = currentTheme.replace("primary", "secondary");
+
+  async function signInWithGoogle() {
+    setIsGoogleLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback${
+            next ? `?next=${encodeURIComponent(next)}` : ""
+          }`,
+        },
+      });
+
+      if (error) {
+        throw error;
+      }
+    } catch (error) {
+      console.log(error);
+      setIsGoogleLoading(false);
+    }
+  }
 
   return (
     <motion.header
@@ -60,14 +89,15 @@ export const MainNav = () => {
             whileTap={{ scale: 0.95 }}
             className={`bg-gradient-to-r from-${colorClass}-500 to-${secondaryColorClass}-500 text-${secondaryColorClass}-100 px-4 py-2 rounded-full font-semibold text-sm shadow-sm hover:shadow-md transition-shadow blue-primart`}
             onClick={() => {
-              if (data) {
+              if (isAuthenticated) {
                 window.location.href = "rooms";
               } else {
-                window.location.href = "signin";
+                signInWithGoogle();
               }
             }}
+            disabled={isGoogleLoading}
           >
-            {data ? "Rooms" : "Login"}
+            {isAuthenticated ? "Rooms" : "Login"}
           </motion.button>
         </div>
       </div>
