@@ -1,14 +1,13 @@
 "use client";
-import React, { useState, useRef } from "react";
+import React, { useRef, useState } from "react";
 import Headertoggle from "../ui/Headertoggle";
-import Drawer from "../ui/Drawer";
+import { FeedDrawer } from "./feed-drawer";
 import Headerroom from "../ui/Headerroom";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 
 const FeedCard = () => {
   const images = [
-    "https://images.unsplash.com/photo-1544005313-94ddf0286df2",
     "https://plus.unsplash.com/premium_photo-1664351560745-a14ed7bfee3d",
     "https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9",
     "https://plus.unsplash.com/premium_photo-1664351560745-a14ed7bfee3d",
@@ -19,7 +18,9 @@ const FeedCard = () => {
   const lastTap = useRef(0);
   const doubleTapDetected = useRef(false);
   const [showHeart, setShowHeart] = useState(false);
-  const [loadedImages, setLoadedImages] = useState(new Array(images.length).fill(false));
+  const [loadedImages, setLoadedImages] = useState(
+    new Array(images.length).fill(false),
+  );
 
   const handleTap = (direction: "left" | "right") => {
     const now = Date.now();
@@ -29,7 +30,10 @@ const FeedCard = () => {
       doubleTapDetected.current = true;
       setShowHeart(true);
       setTimeout(() => {
-        window.scrollTo({ top: window.scrollY + window.innerHeight, behavior: "smooth" });
+        window.scrollTo({
+          top: window.scrollY + window.innerHeight,
+          behavior: "smooth",
+        });
         setShowHeart(false);
       }, 600);
     } else {
@@ -77,8 +81,8 @@ const FeedCard = () => {
             index === i
               ? "opacity-100 z-20"
               : prevIndex === i
-              ? "opacity-0 z-30"
-              : "opacity-100 z-0"
+                ? "opacity-0 z-30"
+                : "opacity-100 z-0"
           }`}
         >
           {!loadedImages[i] && (
@@ -121,8 +125,7 @@ const FeedCard = () => {
           </motion.div>
         )}
       </AnimatePresence>
-
-      <Drawer />
+      <FeedDrawer />
     </div>
   );
 };
