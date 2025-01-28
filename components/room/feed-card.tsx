@@ -1,12 +1,12 @@
 "use client";
 import React, { useState, useRef } from "react";
-import Headertoggle from "./ui/Headertoggle";
-import Drawer from "./ui/Drawer";
-import Headerroom from "./ui/Headerroom";
+import Headertoggle from "../ui/Headertoggle";
+import Drawer from "../ui/Drawer";
+import Headerroom from "../ui/Headerroom";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 
-const Profile = () => {
+const FeedCard = () => {
   const images = [
     "https://images.unsplash.com/photo-1544005313-94ddf0286df2",
     "https://plus.unsplash.com/premium_photo-1664351560745-a14ed7bfee3d",
@@ -127,4 +127,4 @@ const Profile = () => {
   );
 };
 
-export default Profile;
+export default FeedCard;

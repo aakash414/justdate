@@ -1,8 +1,8 @@
 "use client";
-import Profile from "@/components/Profile";
 import React, { useState } from "react";
-import ScrollTrigger from 'gsap/ScrollTrigger';
+import ScrollTrigger from "gsap/ScrollTrigger";
 import gsap from "gsap";
+import FeedCard from "@/components/room/feed-card";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -44,8 +44,7 @@ export default function Match() {
             top: window.innerHeight,
             behavior: "smooth",
           });
-        } 
-        else {
+        } else {
           window.scrollBy({
             top: -window.innerHeight,
             behavior: "smooth",
@@ -58,7 +57,7 @@ export default function Match() {
       }
     };
 
-    window.addEventListener('touchmove', throttleTouchMove, { passive: false });
+    window.addEventListener("touchmove", throttleTouchMove, { passive: false });
 
     const profileElements = document.querySelectorAll(".profile");
 
@@ -74,20 +73,20 @@ export default function Match() {
           ease: "power4.out",
         },
         onUpdate: (self) => {
-          const scale = 1 - (self.progress * 0.2);
+          const scale = 1 - self.progress * 0.2;
           gsap.to(profileElement, {
             scale: scale,
             ease: "power1.inOut",
-            duration: 0.2
+            duration: 0.2,
           });
-        }
+        },
       });
 
       return () => pinTrigger.kill();
     });
 
     return () => {
-      window.removeEventListener('touchmove', throttleTouchMove);
+      window.removeEventListener("touchmove", throttleTouchMove);
     };
   }, [isSwiping]);
 
@@ -95,7 +94,7 @@ export default function Match() {
     <div className="bg-black">
       {profiles.map((profile, index) => (
         <div className="profile rounded-xl overflow-hidden" key={index}>
-          <Profile />
+          <FeedCard />
         </div>
       ))}
     </div>

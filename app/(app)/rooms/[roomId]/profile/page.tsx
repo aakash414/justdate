@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
-import { ProgressMeter } from "@/components/progress-meter"
+import { ProgressMeter } from "@/components/profile/progress-meter"
 import Image from "next/image"
 
 interface ImageData {

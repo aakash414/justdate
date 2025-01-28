@@ -8,15 +8,15 @@ body {
   font-family: 'Poppins', 'Open Sans', Arial, Helvetica, sans-serif;
 }
 
-body {
-  overflow: hidden;
-  -ms-overflow-style: none;  
-  scrollbar-width: none;  
-}
+/*body {*/
+/*  overflow: hidden;*/
+/*  -ms-overflow-style: none;  */
+/*  scrollbar-width: none;  */
+/*}*/
 
-body::-webkit-scrollbar {
-  display: none;  
-}
+/*body::-webkit-scrollbar {*/
+/*  display: none;  */
+/*}*/
 
 
 @layer base {
@@ -89,10 +89,10 @@ input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   background: linear-gradient(135deg, #F5853F, #f67b2e);
-  width: 15px; 
+  width: 15px;
   height: 15px;
   margin: -4px 0 0 0;
-  border-radius: 50%; 
+  border-radius: 50%;
 }
 
 
