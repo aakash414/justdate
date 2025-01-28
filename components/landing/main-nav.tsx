@@ -7,33 +7,32 @@ import { useTheme } from "@/lib/ThemeContext";
 import { useGetUserById } from "@/hooks/user-hook";
 
 const navConfig = {
-  'pink': {
+  pink: {
     logo: "JustDate",
     buttonText: "Host an Event",
-    buttonLink: "/host"
+    buttonLink: "/host",
   },
-  'green-primary': {
+  "green-primary": {
     logo: "CoFounder",
     buttonText: "Apply Now",
-    buttonLink: "/apply"
+    buttonLink: "/apply",
   },
-  'blue-primary': {
+  "blue-primary": {
     logo: "JustBusiness",
     buttonText: "Get Started",
-    buttonLink: "/start"
-  }
+    buttonLink: "/start",
+  },
 };
 
 export const MainNav = () => {
   const { currentTheme } = useTheme();
   const themeKey = currentTheme as keyof typeof navConfig;
   const config = navConfig[themeKey];
-  const {data} = useGetUserById("021203e2-304f-4518-a4e0-09d3939b6e03");
-  console.log("data" , data);
-  
+  const { data } = useGetUserById("021203e2-304f-4518-a4e0-09d3939b6e03");
+  console.log("data", data);
 
   const colorClass = currentTheme;
-  const secondaryColorClass = currentTheme.replace('primary', 'secondary');
+  const secondaryColorClass = currentTheme.replace("primary", "secondary");
 
   return (
     <motion.header
@@ -52,7 +51,7 @@ export const MainNav = () => {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             className={`bg-gradient-to-r from-${colorClass}-500 to-${secondaryColorClass}-500 text-${secondaryColorClass}-100 px-4 py-2 rounded-full font-semibold text-sm shadow-sm hover:shadow-md transition-shadow hidden md:block`}
-            onClick={() => window.location.href = config.buttonLink}
+            onClick={() => (window.location.href = config.buttonLink)}
           >
             {config.buttonText}
           </motion.button>
@@ -62,15 +61,16 @@ export const MainNav = () => {
             className={`bg-gradient-to-r from-${colorClass}-500 to-${secondaryColorClass}-500 text-${secondaryColorClass}-100 px-4 py-2 rounded-full font-semibold text-sm shadow-sm hover:shadow-md transition-shadow blue-primart`}
             onClick={() => {
               if (data) {
-                window.location.href = 'rooms'; 
+                window.location.href = "rooms";
               } else {
-                window.location.href = 'signin'; 
+                window.location.href = "signin";
               }
-            }}          >
-            {data ? 'Rooms' : 'Login'}
+            }}
+          >
+            {data ? "Rooms" : "Login"}
           </motion.button>
         </div>
       </div>
     </motion.header>
   );
-}
+};
