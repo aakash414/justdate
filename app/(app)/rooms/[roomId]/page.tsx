@@ -13,7 +13,7 @@ export default function Match({
 }) {
   const { roomId } = use(params);
 
-  const { data, isLoading } = useGetRoomFeed(roomId);
+  const { isLoading } = useGetRoomFeed(roomId);
   const {
     data: profileCompletionPercentage,
     isLoading: isProfileCompletionPercentageLoading,
