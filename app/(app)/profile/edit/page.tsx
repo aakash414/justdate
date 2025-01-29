@@ -21,7 +21,7 @@ export default function EditProfile() {
   const [name, setName] = useState("Ignatius")
   const [date, setDate] = useState<Date>()
   const [gender, setGender] = useState("male")
-  const [preferences, setPreferences] = useState("everyone")
+  // const [preferences, setPreferences] = useState("everyone")
   const [bio, setBio] = useState("")
   const [tags, setTags] = useState<Tag[]>([])
   const [activeTagIndex, setActiveTagIndex] = useState<number | null>(null)
@@ -29,7 +29,7 @@ export default function EditProfile() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     // Handle form submission here
-    console.log({ name, date, gender, preferences, bio, tags })
+    // console.log({ name, date, gender, preferences, bio, tags })
   }
 
   return (
@@ -120,6 +120,20 @@ export default function EditProfile() {
             </SelectContent>
           </Select>
         </div>
+
+        {/* <div className="space-y-2">
+          <Label>Interested In</Label>
+          <Select value={preferences} onValueChange={setPreferences}>
+            <SelectTrigger className="bg-white/10 border-0 focus-visible:ring-[#FF9B5C]">
+              <SelectValue placeholder="Select preference" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="men">Men</SelectItem>
+              <SelectItem value="women">Women</SelectItem>
+              <SelectItem value="everyone">Everyone</SelectItem>
+            </SelectContent>
+          </Select>
+        </div> */}
 
         <div className="space-y-2">
           <Label>Bio</Label>
