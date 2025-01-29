@@ -13,6 +13,7 @@ import { Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useAddToRoom } from "@/hooks/room-hook";
 
 const formSchema = z.object({
   inviteCode: z.string().min(1, "Invalid code"),
@@ -21,6 +22,7 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 export const JoinRoom = () => {
+  const addToRoom = useAddToRoom();
   const [isLoading, setIsLoading] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -34,9 +36,7 @@ export const JoinRoom = () => {
   const onSubmit = async (values: FormValues) => {
     try {
       setIsLoading(true);
-      // TODO: Implement your join room logic here
-      console.log("Joining room with code:", values.inviteCode);
-      await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulated delay
+      await addToRoom.mutateAsync(values.inviteCode);
       setOpen(false);
       form.reset();
     } catch (error) {

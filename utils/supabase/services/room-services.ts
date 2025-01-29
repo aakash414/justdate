@@ -1,5 +1,6 @@
 import { TypedSupabaseClient } from "@/types/supabase/types";
 import { getRoomDetailsById } from "@/utils/supabase/queries/room-queries";
+import { Room } from "@/types/supabase/room";
 
 const userId = "33dcd9d6-9525-49b0-83a6-f6a7a72c2009"; //todo: change this to user id
 
@@ -35,7 +36,7 @@ export async function addUserToRoom(
     .schema(roomSchema)
     .from("joined_user")
     .insert({
-      id: userId, //todo: change this to user id
+      id: session.user.id,
       role: "USER",
       kozhi_meter: 50,
     });
@@ -48,7 +49,7 @@ export async function addUserToRoom(
 
   const addToRoomParticipants = await client.from("room_participants").insert({
     room_id: roomQuery.data.id,
-    user_id: userId, //todo: change this to user id
+    user_id: session.user.id,
   });
 
   console.log("addToRoomParticipants", addToRoomParticipants);
@@ -70,13 +71,14 @@ export async function getAllRoomsForCurrentUser(client: TypedSupabaseClient) {
     error,
   } = await client.auth.getSession();
   if (error || !session) {
-    return { session: null, role: null };
+    console.error("Error fetching session", error);
+    throw new Error("Error fetching session");
   }
 
   const roomQuery = await client
     .from("room_participants")
     .select("room_id")
-    .eq("user_id", userId) //todo: change this to user id
+    .eq("user_id", session.user.id)
     .throwOnError();
 
   if (roomQuery.error) {
@@ -86,7 +88,7 @@ export async function getAllRoomsForCurrentUser(client: TypedSupabaseClient) {
 
   console.log("roomQuery", roomQuery.data);
 
-  const rooms = [];
+  const rooms: Room[] = [];
 
   for (let i = 0; i < roomQuery.data.length; i++) {
     const room = await getRoomDetailsById(client, {

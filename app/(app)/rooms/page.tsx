@@ -1,40 +1,13 @@
 "use client";
 import { MessageCircle, User } from "lucide-react";
 import { RoomCard } from "@/components/room/room-card";
+import { RoomCardSkeleton } from "@/components/room/room-card-skeleton";
 import { JoinRoom } from "@/components/room/join-room";
-
-const rooms = [
-  {
-    id: "1",
-    image: "https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9",
-    date: "14th Aug",
-    title: "Kaathal",
-    subtitle: "The dating co",
-  },
-  {
-    id: "2",
-    image: "https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9",
-    date: "15th Aug",
-    title: "Coffee Date",
-    subtitle: "Casual meetup",
-  },
-  {
-    id: "3",
-    image: "https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9",
-    date: "16th Aug",
-    title: "Dinner Plans",
-    subtitle: "Fine dining",
-  },
-  {
-    id: "4",
-    image: "https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9",
-    date: "17th Aug",
-    title: "Movie Night",
-    subtitle: "Entertainment",
-  },
-];
+import { useGetRooms } from "@/hooks/room-hook";
 
 export default function Match() {
+  const { data: rooms, isLoading } = useGetRooms();
+
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="fixed top-0 left-0 right-0 bg-white z-10 border-b">
@@ -54,20 +27,31 @@ export default function Match() {
         </div>
       </header>
 
-      {/* Main Content - With padding for fixed header */}
       <main className="pt-24 px-4 py-6">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {rooms.map((date, index) => (
-              <RoomCard
-                key={index}
-                id={date.id}
-                image={date.image}
-                date={date.date}
-                title={date.title}
-                subtitle={date.subtitle}
-              />
-            ))}
+            {isLoading || !rooms ? (
+              <>
+                <RoomCardSkeleton />
+                <RoomCardSkeleton />
+                <RoomCardSkeleton />
+                <RoomCardSkeleton />
+                <RoomCardSkeleton />
+                <RoomCardSkeleton />
+              </>
+            ) : (
+              rooms.map((date, index) => (
+                <RoomCard
+                  key={index}
+                  id={date.id}
+                  image={
+                    "https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9"
+                  }
+                  date={date.start_date}
+                  title={date.name}
+                />
+              ))
+            )}
           </div>
         </div>
       </main>

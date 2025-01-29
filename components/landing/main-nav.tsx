@@ -7,7 +7,7 @@ import { useTheme } from "@/lib/ThemeContext";
 import { useGetCurrentUser } from "@/hooks/user-hook";
 import { useState } from "react";
 import useSupabaseBrowser from "@/utils/supabase/browser-client";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 const navConfig = {
   pink: {
@@ -28,6 +28,7 @@ const navConfig = {
 };
 
 export const MainNav = () => {
+  const router = useRouter();
   const [isGoogleLoading, setIsGoogleLoading] = useState<boolean>(false);
   const supabase = useSupabaseBrowser();
   const searchParams = useSearchParams();
@@ -80,7 +81,7 @@ export const MainNav = () => {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             className={`bg-gradient-to-r from-${colorClass}-500 to-${secondaryColorClass}-500 text-${secondaryColorClass}-100 px-4 py-2 rounded-full font-semibold text-sm shadow-sm hover:shadow-md transition-shadow hidden md:block`}
-            onClick={() => (window.location.href = config.buttonLink)}
+            onClick={() => router.push(config.buttonLink)}
           >
             {config.buttonText}
           </motion.button>
@@ -90,7 +91,7 @@ export const MainNav = () => {
             className={`bg-gradient-to-r from-${colorClass}-500 to-${secondaryColorClass}-500 text-${secondaryColorClass}-100 px-4 py-2 rounded-full font-semibold text-sm shadow-sm hover:shadow-md transition-shadow blue-primart`}
             onClick={() => {
               if (isAuthenticated) {
-                window.location.href = "rooms";
+                router.push("/rooms");
               } else {
                 signInWithGoogle();
               }
