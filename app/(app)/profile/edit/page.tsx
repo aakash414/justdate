@@ -66,9 +66,9 @@ export default function EditProfile() {
 
       {/* Edit Form */}
       <form onSubmit={handleSubmit} className="mt-8 px-4 space-y-6">
-          <div className="flex items-center justify-center space-x-2 rounded-md px-3 py-2">
-            <Mail className="w-4 h-4 text-[#FF9B5C]" />
-            <span className="text-gray-300">example@example.com</span>
+        <div className="flex items-center justify-center space-x-2 rounded-md px-3 py-2">
+          <Mail className="w-4 h-4 text-[#FF9B5C]" />
+          <span className="text-gray-300">example@example.com</span>
         </div>
 
         <div className="space-y-2">
@@ -134,14 +134,34 @@ export default function EditProfile() {
         <div className="space-y-2">
           <Label>Interests</Label>
           <TagInput
+            variant="default"
             placeholder="Add your interests..."
             tags={tags}
             setTags={(newTags) => {
               setTags(newTags)
             }}
+            styleClasses={{
+              input: "bg-transparent text-white placeholder:text-gray-400 focus:outline-none",
+              inlineTagsContainer: "flex flex-wrap gap-2 bg-white/10 p-2 rounded-md",
+              tagList: {
+                container: "flex flex-wrap gap-2",
+                sortableList: "flex flex-wrap gap-2"
+              },
+              autoComplete: {
+                command: "text-white",
+                popoverContent: "bg-gray-900 border border-gray-800 rounded-md shadow-lg",
+                commandList: "p-2",
+                commandGroup: "text-sm text-gray-400",
+                commandItem: "text-white hover:bg-[#FF9B5C]/20 rounded-sm px-2 py-1 cursor-pointer"
+              },
+              tag: {
+                body: "bg-[#FF9B5C]/20 text-[#FF9B5C] px-2 py-1 rounded-md flex items-center gap-1 border border-[#FF9B5C]/30",
+                closeButton: "hover:bg-[#FF9B5C]/30 rounded-sm p-0.5"
+              },
+              clearAllButton: "text-[#FF9B5C] hover:text-[#FF9B5C]/80 text-sm"
+            }}
             activeTagIndex={activeTagIndex}
             setActiveTagIndex={setActiveTagIndex}
-            className="bg-white/10 border-0 focus-visible:ring-[#FF9B5C]"
           />
         </div>
 
