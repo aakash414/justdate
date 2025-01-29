@@ -138,8 +138,16 @@ export default function EditProfile() {
             className="bg-white/10 border-0 focus-visible:ring-[#FF9B5C]"
           />
         </div>
+
+        {/* Preferences Section */}
+        <div className="mt-8 ">
+          <div className="flex items-center">
+            <h2 className="text-lg font-semibold text-left">Preferences</h2>
+            <div className="flex-1 h-px bg-white/20 ml-4" />
+          </div>
+        </div>
         <div className="space-y-2">
-          <Label>Interested In</Label>
+          <Label>Preferences</Label>
           <Select value={preferences} onValueChange={setPreferences}>
             <SelectTrigger className="bg-white/10 border-0 focus-visible:ring-[#FF9B5C]">
               <SelectValue placeholder="Select preference" />
@@ -147,16 +155,8 @@ export default function EditProfile() {
             <SelectContent>
               <SelectItem value="men">Men</SelectItem>
               <SelectItem value="women">Women</SelectItem>
-              <SelectItem value="everyone">Everyone</SelectItem>
             </SelectContent>
           </Select>
-        </div>
-        {/* Preferences Section */}
-        <div className="mt-8 ">
-          <div className="flex items-center">
-            <h2 className="text-lg font-semibold text-left">Preferences</h2>
-            <div className="flex-1 h-px bg-white/20 ml-4" />
-          </div>
         </div>
 
         <div className="space-y-2">

@@ -1,82 +1,81 @@
 'use client'
 
-import { Heart } from 'lucide-react'
+import Image from 'next/image'
 
 interface ProgressMeterProps {
   progress: number
 }
 
-export function ProgressMeter({ progress = 80 }: ProgressMeterProps) {
-  const radius = 100
+export function ProgressMeter({ progress }: ProgressMeterProps) {
+  const radius = 80
   const strokeWidth = 4
   const normalizedProgress = progress / 100
-  
-  // Calculate the range width (20% of the total arc)
-  const rangeWidth = Math.PI * 0.2 // 20% of π (half circle)
-  
-  // Calculate the center angle based on progress
-  const centerAngle = Math.PI + Math.PI * normalizedProgress
-  
-  // Calculate start and end angles for the range
-  const startAngle = centerAngle - (rangeWidth / 2)
-  const endAngle = centerAngle + (rangeWidth / 2)
-  
-  // Calculate the coordinates for the progress point
-  const x = radius + radius * Math.cos(centerAngle)
-  const y = radius + radius * Math.sin(centerAngle)
-  
-  // Create the SVG arc path
-  const createArcPath = (startAngle: number, endAngle: number) => {
-    const start = {
-      x: radius + radius * Math.cos(startAngle),
-      y: radius + radius * Math.sin(startAngle)
+
+  const startAngle = Math.PI
+  const endAngle = 2 * Math.PI
+  const progressAngle = startAngle + (endAngle - startAngle) * normalizedProgress
+
+  const x = radius + radius * Math.cos(progressAngle)
+  const y = radius + radius * Math.sin(progressAngle)
+
+  const createArcPath = (start: number, end: number) => {
+    const startPoint = {
+      x: radius + radius * Math.cos(start),
+      y: radius + radius * Math.sin(start)
     }
-    const end = {
-      x: radius + radius * Math.cos(endAngle),
-      y: radius + radius * Math.sin(endAngle)
+    const endPoint = {
+      x: radius + radius * Math.cos(end),
+      y: radius + radius * Math.sin(end)
     }
-    const largeArcFlag = endAngle - startAngle <= Math.PI ? "0" : "1"
-    
-    return `M ${start.x},${start.y} A ${radius},${radius} 0 ${largeArcFlag} 1 ${end.x},${end.y}`
+    return `M ${startPoint.x},${startPoint.y} A ${radius},${radius} 0 0 1 ${endPoint.x},${endPoint.y}`
   }
 
   return (
-    <div className="relative w-[200px] h-[100px] mx-auto">
+    <div className="relative w-[180px] mx-auto">
       <svg
-        width="200"
+        width="180"
         height="100"
-        viewBox="0 0 200 100"
-        className="transform rotate-0"
+        viewBox="0 0 180 100"
+        className="mx-auto"
+        style={{ overflow: 'visible' }}
       >
-        {/* Background arc */}
-        <path
-          d={createArcPath(Math.PI, Math.PI * 2)}
-          fill="none"
-          stroke="rgba(255,255,255,0.1)"
-          strokeWidth={strokeWidth}
-        />
-        
-        {/* Range arc */}
-        <path
-          d={createArcPath(startAngle, endAngle)}
-          fill="none"
-          stroke="#FF9B5C"
-          strokeWidth={strokeWidth}
-        />
-        
-        {/* Progress indicator dot */}
-        <circle
-          cx={x}
-          cy={y}
-          r={6}
-          fill="#FF9B5C"
-        />
-        
-        {/* Heart icon in the middle */}
-        <g transform={`translate(${radius - 12}, 75)`}>
-          <Heart size={24} className="text-pink-500" />
+        <g transform="translate(10, 10)">
+          <path
+            d={createArcPath(startAngle, endAngle)}
+            fill="none"
+            stroke="rgba(255,255,255,0.1)"
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+          />
+          <path
+            d={createArcPath(startAngle, progressAngle)}
+            fill="none"
+            stroke="#FF9B5C"
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+          />
+          <circle
+            cx={x}
+            cy={y}
+            r={6}
+            fill="#FF9B5C"
+          />
         </g>
       </svg>
+      <div className="flex justify-between" style={{ width: '180px', margin: '0 auto', marginTop: '-4px' }}>
+        <Image
+          src="/icons/heartEmoji.svg"
+          alt="Heart Emoji"
+          width={20}
+          height={20}
+        />
+        <Image
+          src="/icons/hen.svg"
+          alt="Hen"
+          width={20}
+          height={20}
+        />
+      </div>
     </div>
   )
 }
