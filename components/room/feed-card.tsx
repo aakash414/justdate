@@ -1,8 +1,8 @@
 "use client";
 import React, { useRef, useState } from "react";
-import Headertoggle from "../ui/Headertoggle";
+import FeedImagesDash from "./feed-images-dash";
 import { FeedDrawer } from "./feed-drawer";
-import Headerroom from "../ui/Headerroom";
+import FeedHeader from "./feed-header";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -72,8 +72,8 @@ export const FeedCard = () => {
 
   return (
     <div className="relative h-dvh w-screen overflow-hidden">
-      <Headerroom />
-      <Headertoggle size={images.length} index={index} />
+      <FeedHeader />
+      <FeedImagesDash size={images.length} index={index} />
       {images.map((src, i) => (
         <div
           key={i}

@@ -1,8 +1,24 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { use, useEffect, useRef, useState } from "react";
 import { FeedCard } from "@/components/room/feed-card";
+import { FeedSkeleton } from "@/components/room/feed-skeleton";
+import { ProfileCompletionScreen } from "@/components/profile/completion-screen";
+import { useGetRoomFeed } from "@/hooks/room-hook";
+import { useGetProfileCompletionPercentage } from "@/hooks/user-hook";
 
-export default function Match() {
+export default function Match({
+  params,
+}: {
+  params: Promise<{ roomId: string }>;
+}) {
+  const { roomId } = use(params);
+
+  const { data, isLoading } = useGetRoomFeed(roomId);
+  const {
+    data: profileCompletionPercentage,
+    isLoading: isProfileCompletionPercentageLoading,
+  } = useGetProfileCompletionPercentage();
+
   const DUMMY_DATA = [
     { name: "John Doe", age: 25 },
     { name: "Jane Doe", age: 30 },
@@ -59,8 +75,19 @@ export default function Match() {
     }
   }, [handleScroll]);
 
+  if (isProfileCompletionPercentageLoading) {
+    return <FeedSkeleton />;
+  }
+
+  if (
+    typeof profileCompletionPercentage === "number" &&
+    profileCompletionPercentage < 100
+  ) {
+    return <ProfileCompletionScreen percentage={profileCompletionPercentage} />;
+  }
+
   return (
-    <div className="h-screen w-full bg-black overflow-hidden">
+    <div className="h-screen w-full bg-black overflow-hidden flex justify-center">
       <div
         ref={feedRef}
         className="h-full overflow-y-auto snap-y snap-mandatory"
@@ -69,8 +96,11 @@ export default function Match() {
         onTouchMove={handleTouchMove}
       >
         {DUMMY_DATA.map((item, index) => (
-          <div key={`-${index}`} className="h-full w-full snap-start">
-            <FeedCard />
+          <div
+            key={`-${index}`}
+            className="h-full snap-start flex justify-center"
+          >
+            {isLoading ? <FeedSkeleton /> : <FeedCard />}
           </div>
         ))}
       </div>

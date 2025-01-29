@@ -1,4 +1,5 @@
 import { TypedSupabaseClient } from "@/types/supabase/types";
+import { Preference, User } from "@/types/supabase/user";
 
 export async function updateUser(
   client: TypedSupabaseClient,
@@ -21,7 +22,8 @@ export async function updateUser(
     error,
   } = await client.auth.getSession();
   if (error || !session) {
-    return { session: null, role: null };
+    console.error("Error fetching session", error);
+    throw new Error("Error fetching session");
   }
 
   const updateQuery = await client
@@ -58,4 +60,61 @@ export async function updateUser(
   // );
 
   return true;
+}
+
+export async function getProfileCompletions(client: TypedSupabaseClient) {
+  const {
+    data: { session },
+    error,
+  } = await client.auth.getSession();
+  if (error || !session) {
+    console.error("Error fetching session", error);
+    throw new Error("Error fetching session");
+  }
+
+  const userQuery = await client
+    .from("user")
+    .select("*")
+    .eq("id", session.user.id)
+    .throwOnError()
+    .single();
+
+  if (userQuery.error) {
+    console.error("Error fetching user", userQuery.error);
+    throw new Error("Error fetching user");
+  }
+
+  const preferenceQuery = await client
+    .from("preference")
+    .select("*")
+    .eq("user_id", session.user.id)
+    .throwOnError()
+    .single();
+
+  if (preferenceQuery.error) {
+    console.error("Error fetching preference", preferenceQuery.error);
+    throw new Error("Error fetching preference");
+  }
+
+  let score = 0;
+  const user: User = userQuery.data;
+  const preference: Preference = preferenceQuery.data;
+
+  if (user.date_of_birth) {
+    score += 20;
+  }
+
+  if (user.bio) {
+    score += 20;
+  }
+
+  if (user.gender) {
+    score += 20;
+  }
+
+  if (preference.preferred_gender) {
+    score += 20;
+  }
+
+  return score;
 }
