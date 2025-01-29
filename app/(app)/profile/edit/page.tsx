@@ -2,28 +2,34 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, MoreVertical } from "lucide-react"
+import { ArrowLeft, MoreVertical, CalendarIcon, Mail } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
+import { Calendar } from "@/components/ui/calendar"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { cn } from "@/lib/utils"
+import { format } from "date-fns"
+import { TagInput, type Tag } from 'emblor'
 
 export default function EditProfile() {
   const router = useRouter()
   const [name, setName] = useState("Ignatius")
-  const [dob, setDob] = useState("1990-01-01")
+  const [date, setDate] = useState<Date>()
   const [gender, setGender] = useState("male")
   const [preferences, setPreferences] = useState("everyone")
-  const [tags, setTags] = useState("hiking, photography, travel")
+  const [bio, setBio] = useState("")
+  const [tags, setTags] = useState<Tag[]>([])
+  const [activeTagIndex, setActiveTagIndex] = useState<number | null>(null)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     // Handle form submission here
-    console.log({ name, dob, gender, preferences, tags })
+    console.log({ name, date, gender, preferences, bio, tags })
   }
 
   return (
@@ -60,6 +66,11 @@ export default function EditProfile() {
 
       {/* Edit Form */}
       <form onSubmit={handleSubmit} className="mt-8 px-4 space-y-6">
+          <div className="flex items-center justify-center space-x-2 rounded-md px-3 py-2">
+            <Mail className="w-4 h-4 text-[#FF9B5C]" />
+            <span className="text-gray-300">example@example.com</span>
+        </div>
+
         <div className="space-y-2">
           <Label htmlFor="name">Name</Label>
           <Input
@@ -71,57 +82,66 @@ export default function EditProfile() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="dob">Date of Birth</Label>
-          <Input
-            id="dob"
-            type="date"
-            value={dob}
-            onChange={(e) => setDob(e.target.value)}
-            className="bg-white/10 border-0 focus-visible:ring-[#FF9B5C]"
-          />
+          <Label>Date of Birth</Label>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                className={cn(
+                  "w-full justify-start text-left font-normal bg-white/10 border-0 focus-visible:ring-[#FF9B5C]",
+                  !date && "text-muted-foreground"
+                )}
+              >
+                <CalendarIcon className="mr-2 h-4 w-4" />
+                {date ? format(date, "PPP") : <span>Pick a date</span>}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                mode="single"
+                selected={date}
+                onSelect={setDate}
+                initialFocus
+              />
+            </PopoverContent>
+          </Popover>
         </div>
 
         <div className="space-y-2">
           <Label>Gender</Label>
-          <RadioGroup value={gender} onValueChange={setGender} className="flex space-x-4">
-            <div className="flex items-center space-x-2">
-              <RadioGroupItem value="male" id="male" className="border-[#FF9B5C] text-[#FF9B5C]" />
-              <Label htmlFor="male">Male</Label>
-            </div>
-            <div className="flex items-center space-x-2">
-              <RadioGroupItem value="female" id="female" className="border-[#FF9B5C] text-[#FF9B5C]" />
-              <Label htmlFor="female">Female</Label>
-            </div>
-            <div className="flex items-center space-x-2">
-              <RadioGroupItem value="other" id="other" className="border-[#FF9B5C] text-[#FF9B5C]" />
-              <Label htmlFor="other">Other</Label>
-            </div>
-          </RadioGroup>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="preferences">Preferences</Label>
-          <Select value={preferences} onValueChange={setPreferences}>
-            <SelectTrigger className="bg-white/10 border-0 focus:ring-[#FF9B5C]">
-              <SelectValue placeholder="Select your preference" />
+          <Select value={gender} onValueChange={setGender}>
+            <SelectTrigger className="bg-white/10 border-0 focus-visible:ring-[#FF9B5C]">
+              <SelectValue placeholder="Select gender" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="everyone">Everyone</SelectItem>
-              <SelectItem value="men">Men</SelectItem>
-              <SelectItem value="women">Women</SelectItem>
-              <SelectItem value="nonbinary">Non-binary</SelectItem>
+              <SelectItem value="male">Male</SelectItem>
+              <SelectItem value="female">Female</SelectItem>
+              <SelectItem value="other">Other</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="tags">Tags (comma-separated)</Label>
+          <Label>Bio</Label>
           <Textarea
-            id="tags"
-            value={tags}
-            onChange={(e) => setTags(e.target.value)}
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            placeholder="Tell us about yourself..."
             className="bg-white/10 border-0 focus-visible:ring-[#FF9B5C]"
-            placeholder="e.g., hiking, photography, travel"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label>Interests</Label>
+          <TagInput
+            placeholder="Add your interests..."
+            tags={tags}
+            setTags={(newTags) => {
+              setTags(newTags)
+            }}
+            activeTagIndex={activeTagIndex}
+            setActiveTagIndex={setActiveTagIndex}
+            className="bg-white/10 border-0 focus-visible:ring-[#FF9B5C]"
           />
         </div>
 
