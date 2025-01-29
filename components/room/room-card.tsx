@@ -8,10 +8,9 @@ interface DateCardProps {
   image: string;
   date: string;
   title: string;
-  subtitle: string;
 }
 
-export function RoomCard({ id, image, date, title, subtitle }: DateCardProps) {
+export function RoomCard({ id, image, date, title }: DateCardProps) {
   const router = useRouter();
 
   const handleClick = () => {
@@ -40,7 +39,6 @@ export function RoomCard({ id, image, date, title, subtitle }: DateCardProps) {
             </div>
             <div>
               <h2 className="font-semibold text-lg">{title}</h2>
-              <p className="text-sm text-gray-500">{subtitle}</p>
             </div>
           </div>
           <Button

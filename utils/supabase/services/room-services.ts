@@ -1,7 +1,7 @@
 import { TypedSupabaseClient } from "@/types/supabase/types";
 import { getRoomDetailsById } from "@/utils/supabase/queries/room-queries";
-
-const userId = "33dcd9d6-9525-49b0-83a6-f6a7a72c2009"; //todo: change this to user id
+import { Room } from "@/types/supabase/room";
+import { FeedUser } from "@/types/supabase/user";
 
 export async function addUserToRoom(
   client: TypedSupabaseClient,
@@ -13,7 +13,8 @@ export async function addUserToRoom(
   } = await client.auth.getSession();
 
   if (error || !session) {
-    return { session: null, role: null };
+    console.error("Error fetching session", error);
+    throw new Error("Error fetching session");
   }
 
   // Fetch room details using invite code
@@ -35,7 +36,7 @@ export async function addUserToRoom(
     .schema(roomSchema)
     .from("joined_user")
     .insert({
-      id: userId, //todo: change this to user id
+      id: session.user.id,
       role: "USER",
       kozhi_meter: 50,
     });
@@ -48,7 +49,7 @@ export async function addUserToRoom(
 
   const addToRoomParticipants = await client.from("room_participants").insert({
     room_id: roomQuery.data.id,
-    user_id: userId, //todo: change this to user id
+    user_id: session.user.id,
   });
 
   console.log("addToRoomParticipants", addToRoomParticipants);
@@ -70,13 +71,14 @@ export async function getAllRoomsForCurrentUser(client: TypedSupabaseClient) {
     error,
   } = await client.auth.getSession();
   if (error || !session) {
-    return { session: null, role: null };
+    console.error("Error fetching session", error);
+    throw new Error("Error fetching session");
   }
 
   const roomQuery = await client
     .from("room_participants")
     .select("room_id")
-    .eq("user_id", userId) //todo: change this to user id
+    .eq("user_id", session.user.id)
     .throwOnError();
 
   if (roomQuery.error) {
@@ -86,7 +88,7 @@ export async function getAllRoomsForCurrentUser(client: TypedSupabaseClient) {
 
   console.log("roomQuery", roomQuery.data);
 
-  const rooms = [];
+  const rooms: Room[] = [];
 
   for (let i = 0; i < roomQuery.data.length; i++) {
     const room = await getRoomDetailsById(client, {
@@ -109,7 +111,8 @@ export async function getRoomFeed(
     error,
   } = await client.auth.getSession();
   if (error || !session) {
-    return { session: null, role: null };
+    console.error("Error fetching session", error);
+    throw new Error("Error fetching session");
   }
 
   const preferenceQuery = await client
@@ -117,6 +120,8 @@ export async function getRoomFeed(
     .select("*")
     .eq("user_id", session.user.id)
     .single();
+
+  console.log("preferenceQuery", preferenceQuery);
 
   if (preferenceQuery.error) {
     console.error("Error fetching preference", preferenceQuery.error);
@@ -126,15 +131,17 @@ export async function getRoomFeed(
   const roomUserQuery = await client
     .schema("room_" + data.roomId)
     .from("joined_user")
-    .select("*")
-    .neq("role", "ADMIN");
+    .select("*");
+  // .neq("role", "ADMIN");
+
+  console.log("roomUserQuery", roomUserQuery);
 
   if (roomUserQuery.error) {
     console.error("Error fetching room users", roomUserQuery.error);
     throw new Error("Error fetching room users");
   }
 
-  const users = [];
+  const users: FeedUser[] = [];
 
   for (let i = 0; i < roomUserQuery.data.length; i++) {
     const user = await client

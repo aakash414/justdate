@@ -54,10 +54,11 @@ export function withAuthMiddleware(
 
     // Redirect unauthenticated users to sign-in page
     if (!user && !isPublicRoute) {
-        const url = request.nextUrl.clone();
-        url.pathname = "/signin";
-        url.searchParams.set("next", request.nextUrl.pathname);
-        return NextResponse.redirect(url);
+      const url = request.nextUrl.clone();
+      // url.pathname = "/signin";
+      url.pathname = "/";
+      url.searchParams.set("next", request.nextUrl.pathname);
+      return NextResponse.redirect(url);
     }
 
     // Redirect non-admin users trying to access admin pages to the home page
