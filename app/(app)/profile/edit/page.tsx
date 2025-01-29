@@ -21,7 +21,7 @@ export default function EditProfile() {
   const [name, setName] = useState("Ignatius")
   const [date, setDate] = useState<Date>()
   const [gender, setGender] = useState("male")
-  // const [preferences, setPreferences] = useState("everyone")
+  const [preferences, setPreferences] = useState("everyone")
   const [bio, setBio] = useState("")
   const [tags, setTags] = useState<Tag[]>([])
   const [activeTagIndex, setActiveTagIndex] = useState<number | null>(null)
@@ -71,6 +71,13 @@ export default function EditProfile() {
           <span className="text-gray-300">example@example.com</span>
         </div>
 
+        {/* Details Section */}
+        <div className="mt-8 ">
+          <div className="flex items-center">
+            <h2 className="text-lg font-semibold text-left">Details</h2>
+            <div className="flex-1 h-px bg-white/20 ml-4" />
+          </div>
+        </div>
         <div className="space-y-2">
           <Label htmlFor="name">Name</Label>
           <Input
@@ -121,7 +128,17 @@ export default function EditProfile() {
           </Select>
         </div>
 
-        {/* <div className="space-y-2">
+
+        <div className="space-y-2">
+          <Label>Bio</Label>
+          <Textarea
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            placeholder="Tell us about yourself..."
+            className="bg-white/10 border-0 focus-visible:ring-[#FF9B5C]"
+          />
+        </div>
+        <div className="space-y-2">
           <Label>Interested In</Label>
           <Select value={preferences} onValueChange={setPreferences}>
             <SelectTrigger className="bg-white/10 border-0 focus-visible:ring-[#FF9B5C]">
@@ -133,16 +150,13 @@ export default function EditProfile() {
               <SelectItem value="everyone">Everyone</SelectItem>
             </SelectContent>
           </Select>
-        </div> */}
-
-        <div className="space-y-2">
-          <Label>Bio</Label>
-          <Textarea
-            value={bio}
-            onChange={(e) => setBio(e.target.value)}
-            placeholder="Tell us about yourself..."
-            className="bg-white/10 border-0 focus-visible:ring-[#FF9B5C]"
-          />
+        </div>
+        {/* Preferences Section */}
+        <div className="mt-8 ">
+          <div className="flex items-center">
+            <h2 className="text-lg font-semibold text-left">Preferences</h2>
+            <div className="flex-1 h-px bg-white/20 ml-4" />
+          </div>
         </div>
 
         <div className="space-y-2">
