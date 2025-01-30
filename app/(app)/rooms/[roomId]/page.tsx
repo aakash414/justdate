@@ -1,7 +1,7 @@
 "use client";
 import React, { use, useEffect, useRef, useState } from "react";
-import { FeedCard } from "@/components/room/feed-card";
-import { FeedSkeleton } from "@/components/room/feed-skeleton";
+import { FeedCard } from "@/components/feed/feed-card";
+import { FeedSkeleton } from "@/components/feed/feed-skeleton";
 import { useGetRoomFeed } from "@/hooks/room-hook";
 import { useGetProfileCompletionPercentage } from "@/hooks/user-hook";
 
