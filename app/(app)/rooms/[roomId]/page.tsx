@@ -2,7 +2,6 @@
 import React, { use, useEffect, useRef, useState } from "react";
 import { FeedCard } from "@/components/room/feed-card";
 import { FeedSkeleton } from "@/components/room/feed-skeleton";
-import { ProfileCompletionScreen } from "@/components/profile/completion-screen";
 import { useGetRoomFeed } from "@/hooks/room-hook";
 import { useGetProfileCompletionPercentage } from "@/hooks/user-hook";
 
@@ -79,12 +78,12 @@ export default function Match({
     return <FeedSkeleton />;
   }
 
-  if (
-    typeof profileCompletionPercentage === "number" &&
-    profileCompletionPercentage < 100
-  ) {
-    return <ProfileCompletionScreen percentage={profileCompletionPercentage} />;
-  }
+  // if (
+  //   typeof profileCompletionPercentage === "number" &&
+  //   profileCompletionPercentage < 100
+  // ) {
+  //   return <ProfileCompletionScreen percentage={profileCompletionPercentage} />;
+  // }
 
   return (
     <div className="h-screen w-full bg-black overflow-hidden flex justify-center">
