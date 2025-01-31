@@ -61,7 +61,7 @@ export async function likeUser(
   client: TypedSupabaseClient,
   data: { userId: string; roomId: string },
 ) {
-  return false;
+  return true;
 
   const {
     data: { session },

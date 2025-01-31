@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import FeedImagesDash from "./feed-images-dash";
 import FeedHeader from "./feed-header";
 import Image from "next/image";
@@ -10,9 +10,14 @@ import { useLikeUser } from "@/hooks/feed-hook";
 import { MatchModal } from "@/components/feed/match-modal";
 
 export const FeedCard = ({
+  feed,
   roomId,
   removeFeed,
 }: {
+  feed: {
+    name: string;
+    age: number;
+  };
   roomId: string;
   removeFeed: () => void;
 }) => {
@@ -34,6 +39,10 @@ export const FeedCard = ({
     new Array(images.length).fill(false),
   );
   const [showMatchModal, setShowMatchModal] = useState(false);
+
+  useEffect(() => {
+    setIsLiked(false);
+  }, [feed.name]);
 
   const handleTap = (direction: "left" | "right") => {
     const now = Date.now();
@@ -108,7 +117,7 @@ export const FeedCard = ({
   };
 
   return (
-    <div className="relative h-dvh w-screen overflow-hidden">
+    <div className="relative h-full w-full overflow-hidden">
       <FeedHeader />
       <FeedImagesDash size={images.length} index={index} />
 
@@ -118,11 +127,11 @@ export const FeedCard = ({
           <div
             key={i}
             className={`absolute inset-0 transition-opacity duration-500 ${
-              index === i
+              i === index
                 ? "opacity-100 z-20"
                 : prevIndex === i
                   ? "opacity-0 z-30"
-                  : "opacity-100 z-0"
+                  : "opacity-0 z-0"
             }`}
           >
             {!loadedImages[i] && (
@@ -188,7 +197,8 @@ export const FeedCard = ({
           onClose={handleMathModalClose}
           matchedUserImage={images[0]}
           currentUserImage={images[1]}
-          matchedUsername="username"
+          matchedUsername={feed.name}
+          onChatNow={handleMathModalClose}
         />
       )}
 
@@ -197,9 +207,9 @@ export const FeedCard = ({
         <div className="flex flex-col px-4 gap-4">
           {/* Name and Age */}
           <div className="flex items-center gap-2">
-            <h2 className="text-xl font-semibold text-white">Yazmin</h2>
+            <h2 className="text-xl font-semibold text-white">{feed.name}</h2>
             <span className="text-xl text-white">•</span>
-            <p className="text-xl text-white">21</p>
+            <p className="text-xl text-white">{feed.age}</p>
             <div className="absolute right-4">
               <motion.button
                 onClick={onLickClick}
@@ -222,7 +232,7 @@ export const FeedCard = ({
           </div>
 
           {/* Tags */}
-          <div className="flex flex-row gap-2">
+          <div className="flex flex-row gap-2 overflow-x-auto pb-2 no-scrollbar">
             <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-2">
               <span className="text-lg">🎤</span>
               <p className="text-base font-medium text-white">Singer</p>
@@ -232,8 +242,8 @@ export const FeedCard = ({
               <p className="text-base font-medium text-white">Model</p>
             </div>
             <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-2">
-              <span className="text-lg">👠</span>
-              <p className="text-base font-medium text-white">Model</p>
+              <span className="text-lg">🎨</span>
+              <p className="text-base font-medium text-white">Artist</p>
             </div>
           </div>
 

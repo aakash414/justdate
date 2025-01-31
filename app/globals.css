@@ -84,6 +84,16 @@ body {
   }
 }
 
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
 
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -94,7 +104,6 @@ input[type="range"]::-webkit-slider-thumb {
   margin: -4px 0 0 0;
   border-radius: 50%;
 }
-
 
 input[type="range"] {
   -webkit-appearance: none;
@@ -110,4 +119,3 @@ input[type="range"]::-webkit-slider-runnable-track {
 input[type="range"]:focus::-webkit-slider-runnable-track {
   background: transparent;
 }
-
