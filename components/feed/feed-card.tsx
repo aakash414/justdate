@@ -6,8 +6,11 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { Heart } from "lucide-react";
 import { KMeter } from "@/components/ui/k-meter";
+import { useLikeUser } from "@/hooks/feed-hook";
 
-export const FeedCard = () => {
+export const FeedCard = ({ roomId }: { roomId: string }) => {
+  const likeUser = useLikeUser();
+
   const images = [
     "https://plus.unsplash.com/premium_photo-1664351560745-a14ed7bfee3d",
     "https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9",
@@ -74,6 +77,10 @@ export const FeedCard = () => {
   const toggleLike = () => {
     setIsLiked(!isLiked);
     if (!isLiked) {
+      likeUser.mutate({
+        userId: "ffe4e82e-1d90-4bd9-a303-c2c456215fb5",
+        roomId,
+      });
       setShowHeart(true);
       setTimeout(() => {
         setShowHeart(false);

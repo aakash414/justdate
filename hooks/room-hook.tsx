@@ -3,7 +3,6 @@ import useSupabaseBrowser from "@/utils/supabase/browser-client";
 import {
   addUserToRoom,
   getAllRoomsForCurrentUser,
-  getRoomFeed,
 } from "@/utils/supabase/services/room-services";
 
 export function useAddToRoom() {
@@ -24,13 +23,5 @@ export function useGetRooms() {
   return useQuery({
     queryKey: ["rooms"],
     queryFn: () => getAllRoomsForCurrentUser(supabase),
-  });
-}
-
-export function useGetRoomFeed(roomId: string) {
-  const supabase = useSupabaseBrowser();
-  return useQuery({
-    queryKey: ["room", roomId],
-    queryFn: () => getRoomFeed(supabase, { roomId }),
   });
 }

@@ -2,7 +2,7 @@
 import React, { use, useEffect, useRef, useState } from "react";
 import { FeedCard } from "@/components/feed/feed-card";
 import { FeedSkeleton } from "@/components/feed/feed-skeleton";
-import { useGetRoomFeed } from "@/hooks/room-hook";
+import { useGetRoomFeed } from "@/hooks/feed-hook";
 import { useGetProfileCompletionPercentage } from "@/hooks/user-hook";
 
 export default function Match({
@@ -99,7 +99,7 @@ export default function Match({
             key={`-${index}`}
             className="h-full snap-start flex justify-center"
           >
-            {isLoading ? <FeedSkeleton /> : <FeedCard />}
+            {isLoading ? <FeedSkeleton /> : <FeedCard roomId={roomId} />}
           </div>
         ))}
       </div>
