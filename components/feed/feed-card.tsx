@@ -7,8 +7,15 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Heart } from "lucide-react";
 import { KMeter } from "@/components/ui/k-meter";
 import { useLikeUser } from "@/hooks/feed-hook";
+import { MatchModal } from "@/components/feed/match-modal";
 
-export const FeedCard = ({ roomId }: { roomId: string }) => {
+export const FeedCard = ({
+  roomId,
+  removeFeed,
+}: {
+  roomId: string;
+  removeFeed: () => void;
+}) => {
   const likeUser = useLikeUser();
 
   const images = [
@@ -26,6 +33,7 @@ export const FeedCard = ({ roomId }: { roomId: string }) => {
   const [loadedImages, setLoadedImages] = useState(
     new Array(images.length).fill(false),
   );
+  const [showMatchModal, setShowMatchModal] = useState(false);
 
   const handleTap = (direction: "left" | "right") => {
     const now = Date.now();
@@ -33,13 +41,7 @@ export const FeedCard = ({ roomId }: { roomId: string }) => {
 
     if (now - lastTap.current < DOUBLE_TAP_DELAY) {
       doubleTapDetected.current = true;
-      if (!isLiked) {
-        setIsLiked(true);
-        setShowHeart(true);
-        setTimeout(() => {
-          setShowHeart(false);
-        }, 1000);
-      }
+      likeHandler();
     } else {
       doubleTapDetected.current = false;
       lastTap.current = now;
@@ -74,18 +76,35 @@ export const FeedCard = ({ roomId }: { roomId: string }) => {
     });
   };
 
-  const toggleLike = () => {
-    setIsLiked(!isLiked);
-    if (!isLiked) {
-      likeUser.mutate({
+  const likeHandler = () => {
+    if (isLiked) return;
+    setIsLiked(true);
+    likeUser.mutate(
+      {
         userId: "ffe4e82e-1d90-4bd9-a303-c2c456215fb5",
         roomId,
-      });
-      setShowHeart(true);
-      setTimeout(() => {
-        setShowHeart(false);
-      }, 1000);
-    }
+      },
+      {
+        onSuccess: (data) => {
+          if (data) {
+            setShowMatchModal(true);
+          }
+        },
+      },
+    );
+    setShowHeart(true);
+    setTimeout(() => {
+      setShowHeart(false);
+    }, 1000);
+  };
+
+  const onLickClick = () => {
+    likeHandler();
+  };
+
+  const handleMathModalClose = () => {
+    setShowMatchModal(false);
+    removeFeed();
   };
 
   return (
@@ -163,6 +182,16 @@ export const FeedCard = ({ roomId }: { roomId: string }) => {
         )}
       </AnimatePresence>
 
+      {showMatchModal && (
+        <MatchModal
+          isOpen={true}
+          onClose={handleMathModalClose}
+          matchedUserImage={images[0]}
+          currentUserImage={images[1]}
+          matchedUsername="username"
+        />
+      )}
+
       {/* Bottom Info Section */}
       <div className="absolute bottom-0 left-0 right-0 z-40 bg-gradient-to-t from-black/70 via-black/40 to-transparent pb-6">
         <div className="flex flex-col px-4 gap-4">
@@ -173,7 +202,7 @@ export const FeedCard = ({ roomId }: { roomId: string }) => {
             <p className="text-xl text-white">21</p>
             <div className="absolute right-4">
               <motion.button
-                onClick={toggleLike}
+                onClick={onLickClick}
                 whileTap={{ scale: 0.9 }}
                 className="p-1"
               >

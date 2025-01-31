@@ -19,13 +19,13 @@ export default function Match({
   } = useGetProfileCompletionPercentage();
 
   const DUMMY_DATA = [
-    { name: "John Doe", age: 25 },
-    { name: "Jane Doe", age: 30 },
-    { name: "Alex Smith", age: 28 },
-    { name: "Emily Davis", age: 24 },
-    { name: "Chris Johnson", age: 32 },
-    { name: "Sophia Brown", age: 26 },
-    { name: "Sophia Brown", age: 26 },
+    { name: "John Doe 1", age: 25 },
+    { name: "Jane Doe 2", age: 30 },
+    { name: "Alex Smith 3", age: 28 },
+    { name: "Emily Davis 4", age: 24 },
+    { name: "Chris Johnson 5", age: 32 },
+    { name: "Sophia Brown 6", age: 26 },
+    { name: "Sophia Brown 7", age: 26 },
   ];
 
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -50,6 +50,11 @@ export default function Match({
       }
       setDragStart(touchY);
     }
+  };
+
+  const handleRemovFeed = (index: number) => {
+    console.log("remove feed", index);
+    DUMMY_DATA.filter((_, i) => i !== index);
   };
 
   const handleScroll = () => {
@@ -99,7 +104,16 @@ export default function Match({
             key={`-${index}`}
             className="h-full snap-start flex justify-center"
           >
-            {isLoading ? <FeedSkeleton /> : <FeedCard roomId={roomId} />}
+            {isLoading ? (
+              <FeedSkeleton />
+            ) : (
+              <FeedCard
+                roomId={roomId}
+                removeFeed={() => {
+                  handleRemovFeed(index);
+                }}
+              />
+            )}
           </div>
         ))}
       </div>
