@@ -1,7 +1,7 @@
 import { TypedSupabaseClient } from "@/types/supabase/types";
 import { getRoomDetailsById } from "@/utils/supabase/queries/room-queries";
 import { Room } from "@/types/supabase/room";
-import { FeedUser } from "@/types/supabase/user";
+import { FeedUser, MessageUser } from "@/types/supabase/user";
 import { v4 as uuidv4 } from "uuid";
 
 export async function addUserToRoom(
@@ -228,4 +228,67 @@ export async function likeUser(
   }
 
   return false;
+}
+
+export async function getMatchedUsers(
+  client: TypedSupabaseClient,
+  data: { roomId: string },
+) {
+  const {
+    data: { session },
+    error,
+  } = await client.auth.getSession();
+  if (error || !session) {
+    console.error("Error fetching session", error);
+    throw new Error("Error fetching session");
+  }
+
+  const matchQuery = await client
+    .schema("room_" + data.roomId)
+    .from("match")
+    .select("*")
+    .eq("status", "MATCHED")
+    .or(`initiator.eq.${session.user.id}, receiver.eq.${session.user.id}`);
+
+  console.log("matchQuery", matchQuery);
+
+  if (matchQuery.error) {
+    console.error("Error fetching matches", matchQuery.error);
+    throw new Error("Error fetching matches");
+  }
+
+  const users: MessageUser[] = [];
+
+  for (let i = 0; i < matchQuery.data.length; i++) {
+    const match = matchQuery.data[i];
+    const otherUserId =
+      match.initiator === session.user.id ? match.receiver : match.initiator;
+
+    const user = await client
+      .from("user")
+      .select("*")
+      .eq("id", otherUserId)
+      .single();
+
+    const lastMessageQuery = await client
+      .schema("room_" + data.roomId)
+      .from("message")
+      .select("*")
+      .eq("match_id", matchQuery.data[i].id)
+      .order("created_at", { ascending: false })
+      .single();
+
+    users.push({
+      ...user.data,
+      match_id: match.id,
+      last_message: lastMessageQuery.data ? lastMessageQuery.data.text : null,
+      last_message_time: lastMessageQuery.data
+        ? lastMessageQuery.data.created_at
+        : null,
+    });
+  }
+
+  console.log("users", users);
+
+  return users;
 }

@@ -3,6 +3,7 @@ import useSupabaseBrowser from "@/utils/supabase/browser-client";
 import {
   addUserToRoom,
   getAllRoomsForCurrentUser,
+  getMatchedUsers,
   getRoomFeed,
   likeUser,
 } from "@/utils/supabase/services/room-services";
@@ -41,5 +42,13 @@ export function useLikeUser() {
   return useMutation({
     mutationFn: (data: { userId: string; roomId: string }) =>
       likeUser(supabase, data),
+  });
+}
+
+export function useGetMatchedUsers(roomId: string) {
+  const supabase = useSupabaseBrowser();
+  return useQuery({
+    queryKey: ["matched-users"],
+    queryFn: () => getMatchedUsers(supabase, { roomId }),
   });
 }
