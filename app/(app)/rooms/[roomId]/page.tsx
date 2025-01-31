@@ -2,7 +2,7 @@
 import React, { use, useEffect, useRef, useState } from "react";
 import { FeedCard } from "@/components/feed/feed-card";
 import { FeedSkeleton } from "@/components/feed/feed-skeleton";
-import { useGetRoomFeed } from "@/hooks/feed-hook";
+import { useGetRoomFeed } from "@/hooks/room-hook";
 import { useGetProfileCompletionPercentage } from "@/hooks/user-hook";
 import {
   AnimatePresence,
@@ -11,7 +11,6 @@ import {
   useMotionValue,
 } from "framer-motion";
 import { Heart } from "lucide-react";
-import { ProfileCompletionScreen } from "@/components/profile/completion-screen";
 
 const SWIPE_THRESHOLD = 100;
 const WHEEL_TIMEOUT = 200; // Debounce timeout for wheel events
@@ -131,12 +130,12 @@ export default function Match({
     return <FeedSkeleton />;
   }
 
-  if (
-    typeof profileCompletionPercentage === "number" &&
-    profileCompletionPercentage < 100
-  ) {
-    return <ProfileCompletionScreen percentage={profileCompletionPercentage} />;
-  }
+  // if (
+  //   typeof profileCompletionPercentage === "number" &&
+  //   profileCompletionPercentage < 100
+  // ) {
+  //   return <ProfileCompletionScreen percentage={profileCompletionPercentage} />;
+  // }
 
   const isLastCard = currentIndex === feeds.length - 1;
 

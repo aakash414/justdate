@@ -6,7 +6,7 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { Heart } from "lucide-react";
 import { KMeter } from "@/components/ui/k-meter";
-import { useLikeUser } from "@/hooks/feed-hook";
+import { useLikeUser } from "@/hooks/room-hook";
 import { MatchModal } from "@/components/feed/match-modal";
 
 export const FeedCard = ({
@@ -97,6 +97,8 @@ export const FeedCard = ({
         onSuccess: (data) => {
           if (data) {
             setShowMatchModal(true);
+          } else {
+            removeFeed();
           }
         },
       },
