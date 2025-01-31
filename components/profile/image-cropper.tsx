@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Cropper from "react-easy-crop"
-import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 
 interface Props {
@@ -82,6 +82,7 @@ export function ImageCropper({ image, aspect, onCropComplete, isOpen, onClose }:
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
             <DialogContent className="bg-[#2D1B2E] border-[#FF9B5C] sm:max-w-md">
+                <DialogTitle className="text-white">Crop Image</DialogTitle>
                 <div className="relative w-full h-[400px]">
                     <Cropper
                         image={image}

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef } from "react"
-import { ArrowLeft, MoreVertical, Plus } from "lucide-react"
+import { ArrowLeft, MoreVertical, Plus, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -54,7 +54,9 @@ export default function ProfileSetup() {
       console.error("Error processing cropped image:", error)
     }
   }
-
+  const removeImage = (index: number) => {
+    setImages((prevImages) => prevImages.filter((_, i) => i !== index));
+  };
   return (
     <div className="min-h-screen bg-[#2D1B2E] text-white">
       {/* Header */}
@@ -102,7 +104,7 @@ export default function ProfileSetup() {
       {/* Photo Gallery */}
       <div className="grid grid-cols-3 gap-4 px-4 mt-8">
         {images.map((image, index) => (
-          <div key={index} className="aspect-[3/4] rounded-[24px] overflow-hidden border-2 border-[#FF9B5C]">
+          <div key={index} className="aspect-[3/4] rounded-[24px] overflow-hidden border-2 border-[#FF9B5C] relative">
             <Image
               src={image.url}
               alt={`Photo ${index + 1}`}
@@ -110,6 +112,9 @@ export default function ProfileSetup() {
               width={300}
               height={400}
             />
+            <button className="absolute top-2 right-2 bg-[#FF9B5C] rounded-full p-1 shadow-md hover:bg-gray-200" onClick={() => removeImage(index)}>
+              <X className="w-4 h-4" />
+            </button>
           </div>
         ))}
         {images.length < 3 && (
