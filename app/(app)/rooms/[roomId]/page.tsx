@@ -225,7 +225,7 @@ export default function Match({
                     }}
                     animate={{
                       y: getYPosition(),
-                      opacity: isActive ? 1 : isDragging ? 0 : 0.6,
+                      opacity: isActive ? 1 : 0,
                       scale: isActive ? 1 : 0.92,
                     }}
                     exit={{
