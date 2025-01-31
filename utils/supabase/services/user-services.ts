@@ -118,3 +118,50 @@ export async function getProfileCompletions(client: TypedSupabaseClient) {
 
   return score;
 }
+
+export async function getOtherUserFromMath(
+  client: TypedSupabaseClient,
+  data: { matchId: string; roomId: string },
+) {
+  const {
+    data: { session },
+    error,
+  } = await client.auth.getSession();
+
+  if (error || !session) {
+    console.error("Error fetching session", error);
+    throw new Error("Error fetching session");
+  }
+
+  console.log("room_" + data.roomId);
+
+  const matchQuery = await client
+    .schema("room_" + data.roomId)
+    .from("match")
+    .select("*")
+    .eq("id", data.matchId)
+    .single();
+
+  if (matchQuery.error) {
+    console.error("Error fetching match", matchQuery.error);
+    throw new Error("Error fetching match");
+  }
+
+  const otherUserId =
+    matchQuery.data.initiator === session.user.id
+      ? matchQuery.data.receiver
+      : matchQuery.data.initiator;
+
+  const userQuery = await client
+    .from("user")
+    .select("*")
+    .eq("id", otherUserId)
+    .single();
+
+  if (userQuery.error) {
+    console.error("Error fetching user", userQuery.error);
+    throw new Error("Error fetching user");
+  }
+
+  return userQuery.data as User;
+}

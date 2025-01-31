@@ -292,3 +292,24 @@ export async function getMatchedUsers(
 
   return users;
 }
+
+export async function getMessagesForMatch(
+  client: TypedSupabaseClient,
+  data: { matchId: string; roomId: string },
+) {
+  const messagesQuery = await client
+    .schema("room_" + data.roomId)
+    .from("message")
+    .select("*")
+    .eq("match_id", data.matchId)
+    .order("created_at", { ascending: true });
+
+  console.log("messagesQuery", messagesQuery);
+
+  if (messagesQuery.error) {
+    console.error("Error fetching messages", messagesQuery.error);
+    throw new Error("Error fetching messages");
+  }
+
+  return messagesQuery.data;
+}
