@@ -18,7 +18,7 @@ export interface FeedUser extends User {
 }
 
 export interface MessageUser extends User {
-    match_id: string;
+  match_id: string;
   last_message: string;
   last_message_time: string;
 }

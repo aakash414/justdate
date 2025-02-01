@@ -4,73 +4,24 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useGetOtherUserFromMatch } from "@/hooks/user-hook";
+import { useGetCurrentUser, useGetOtherUserFromMatch } from "@/hooks/user-hook";
 import { ChatHeaderSkeleton } from "@/components/messages/chat-header-skeleton";
 import { CharHeader } from "@/components/messages/char-header";
-
-type Message = {
-  id: number;
-  text: string;
-  sender: "me" | "them";
-  time: string;
-  date: string;
-};
+import { Message } from "@/types/supabase/room";
+import { useMessage } from "@/store/message";
+import { v4 as uuidv4 } from "uuid";
+import { useSendMessage } from "@/hooks/room-hook";
+import useSupabaseBrowser from "@/utils/supabase/browser-client";
 
 export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
+  const { addMessage, messages: globalMessage } = useMessage((state) => state);
+  const messages = globalMessage[roomId] || [];
+  const { data: sender } = useGetCurrentUser();
+  const me = sender?.session?.user.id;
   const { data: receiver, isLoading: isReceiverLoading } =
     useGetOtherUserFromMatch({ matchId, roomId });
+  const sendMessage = useSendMessage();
 
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: 1,
-      text: "Hi there! How are you doing today?",
-      sender: "them",
-      time: "8:55am",
-      date: "2024-01-25",
-    },
-    {
-      id: 2,
-      text: "I'm doing great, thanks!",
-      sender: "me",
-      time: "8:56am",
-      date: "2024-01-25",
-    },
-    {
-      id: 3,
-      text: "How about you?",
-      sender: "me",
-      time: "8:56am",
-      date: "2024-01-25",
-    },
-    {
-      id: 4,
-      text: "I'm fine. Nice to meet you! 😊",
-      sender: "them",
-      time: "8:56am",
-      date: "2024-01-25",
-    },
-    {
-      id: 5,
-      text: "What's something fun you've done recently?",
-      sender: "me",
-      time: "8:58am",
-      date: "2024-01-26",
-    },
-    {
-      id: 6,
-      text: "I went hiking last weekend!",
-      sender: "them",
-      time: "8:59am",
-      date: "2024-01-26",
-    },
-    {
-      id: 7,
-      text: "It was amazing",
-      sender: "them",
-      time: "8:59am",
-      date: "2024-01-26",
-    },
-  ]);
   const [newMessage, setNewMessage] = useState("");
   const [showScrollDown, setShowScrollDown] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -88,6 +39,31 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
     setShowScrollDown(isNotAtBottom);
   };
 
+  const supabase = useSupabaseBrowser();
+  useEffect(() => {
+    const channelName = `room_${roomId}_${matchId}`;
+    const table = "message";
+    const schema = "room_" + roomId;
+    const channel = supabase
+      .channel(channelName)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema, table },
+        async (payload) => {
+          console.log("payload", payload);
+          const newMessage = payload.new as Message;
+          if (newMessage.match_id !== matchId || newMessage.send_by === me)
+            return;
+          addMessage(roomId, newMessage);
+        },
+      )
+      .subscribe();
+
+    return () => {
+      channel.unsubscribe();
+    };
+  }, [messages]);
+
   useEffect(() => {
     scrollToBottom();
   }, [messages, scrollToBottom]);
@@ -102,26 +78,19 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newMessage.trim()) return;
+    if (!newMessage.trim() || !me) return;
 
-    const now = new Date();
-    setMessages([
-      ...messages,
-      {
-        id: messages.length + 1,
-        text: newMessage,
-        sender: "me",
-        time: now
-          .toLocaleTimeString("en-US", {
-            hour: "numeric",
-            minute: "2-digit",
-            hour12: true,
-          })
-          .toLowerCase(),
-        date: now.toISOString().split("T")[0],
-      },
-    ]);
+    const message: Message = {
+      id: uuidv4(),
+      text: newMessage,
+      send_by: me,
+      match_id: matchId,
+      created_at: new Date().toISOString(),
+    };
+
+    addMessage(roomId, message);
     setNewMessage("");
+    sendMessage.mutateAsync({ roomId, message });
   };
 
   const formatDate = (dateString: string) => {
@@ -136,10 +105,11 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
   const groupMessagesByDate = () => {
     const groups: { [key: string]: Message[] } = {};
     messages.forEach((message) => {
-      if (!groups[message.date]) {
-        groups[message.date] = [];
+      const date = new Date(message.created_at).toISOString().split("T")[0];
+      if (!groups[date]) {
+        groups[date] = [];
       }
-      groups[message.date].push(message);
+      groups[date].push(message);
     });
     return groups;
   };
@@ -166,26 +136,29 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
                   {formatDate(date)}
                 </div>
               </div>
-              {dateMessages.map((message) => (
+              {dateMessages.map((message, i) => (
                 <div
-                  key={message.id}
-                  className={`flex ${message.sender === "me" ? "justify-end" : "justify-start"} mt-1`}
+                  key={`${message.id}-${i}`}
+                  className={`flex ${message.send_by === me ? "justify-end" : "justify-start"} mt-1`}
                 >
                   <div
                     className={`max-w-[75%] rounded-2xl px-4 py-2 ${
-                      message.sender === "me"
+                      message.send_by === me
                         ? "bg-[#FFC8B0] text-black"
                         : "bg-[#FFE6E6] text-black"
                     }`}
                   >
                     <p>{message.text}</p>
-                    <p className="text-xs text-gray-500 mt-1">{message.time}</p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      {message.created_at}
+                    </p>
                   </div>
                 </div>
               ))}
             </div>
           ))}
         </div>
+
         <div ref={messagesEndRef} />
 
         {showScrollDown && (
@@ -205,6 +178,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             className="flex-1"
+            disabled={isReceiverLoading || !receiver || sendMessage.isPending}
           />
           <Button type="submit" size="icon" disabled={!newMessage.trim()}>
             <Send className="h-4 w-4" />

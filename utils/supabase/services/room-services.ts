@@ -1,6 +1,6 @@
 import { TypedSupabaseClient } from "@/types/supabase/types";
 import { getRoomDetailsById } from "@/utils/supabase/queries/room-queries";
-import { Room } from "@/types/supabase/room";
+import { Message, Room } from "@/types/supabase/room";
 import { FeedUser, MessageUser } from "@/types/supabase/user";
 import { v4 as uuidv4 } from "uuid";
 
@@ -295,14 +295,15 @@ export async function getMatchedUsers(
 
 export async function getMessagesForMatch(
   client: TypedSupabaseClient,
-  data: { matchId: string; roomId: string },
+  data: { matchId: string; roomId: string; page: number; size: number },
 ) {
   const messagesQuery = await client
     .schema("room_" + data.roomId)
     .from("message")
     .select("*")
     .eq("match_id", data.matchId)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true })
+    .range((data.page - 1) * data.size, data.page * data.size);
 
   console.log("messagesQuery", messagesQuery);
 
@@ -311,5 +312,44 @@ export async function getMessagesForMatch(
     throw new Error("Error fetching messages");
   }
 
-  return messagesQuery.data;
+  const messages: Message[] = messagesQuery.data || [];
+
+  return messages;
+}
+
+export async function sendMessage(
+  client: TypedSupabaseClient,
+  data: { message: Message; roomId: string },
+) {
+  const {
+    data: { session },
+    error,
+  } = await client.auth.getSession();
+
+  if (error || !session) {
+    console.error("Error fetching session", error);
+    throw new Error("Error fetching session");
+  }
+
+  const insertMessage = await client
+    .schema("room_" + data.roomId)
+    .from("message")
+    .insert([
+      {
+        id: data.message.id,
+        text: data.message.text,
+        match_id: data.message.match_id,
+        send_by: data.message.send_by,
+        created_at: data.message.created_at,
+      },
+    ]);
+
+  console.log("insertMessage", insertMessage);
+
+  if (insertMessage.error) {
+    console.error("Error inserting message", insertMessage.error);
+    throw new Error("Error inserting message");
+  }
+
+  return true;
 }
