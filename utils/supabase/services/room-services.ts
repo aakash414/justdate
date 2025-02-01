@@ -3,6 +3,7 @@ import { getRoomDetailsById } from "@/utils/supabase/queries/room-queries";
 import { Message, Room } from "@/types/supabase/room";
 import { FeedUser, MessageUser } from "@/types/supabase/user";
 import { v4 as uuidv4 } from "uuid";
+import { decryptText } from "@/utils/utils";
 
 export async function addUserToRoom(
   client: TypedSupabaseClient,
@@ -272,14 +273,19 @@ export async function getMatchedUsers(
       .schema("room_" + data.roomId)
       .from("message")
       .select("*")
-      .eq("match_id", matchQuery.data[i].id)
+      .eq("match_id", match.id)
       .order("created_at", { ascending: false })
+      .limit(1)
       .single();
+
+    console.log("lastMessageQuery", lastMessageQuery);
 
     users.push({
       ...user.data,
       match_id: match.id,
-      last_message: lastMessageQuery.data ? lastMessageQuery.data.text : null,
+      last_message: lastMessageQuery.data
+        ? decryptText(lastMessageQuery.data.text)
+        : null,
       last_message_time: lastMessageQuery.data
         ? lastMessageQuery.data.created_at
         : null,
