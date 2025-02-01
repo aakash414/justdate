@@ -18,7 +18,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
   const { addMessage, messages: globalMessage } = useMessage((state) => state);
   const messages = globalMessage[roomId] || [];
   const { data: sender } = useGetCurrentUser();
-  const me = sender?.session?.user.id;
+  const me = sender?.id;
   const { data: receiver, isLoading: isReceiverLoading } =
     useGetOtherUserFromMatch({ matchId, roomId });
   const sendMessage = useSendMessage();

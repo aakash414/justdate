@@ -37,7 +37,7 @@ export const MainNav = () => {
   const themeKey = currentTheme as keyof typeof navConfig;
   const config = navConfig[themeKey];
   const { data } = useGetCurrentUser();
-  const isAuthenticated = data?.session;
+  const isAuthenticated = data !== null;
   console.log(data);
 
   const colorClass = currentTheme;
