@@ -1,36 +1,50 @@
-"use client"
-
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { ArrowLeft, MoreVertical, CalendarIcon, Mail } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
-import { Calendar } from "@/components/ui/calendar"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { cn } from "@/lib/utils"
-import { format } from "date-fns"
-import { TagInput, type Tag } from 'emblor'
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, CalendarIcon, Mail, MoreVertical } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+import { type Tag, TagInput } from "emblor";
 
 export default function EditProfile() {
-  const router = useRouter()
-  const [name, setName] = useState("Ignatius")
-  const [date, setDate] = useState<Date>()
-  const [gender, setGender] = useState("male")
-  const [preferences, setPreferences] = useState("everyone")
-  const [bio, setBio] = useState("")
-  const [tags, setTags] = useState<Tag[]>([])
-  const [activeTagIndex, setActiveTagIndex] = useState<number | null>(null)
+  const router = useRouter();
+  const [name, setName] = useState("Ignatius");
+  const [date, setDate] = useState<Date>();
+  const [gender, setGender] = useState("male");
+  const [preferences, setPreferences] = useState("everyone");
+  const [bio, setBio] = useState("");
+  const [tags, setTags] = useState<Tag[]>([]);
+  const [activeTagIndex, setActiveTagIndex] = useState<number | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
     // Handle form submission here
     // console.log({ name, date, gender, preferences, bio, tags })
-  }
+  };
 
   return (
     <div className="min-h-screen bg-[#2D1B2E] text-white">
@@ -96,7 +110,7 @@ export default function EditProfile() {
                 variant="outline"
                 className={cn(
                   "w-full justify-start text-left font-normal bg-white/10 border-0 focus-visible:ring-[#FF9B5C]",
-                  !date && "text-muted-foreground"
+                  !date && "text-muted-foreground",
                 )}
               >
                 <CalendarIcon className="mr-2 h-4 w-4" />
@@ -127,7 +141,6 @@ export default function EditProfile() {
             </SelectContent>
           </Select>
         </div>
-
 
         <div className="space-y-2">
           <Label>Bio</Label>
@@ -166,37 +179,45 @@ export default function EditProfile() {
             placeholder="Add your interests..."
             tags={tags}
             setTags={(newTags) => {
-              setTags(newTags)
+              setTags(newTags);
             }}
             styleClasses={{
-              input: "bg-transparent text-white placeholder:text-gray-400 focus:outline-none",
-              inlineTagsContainer: "flex flex-wrap gap-2 bg-white/10 p-2 rounded-md",
+              input:
+                "bg-transparent text-white placeholder:text-gray-400 focus:outline-none",
+              inlineTagsContainer:
+                "flex flex-wrap gap-2 bg-white/10 p-2 rounded-md",
               tagList: {
                 container: "flex flex-wrap gap-2",
-                sortableList: "flex flex-wrap gap-2"
+                sortableList: "flex flex-wrap gap-2",
               },
               autoComplete: {
                 command: "text-white",
-                popoverContent: "bg-gray-900 border border-gray-800 rounded-md shadow-lg",
+                popoverContent:
+                  "bg-gray-900 border border-gray-800 rounded-md shadow-lg",
                 commandList: "p-2",
                 commandGroup: "text-sm text-gray-400",
-                commandItem: "text-white hover:bg-[#FF9B5C]/20 rounded-sm px-2 py-1 cursor-pointer"
+                commandItem:
+                  "text-white hover:bg-[#FF9B5C]/20 rounded-sm px-2 py-1 cursor-pointer",
               },
               tag: {
                 body: "bg-[#FF9B5C]/20 text-[#FF9B5C] px-2 py-1 rounded-md flex items-center gap-1 border border-[#FF9B5C]/30",
-                closeButton: "hover:bg-[#FF9B5C]/30 rounded-sm p-0.5"
+                closeButton: "hover:bg-[#FF9B5C]/30 rounded-sm p-0.5",
               },
-              clearAllButton: "text-[#FF9B5C] hover:text-[#FF9B5C]/80 text-sm"
+              clearAllButton: "text-[#FF9B5C] hover:text-[#FF9B5C]/80 text-sm",
             }}
             activeTagIndex={activeTagIndex}
             setActiveTagIndex={setActiveTagIndex}
           />
         </div>
 
-        <Button type="submit" className="w-full py-6 bg-[#FF9B5C] hover:bg-[#FF8B4C] text-white" size="lg">
+        <Button
+          type="submit"
+          className="w-full py-6 bg-[#FF9B5C] hover:bg-[#FF8B4C] text-white"
+          size="lg"
+        >
           Save Changes
         </Button>
       </form>
     </div>
-  )
+  );
 }
