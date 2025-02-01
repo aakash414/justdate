@@ -12,6 +12,7 @@ import { useMessage } from "@/store/message";
 import { v4 as uuidv4 } from "uuid";
 import { useSendMessage } from "@/hooks/room-hook";
 import useSupabaseBrowser from "@/utils/supabase/browser-client";
+import { decryptText, encryptText } from "@/utils/utils";
 
 export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
   const { addMessage, messages: globalMessage } = useMessage((state) => state);
@@ -82,7 +83,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
 
     const message: Message = {
       id: uuidv4(),
-      text: newMessage,
+      text: encryptText(newMessage),
       send_by: me,
       match_id: matchId,
       created_at: new Date().toISOString(),
@@ -148,7 +149,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
                         : "bg-[#FFE6E6] text-black"
                     }`}
                   >
-                    <p>{message.text}</p>
+                    <p>{decryptText(message.text)}</p>
                     <p className="text-xs text-gray-500 mt-1">
                       {message.created_at}
                     </p>
