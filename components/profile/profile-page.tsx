@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { ArrowLeft, MoreVertical, Plus, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, MoreVertical, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -14,12 +14,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ImageCropper } from "@/components/profile/image-cropper";
 import { ProgressMeter } from "@/components/profile/progress-meter";
 import Image from "next/image";
-import { useGetCurrentUser, useUploadUserImage } from "@/hooks/user-hook";
-
-interface ImageData {
-  url: string;
-  blob: Blob;
-}
+import {
+  useGetCurrentUser,
+  useGetCurrentUserImages,
+  useUploadUserImage,
+} from "@/hooks/user-hook";
 
 interface ProfilePageProps {
   showProgress?: boolean;
@@ -27,14 +26,26 @@ interface ProfilePageProps {
 
 export function ProfilePage({ showProgress = false }: ProfilePageProps) {
   const { data: userDetails } = useGetCurrentUser();
-
+  const { data: userImages } = useGetCurrentUserImages();
   const uploadImage = useUploadUserImage();
-  const [images, setImages] = useState<ImageData[]>([]);
+
+  const [profilePicture, setProfilePicture] = useState<string>("");
+  const [isProfilePicCropping, setIsProfilePicCropping] = useState(false);
+  const profilePicInputRef = useRef<HTMLInputElement>(null);
+
+  const [images, setImages] = useState<string[]>([]);
   const [cropperImage, setCropperImage] = useState<string>("");
   const [isCropperOpen, setIsCropperOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [currentImagePosition, setCurrentImagePosition] = useState<number>(0);
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  useEffect(() => {
+    if (userImages) {
+      setImages(userImages);
+    }
+  }, [userImages]);
+
+  const handleProfilePicUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files?.length) return;
 
     const file = e.target.files[0];
@@ -43,6 +54,37 @@ export function ProfilePage({ showProgress = false }: ProfilePageProps) {
     reader.onload = (event) => {
       if (event.target?.result) {
         setCropperImage(event.target.result as string);
+        setIsProfilePicCropping(true);
+      }
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  const handleProfilePicCropped = async (croppedImage: string) => {
+    try {
+      const response = await fetch(croppedImage);
+      const blob = await response.blob();
+      setProfilePicture(croppedImage);
+      await uploadImage.mutateAsync({ file: blob, isProfile: true });
+    } catch (error) {
+      console.error("Error processing profile picture:", error);
+    }
+  };
+
+  const handleImageUpload = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    position: number,
+  ) => {
+    if (!e.target.files?.length) return;
+
+    const file = e.target.files[0];
+    const reader = new FileReader();
+
+    reader.onload = (event) => {
+      if (event.target?.result) {
+        setCropperImage(event.target.result as string);
+        setCurrentImagePosition(position);
         setIsCropperOpen(true);
       }
     };
@@ -54,22 +96,23 @@ export function ProfilePage({ showProgress = false }: ProfilePageProps) {
     try {
       const response = await fetch(croppedImage);
       const blob = await response.blob();
+      const position = currentImagePosition;
 
-      uploadImage
-        .mutateAsync({
-          file: blob,
-          isProfile: images.length === 0,
-        })
-        .then(() => {
-          setImages((prev) => [...prev, { url: croppedImage, blob }]);
-        });
+      // Upload the image immediately after cropping
+      await uploadImage.mutateAsync({
+        file: blob,
+        imageId: position,
+      });
+
+      // Update the UI with the new image URL
+      setImages((prev) => {
+        const newImages = [...prev];
+        newImages[position - 1] = croppedImage;
+        return newImages;
+      });
     } catch (error) {
       console.error("Error processing cropped image:", error);
     }
-  };
-
-  const removeImage = (index: number) => {
-    setImages((prevImages) => prevImages.filter((_, i) => i !== index));
   };
 
   return (
@@ -101,22 +144,84 @@ export function ProfilePage({ showProgress = false }: ProfilePageProps) {
       </header>
 
       {/* Profile Section */}
-      <div className="flex flex-col items-center mt-6 px-4">
-        <Avatar className="w-24 h-24 border-2 border-[#FF9B5C]">
-          <AvatarImage
-            src={
-              images.length > 0
-                ? URL.createObjectURL(images[0].blob)
-                : userDetails?.profile || ""
-            }
-            alt="Profile picture"
-          />{" "}
+      <div className="relative mx-auto w-32 h-32 mb-6">
+        <Avatar className="w-full h-full">
+          <AvatarImage src={profilePicture || userDetails?.profile || ""} />
           <AvatarFallback className="bg-gray-700">
-            {userDetails?.name.slice(0, 2).toUpperCase()}
+            {userDetails?.name?.slice(0, 2).toUpperCase()}
           </AvatarFallback>
         </Avatar>
-        <h2 className="mt-4 text-xl font-semibold">{userDetails?.name}</h2>
+
+        {/* Upload Button Overlay */}
+        <div
+          className="absolute bottom-0 left-0 right-0 h-1/3 bg-black/40 rounded-b-full flex items-center justify-center cursor-pointer"
+          onClick={() => profilePicInputRef.current?.click()}
+        >
+          <Plus className="w-6 h-6 text-white" />
+        </div>
+
+        <input
+          type="file"
+          ref={profilePicInputRef}
+          className="hidden"
+          accept="image/*"
+          onChange={handleProfilePicUpload}
+        />
       </div>
+
+      {/* Image Grid */}
+      <div className="grid grid-cols-3 gap-4 p-4">
+        {[1, 2, 3].map((position) => {
+          const imageUrl = images[position - 1];
+          return (
+            <div key={position} className="relative aspect-[3/4]">
+              {imageUrl ? (
+                <>
+                  <Image
+                    src={imageUrl}
+                    alt={`Image ${position}`}
+                    fill
+                    className="object-cover rounded-lg"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="absolute  text-white top-2 right-2 bg-black/50"
+                    onClick={() => {
+                      setCurrentImagePosition(position);
+                      fileInputRef.current?.click();
+                    }}
+                  >
+                    <Plus className="w-4 h-4" />
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    variant="ghost"
+                    className="w-full h-full rounded-lg bg-[#FF9B5C]/20 hover:bg-[#FF9B5C]/30"
+                    onClick={() => {
+                      setCurrentImagePosition(position);
+                      fileInputRef.current?.click();
+                    }}
+                  >
+                    <Plus className="w-8 h-8 text-[#FF9B5C]" />
+                  </Button>
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Hidden file input for images */}
+      <input
+        type="file"
+        ref={fileInputRef}
+        className="hidden"
+        accept="image/*"
+        onChange={(e) => handleImageUpload(e, currentImagePosition)}
+      />
 
       {/* Progress Meter */}
       {showProgress && (
@@ -137,45 +242,6 @@ export function ProfilePage({ showProgress = false }: ProfilePageProps) {
           {showProgress ? `${20}% Completed` : "20% Completed"}
         </p>
       </div>
-
-      {/* Photo Gallery */}
-      <div className="grid grid-cols-3 gap-4 px-4 mt-8">
-        {images.map((image, index) => (
-          <div
-            key={index}
-            className="aspect-[3/4] rounded-[24px] overflow-hidden border-2 border-[#FF9B5C] relative"
-          >
-            <Image
-              src={image.url}
-              alt={`Photo ${index + 1}`}
-              className="w-full h-full object-cover"
-              width={300}
-              height={400}
-            />
-            <button
-              className="absolute top-2 right-2 bg-[#FF9B5C] rounded-full p-1 shadow-md hover:bg-gray-200"
-              onClick={() => removeImage(index)}
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        ))}
-        {images.length < 3 && (
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="aspect-[3/4] rounded-[24px] bg-white/5 flex items-center justify-center  border-[#FF9B5C]/50 hover:border-[#FF9B5C] hover:bg-white/10 transition-all"
-          >
-            <Plus className="w-8 h-8 text-[#FF9B5C]" />
-          </button>
-        )}
-      </div>
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        onChange={handleImageUpload}
-        className="hidden"
-      />
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4 px-4 mt-8 mb-8">
@@ -213,6 +279,15 @@ export function ProfilePage({ showProgress = false }: ProfilePageProps) {
           </CardContent>
         </Card>
       </div>
+
+      {/* Profile Picture Cropper */}
+      <ImageCropper
+        image={cropperImage}
+        aspect={1}
+        onCropComplete={handleProfilePicCropped}
+        isOpen={isProfilePicCropping}
+        onClose={() => setIsProfilePicCropping(false)}
+      />
 
       {/* Image Cropper */}
       <ImageCropper

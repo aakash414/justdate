@@ -4,6 +4,7 @@ import { getUserById } from "@/utils/supabase/queries/user-queries";
 import useSupabaseBrowser from "@/utils/supabase/browser-client";
 import {
   getCurrentUser,
+  getCurrentUserImages,
   getOtherUserFromMath,
   getProfileCompletions,
   uploadUserImage,
@@ -52,14 +53,25 @@ export function useUploadUserImage() {
   return useMutation({
     mutationFn: ({
       file,
-      isProfile,
+      imageId,
+      isProfile = false,
     }: {
       file: File | Blob;
-      isProfile: boolean;
+      imageId?: number;
+      isProfile?: boolean;
     }) =>
       uploadUserImage(supabase, {
         file,
+        imageId,
         isProfile,
       }),
+  });
+}
+
+export function useGetCurrentUserImages() {
+  const supabase = useSupabaseBrowser();
+  return useQuery({
+    queryKey: ["currentUserImages"],
+    queryFn: () => getCurrentUserImages(supabase),
   });
 }

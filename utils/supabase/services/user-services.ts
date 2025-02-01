@@ -12,6 +12,7 @@ export async function getUserProfile(
     .select("media_id")
     .eq("user_id", userId)
     .eq("is_profile_picture", true)
+    .limit(1)
     .single();
 
   if (profileImageQuery.error) {
@@ -61,9 +62,11 @@ export async function getCurrentUser(client: TypedSupabaseClient) {
     throw new Error("Error fetching user");
   }
 
+  const profile = await getUserProfile(client, session.session.user.id);
+
   const user: User = {
     ...userQuery.data,
-    profile: getUserProfile(client, userQuery.data.id),
+    profile,
   };
 
   console.log("user", user);
@@ -236,17 +239,34 @@ export async function getOtherUserFromMath(
 }
 
 export const BUCKET_NAME = process.env.NEXT_PUBLIC_SUPABASE_BUCKET as string;
-export const getUserImagePath = (
-  userId: string,
-  fileName: string = "profile",
-) => {
-  const time = new Date().getTime();
-  return `user/${userId}/${fileName}_${time}`;
+export const getUserImagePath = (userId: string, fileName: string) => {
+  return `user/${userId}/${fileName}`;
 };
+
+export async function uploadToStorage(
+  client: TypedSupabaseClient,
+  data: { file: File | Blob; path: string },
+) {
+  const fileUploadResponse = await client.storage
+    .from(BUCKET_NAME)
+    .update(data.path, data.file, {
+      cacheControl: "3600",
+      upsert: false,
+    });
+
+  console.log("fileUploadResponse", fileUploadResponse);
+
+  if (fileUploadResponse.error) {
+    console.error("Error uploading file", fileUploadResponse.error);
+    throw new Error("Error uploading file");
+  }
+
+  return true;
+}
 
 export async function uploadUserImage(
   client: TypedSupabaseClient,
-  data: { file: File | Blob; isProfile: boolean },
+  data: { file: File | Blob; imageId?: number; isProfile: boolean },
 ) {
   const {
     data: { session },
@@ -257,16 +277,11 @@ export async function uploadUserImage(
     throw new Error("Error fetching session");
   }
 
-  const path = getUserImagePath(session.user.id);
-
-  const fileUploadResponse = await client.storage
-    .from(BUCKET_NAME)
-    .upload(path, data.file, {
-      cacheControl: "3600",
-      upsert: false,
-    });
-
-  console.log("fileUploadResponse", fileUploadResponse);
+  const path = getUserImagePath(
+    session.user.id,
+    data.isProfile ? "profile" : `image_${data.imageId}`,
+  );
+  uploadToStorage(client, { file: data.file, path });
 
   const mediaId = uuidv4();
   const mediaInsert = await client.from("media").insert({
@@ -299,4 +314,65 @@ export async function uploadUserImage(
   }
 
   return true;
+}
+
+export async function getCurrentUserImages(client: TypedSupabaseClient) {
+  const session = await getCurrentUserFromSession(client);
+
+  if (!session.session?.user) {
+    return null;
+  }
+
+  const userQuery = await client
+    .from("user")
+    .select("*")
+    .eq("id", session.session.user.id)
+    .throwOnError()
+    .single();
+
+  if (userQuery.error) {
+    console.error("Error fetching user", userQuery.error);
+    throw new Error("Error fetching user");
+  }
+
+  const userProfileImagesQuery = await client
+    .from("user_profile_image")
+    .select("media_id")
+    .eq("user_id", session.session.user.id)
+    .eq("is_profile_picture", false);
+
+  console.log("userImagesQuery", userProfileImagesQuery);
+
+  if (userProfileImagesQuery.error) {
+    console.error("Error fetching user images", userProfileImagesQuery.error);
+    throw new Error("Error fetching user images");
+  }
+
+  const userImages: string[] = [];
+
+  for (const userProfileImage of userProfileImagesQuery.data) {
+    const mediaQuery = await client
+      .from("media")
+      .select("bucket_name, path")
+      .eq("id", userProfileImage.media_id)
+      .single();
+
+    if (mediaQuery.error) {
+      console.error("Error fetching media", mediaQuery.error);
+      throw new Error("Error fetching media");
+    }
+
+    const imageUrlResponse = await client.storage
+      .from(mediaQuery.data.bucket_name)
+      .createSignedUrl(mediaQuery.data.path, 60);
+
+    if (imageUrlResponse.error) {
+      console.error("Error fetching profile image", imageUrlResponse.error);
+      throw new Error("Error fetching profile image");
+    }
+
+    userImages.push(imageUrlResponse.data?.signedUrl);
+  }
+
+  return userImages;
 }
