@@ -1,7 +1,7 @@
 import { TypedSupabaseClient } from "@/types/supabase/types";
 import { getRoomDetailsById } from "@/utils/supabase/queries/room-queries";
 import { Message, Room } from "@/types/supabase/room";
-import { FeedUser, MessageUser } from "@/types/supabase/user";
+import { MessageUser } from "@/types/supabase/user";
 import { v4 as uuidv4 } from "uuid";
 import { decryptText } from "@/utils/utils";
 
@@ -117,46 +117,20 @@ export async function getRoomFeed(
     throw new Error("Error fetching session");
   }
 
-  const preferenceQuery = await client
-    .from("preference")
-    .select("*")
-    .eq("user_id", session.user.id)
-    .single();
+  const feedQuery = await client.rpc("get_matching_users", {
+    room_id: data.roomId,
+    current_user_id: session.user.id,
+    page: 1,
+    size: 10,
+  });
 
-  console.log("preferenceQuery", preferenceQuery);
+  console.log("feedQuery", feedQuery);
 
-  if (preferenceQuery.error) {
-    console.error("Error fetching preference", preferenceQuery.error);
-    throw new Error("Error fetching preference");
+  if (feedQuery.error) {
+    console.error("Error fetching user feed", error);
+  } else {
+    console.log("User feed data", feedQuery.data);
   }
-
-  const roomUserQuery = await client
-    .schema("room_" + data.roomId)
-    .from("joined_user")
-    .select("*");
-  // .neq("role", "ADMIN");
-
-  console.log("roomUserQuery", roomUserQuery);
-
-  if (roomUserQuery.error) {
-    console.error("Error fetching room users", roomUserQuery.error);
-    throw new Error("Error fetching room users");
-  }
-
-  const users: FeedUser[] = [];
-
-  for (let i = 0; i < roomUserQuery.data.length; i++) {
-    const user = await client
-      .from("user")
-      .select("*")
-      .eq("id", roomUserQuery.data[i].id)
-      .single();
-    users.push(user.data);
-  }
-
-  console.log("users", users);
-
-  return users;
 }
 
 export async function likeUser(

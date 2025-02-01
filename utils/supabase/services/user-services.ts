@@ -1,5 +1,5 @@
 import { TypedSupabaseClient } from "@/types/supabase/types";
-import { Preference, User } from "@/types/supabase/user";
+import { User } from "@/types/supabase/user";
 import { v4 as uuidv4 } from "uuid";
 import { getCurrentUserFromSession } from "../queries/user-queries";
 
@@ -144,51 +144,18 @@ export async function getProfileCompletions(client: TypedSupabaseClient) {
     throw new Error("Error fetching session");
   }
 
-  const userQuery = await client
-    .from("user")
-    .select("*")
-    .eq("id", session.user.id)
-    .throwOnError()
-    .single();
+  const profileCompletionResponse = await client.rpc("get_profile_completion", {
+    user_id: "ffe4e82e-1d90-4bd9-a303-c2c456215fb5",
+  });
 
-  if (userQuery.error) {
-    console.error("Error fetching user", userQuery.error);
-    throw new Error("Error fetching user");
+  console.log("profileCompletionResponse", profileCompletionResponse);
+
+  if (profileCompletionResponse.error) {
+    console.error("Error fetching profile completion:", error);
+    throw new Error("Error fetching profile completion");
   }
 
-  const preferenceQuery = await client
-    .from("preference")
-    .select("*")
-    .eq("user_id", session.user.id)
-    .throwOnError()
-    .single();
-
-  if (preferenceQuery.error) {
-    console.error("Error fetching preference", preferenceQuery.error);
-    throw new Error("Error fetching preference");
-  }
-
-  let score = 0;
-  const user: User = userQuery.data;
-  const preference: Preference = preferenceQuery.data;
-
-  if (user.date_of_birth) {
-    score += 20;
-  }
-
-  if (user.bio) {
-    score += 20;
-  }
-
-  if (user.gender) {
-    score += 20;
-  }
-
-  if (preference.preferred_gender) {
-    score += 20;
-  }
-
-  return score;
+  return profileCompletionResponse.data;
 }
 
 export async function getOtherUserFromMath(
