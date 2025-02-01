@@ -135,7 +135,7 @@ export default function Match({
 
   if (
     typeof profileCompletionPercentage === "number" &&
-    profileCompletionPercentage > 100
+    profileCompletionPercentage < 100
   ) {
     return <ProfileCompletionScreen percentage={profileCompletionPercentage} />;
   }
