@@ -200,7 +200,6 @@ export const FeedCard = ({
           matchedUserImage={images[0]}
           currentUserImage={images[1]}
           matchedUsername={feed.name}
-          onChatNow={handleMathModalClose}
         />
       )}
 

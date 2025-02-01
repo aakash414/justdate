@@ -11,6 +11,7 @@ import {
   useMotionValue,
 } from "framer-motion";
 import { Heart } from "lucide-react";
+import { ProfileCompletionScreen } from "@/components/profile/completion-screen";
 
 const SWIPE_THRESHOLD = 100;
 const WHEEL_TIMEOUT = 200; // Debounce timeout for wheel events
@@ -43,7 +44,7 @@ export default function Match({
   const [isDragging, setIsDragging] = useState(false);
   const dragConstraints = useRef(null);
   const y = useMotionValue(0);
-  const wheelTimeout = useRef<NodeJS.Timeout>();
+  const wheelTimeout = useRef<NodeJS.Timeout>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
 
   const handleWheel = (event: WheelEvent) => {
@@ -75,7 +76,9 @@ export default function Match({
   useEffect(() => {
     const element = dragConstraints.current;
     if (element) {
+      // @ts-expect-error -- TS doesn't know about passive option
       element.addEventListener("wheel", handleWheel, { passive: true });
+      // @ts-expect-error -- TS doesn't know about passive option
       return () => element.removeEventListener("wheel", handleWheel);
     }
   }, [currentIndex, isTransitioning]);
@@ -130,12 +133,12 @@ export default function Match({
     return <FeedSkeleton />;
   }
 
-  // if (
-  //   typeof profileCompletionPercentage === "number" &&
-  //   profileCompletionPercentage < 100
-  // ) {
-  //   return <ProfileCompletionScreen percentage={profileCompletionPercentage} />;
-  // }
+  if (
+    typeof profileCompletionPercentage === "number" &&
+    profileCompletionPercentage < 100
+  ) {
+    return <ProfileCompletionScreen percentage={profileCompletionPercentage} />;
+  }
 
   const isLastCard = currentIndex === feeds.length - 1;
 
