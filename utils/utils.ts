@@ -17,7 +17,7 @@ export function encodedRedirect(
 }
 
 
-const secret = crypto.createHash("sha256").update("your_secret_passphrase").digest();
+const secret = crypto.createHash("sha256").update(process.env.NEXT_PUBLIC_SECRET || "").digest();
 const iv = crypto.randomBytes(16);
 
 export function encryptText(text: string) {
