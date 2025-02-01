@@ -3,8 +3,14 @@ import useSupabaseBrowser from "@/utils/supabase/browser-client";
 import {
   addUserToRoom,
   getAllRoomsForCurrentUser,
+  getMatchedUsers,
+  getMessagesForMatch,
   getRoomFeed,
+  likeUser,
+  sendMessage,
 } from "@/utils/supabase/services/room-services";
+import { LIMIT_MESSAGE } from "@/store/message";
+import { Message } from "@/types/supabase/room";
 
 export function useAddToRoom() {
   const queryClient = useQueryClient();
@@ -32,5 +38,51 @@ export function useGetRoomFeed(roomId: string) {
   return useQuery({
     queryKey: ["room", roomId],
     queryFn: () => getRoomFeed(supabase, { roomId }),
+  });
+}
+
+export function useLikeUser() {
+  const supabase = useSupabaseBrowser();
+  return useMutation({
+    mutationFn: (data: { userId: string; roomId: string }) =>
+      likeUser(supabase, data),
+  });
+}
+
+export function useGetMatchedUsers(roomId: string) {
+  const supabase = useSupabaseBrowser();
+  return useQuery({
+    queryKey: ["matched-users"],
+    queryFn: () => getMatchedUsers(supabase, { roomId }),
+  });
+}
+
+export function useGetMessages({
+  roomId,
+  matchId,
+  page,
+}: {
+  roomId: string;
+  matchId: string;
+  page: number;
+}) {
+  const supabase = useSupabaseBrowser();
+  return useQuery({
+    queryKey: ["messages", roomId, matchId, page],
+    queryFn: () =>
+      getMessagesForMatch(supabase, {
+        roomId,
+        matchId,
+        page,
+        size: LIMIT_MESSAGE,
+      }),
+  });
+}
+
+export function useSendMessage() {
+  const supabase = useSupabaseBrowser();
+  return useMutation({
+    mutationFn: (data: { message: Message; roomId: string }) =>
+      sendMessage(supabase, data),
   });
 }

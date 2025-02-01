@@ -13,3 +13,11 @@ export type Room = {
   status: ROOM_STATUS;
   updated_at: string;
 };
+
+export interface Message {
+  id: string;
+  send_by: string;
+  match_id: string;
+  text: string;
+  created_at: string;
+}

@@ -5,7 +5,10 @@ import {
   getUserById,
 } from "@/utils/supabase/queries/user-queries";
 import useSupabaseBrowser from "@/utils/supabase/browser-client";
-import { getProfileCompletions } from "@/utils/supabase/services/user-services";
+import {
+  getOtherUserFromMath,
+  getProfileCompletions,
+} from "@/utils/supabase/services/user-services";
 
 export function useGetCurrentUser() {
   const supabase = useSupabaseBrowser();
@@ -28,5 +31,19 @@ export function useGetProfileCompletionPercentage() {
   return useQuery({
     queryKey: ["profileCompletion"],
     queryFn: () => getProfileCompletions(supabase),
+  });
+}
+
+export function useGetOtherUserFromMatch({
+  matchId,
+  roomId,
+}: {
+  matchId: string;
+  roomId: string;
+}) {
+  const supabase = useSupabaseBrowser();
+  return useQuery({
+    queryKey: ["otherUser", matchId],
+    queryFn: () => getOtherUserFromMath(supabase, { matchId, roomId }),
   });
 }

@@ -1,10 +1,20 @@
 "use client";
 import React, { use, useEffect, useRef, useState } from "react";
-import { FeedCard } from "@/components/room/feed-card";
-import { FeedSkeleton } from "@/components/room/feed-skeleton";
-import { ProfileCompletionScreen } from "@/components/profile/completion-screen";
+import { FeedCard } from "@/components/feed/feed-card";
+import { FeedSkeleton } from "@/components/feed/feed-skeleton";
 import { useGetRoomFeed } from "@/hooks/room-hook";
 import { useGetProfileCompletionPercentage } from "@/hooks/user-hook";
+import {
+  AnimatePresence,
+  motion,
+  PanInfo,
+  useMotionValue,
+} from "framer-motion";
+import { Heart } from "lucide-react";
+import { ProfileCompletionScreen } from "@/components/profile/completion-screen";
+
+const SWIPE_THRESHOLD = 100;
+const WHEEL_TIMEOUT = 200; // Debounce timeout for wheel events
 
 export default function Match({
   params,
@@ -12,68 +22,112 @@ export default function Match({
   params: Promise<{ roomId: string }>;
 }) {
   const { roomId } = use(params);
-
   const { isLoading } = useGetRoomFeed(roomId);
   const {
     data: profileCompletionPercentage,
     isLoading: isProfileCompletionPercentageLoading,
   } = useGetProfileCompletionPercentage();
 
-  const DUMMY_DATA = [
-    { name: "John Doe", age: 25 },
-    { name: "Jane Doe", age: 30 },
-    { name: "Alex Smith", age: 28 },
-    { name: "Emily Davis", age: 24 },
-    { name: "Chris Johnson", age: 32 },
-    { name: "Sophia Brown", age: 26 },
-    { name: "Sophia Brown", age: 26 },
+  const INITIAL_DUMMY_DATA = [
+    { name: "John Doe 1", age: 25 },
+    { name: "Jane Doe 2", age: 30 },
+    { name: "Alex Smith 3", age: 28 },
+    { name: "Emily Davis 4", age: 24 },
+    { name: "Chris Johnson 5", age: 32 },
+    { name: "Sophia Brown 6", age: 26 },
+    { name: "Sophia Brown 7", age: 26 },
   ];
 
+  const [feeds, setFeeds] = useState(INITIAL_DUMMY_DATA);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const feedRef = useRef<HTMLDivElement>(null);
-  const [dragStart, setDragStart] = useState(0);
+  const [direction, setDirection] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragConstraints = useRef(null);
+  const y = useMotionValue(0);
+  const wheelTimeout = useRef<NodeJS.Timeout>(null);
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    setDragStart(e.touches[0].clientY);
-  };
+  const handleWheel = (event: WheelEvent) => {
+    if (isTransitioning) return;
 
-  const handleTouchMove = (e: React.TouchEvent) => {
-    const touchY = e.touches[0].clientY;
-    const deltaY = touchY - dragStart;
-
-    if (Math.abs(deltaY) > 50) {
-      if (deltaY < 0) {
-        setCurrentIndex((prevIndex) =>
-          Math.min(prevIndex + 1, DUMMY_DATA.length - 1),
-        );
-      } else {
-        setCurrentIndex((prevIndex) => Math.max(prevIndex - 1, 0));
-      }
-      setDragStart(touchY);
+    // Clear existing timeout
+    if (wheelTimeout.current) {
+      clearTimeout(wheelTimeout.current);
     }
-  };
 
-  const handleScroll = () => {
-    if (feedRef.current) {
-      const { scrollTop, scrollHeight, clientHeight } = feedRef.current;
-      const scrollPercentage =
-        (scrollTop / (scrollHeight - clientHeight)) * 100;
+    // Set new timeout
+    wheelTimeout.current = setTimeout(() => {
+      const deltaY = event.deltaY;
 
-      if (scrollPercentage > 80 && currentIndex < DUMMY_DATA.length - 1) {
-        setCurrentIndex((prevIndex) => prevIndex + 1);
-      } else if (scrollPercentage < 20 && currentIndex > 0) {
-        setCurrentIndex((prevIndex) => prevIndex - 1);
+      if (Math.abs(deltaY) > 5) {
+        if (deltaY < 0 && currentIndex > 0) {
+          setDirection(1);
+          setCurrentIndex((prev) => prev - 1);
+          setIsTransitioning(true);
+        } else if (deltaY > 0 && currentIndex < feeds.length - 1) {
+          setDirection(-1);
+          setCurrentIndex((prev) => prev + 1);
+          setIsTransitioning(true);
+        }
       }
-    }
+    }, WHEEL_TIMEOUT);
   };
 
   useEffect(() => {
-    const feedElement = feedRef.current;
-    if (feedElement) {
-      feedElement.addEventListener("scroll", handleScroll);
-      return () => feedElement.removeEventListener("scroll", handleScroll);
+    const element = dragConstraints.current;
+    if (element) {
+      // @ts-expect-error -- TS doesn't know about passive option
+      element.addEventListener("wheel", handleWheel, { passive: true });
+      // @ts-expect-error -- TS doesn't know about passive option
+      return () => element.removeEventListener("wheel", handleWheel);
     }
-  }, [handleScroll]);
+  }, [currentIndex, isTransitioning]);
+
+  // Reset transition state after animation
+  useEffect(() => {
+    if (isTransitioning) {
+      const timer = setTimeout(() => setIsTransitioning(false), 400);
+      return () => clearTimeout(timer);
+    }
+  }, [isTransitioning]);
+
+  const handleDragEnd = (
+    event: MouseEvent | TouchEvent | PointerEvent,
+    info: PanInfo,
+  ) => {
+    setIsDragging(false);
+    if (isTransitioning) return;
+
+    const yOffset = info.offset.y;
+    const velocity = info.velocity.y;
+
+    if (Math.abs(yOffset) > SWIPE_THRESHOLD || Math.abs(velocity) > 500) {
+      if ((yOffset > 0 || velocity > 500) && currentIndex > 0) {
+        setDirection(1);
+        setCurrentIndex((prev) => prev - 1);
+        setIsTransitioning(true);
+      } else if (
+        (yOffset < 0 || velocity < -500) &&
+        currentIndex < feeds.length - 1
+      ) {
+        setDirection(-1);
+        setCurrentIndex((prev) => prev + 1);
+        setIsTransitioning(true);
+      }
+    } else {
+      y.set(0);
+    }
+  };
+
+  const handleRemoveFeed = (index: number) => {
+    setFeeds((prevFeeds) => prevFeeds.filter((_, i) => i !== index));
+    setCurrentIndex((prevIndex) => {
+      if (prevIndex >= feeds.length - 1) {
+        return Math.max(0, feeds.length - 2);
+      }
+      return prevIndex;
+    });
+  };
 
   if (isProfileCompletionPercentageLoading) {
     return <FeedSkeleton />;
@@ -86,23 +140,161 @@ export default function Match({
     return <ProfileCompletionScreen percentage={profileCompletionPercentage} />;
   }
 
+  const isLastCard = currentIndex === feeds.length - 1;
+
   return (
-    <div className="h-screen w-full bg-black overflow-hidden flex justify-center">
-      <div
-        ref={feedRef}
-        className="h-full overflow-y-auto snap-y snap-mandatory"
-        style={{ scrollSnapType: "y mandatory" }}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-      >
-        {DUMMY_DATA.map((item, index) => (
-          <div
-            key={`-${index}`}
-            className="h-full snap-start flex justify-center"
-          >
-            {isLoading ? <FeedSkeleton /> : <FeedCard />}
-          </div>
-        ))}
+    <div className="h-screen w-full bg-black overflow-hidden">
+      <div className="relative h-full w-full" ref={dragConstraints}>
+        <AnimatePresence mode="popLayout">
+          {isLastCard ? (
+            <motion.div
+              key="completion"
+              className="absolute inset-0 w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-purple-600 to-pink-600 text-white z-20"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ type: "spring", stiffness: 250, damping: 25 }}
+            >
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ delay: 0.2, type: "spring" }}
+              >
+                <Heart className="w-24 h-24 mb-8 text-white fill-white" />
+              </motion.div>
+              <h1 className="text-3xl font-bold mb-4">
+                You&#39;re all caught up!
+              </h1>
+              <p className="text-lg text-center mb-8 max-w-md px-4">
+                You&#39;ve seen all the profiles for now. Check back later for
+                more matches!
+              </p>
+              <motion.button
+                className="px-8 py-3 bg-white text-purple-600 rounded-full font-semibold"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => {
+                  setCurrentIndex(0);
+                  setDirection(-1);
+                }}
+              >
+                Start Over
+              </motion.button>
+            </motion.div>
+          ) : (
+            <div className="relative h-full w-full">
+              {feeds.map((feed, index) => {
+                if (Math.abs(currentIndex - index) > 1) return null;
+
+                const isActive = index === currentIndex;
+                const isNext = index === currentIndex + 1;
+                const isPrev = index === currentIndex - 1;
+
+                const getYPosition = () => {
+                  if (isActive) return 0;
+                  if (isNext) return window.innerHeight * 0.6;
+                  if (isPrev) return -window.innerHeight * 0.6;
+                  return 0;
+                };
+
+                if (isDragging && !isActive) return null;
+
+                return (
+                  <motion.div
+                    key={`${feed.name}-${index}`}
+                    data-feed-index={index}
+                    className="absolute inset-0 w-full h-full touch-none"
+                    style={{
+                      zIndex: isActive ? 10 : 5,
+                      y: isActive ? y : undefined,
+                    }}
+                    drag={isActive && !isTransitioning ? "y" : false}
+                    dragConstraints={{
+                      top:
+                        currentIndex < feeds.length - 1
+                          ? -window.innerHeight * 0.6
+                          : 0,
+                      bottom: currentIndex > 0 ? window.innerHeight * 0.6 : 0,
+                    }}
+                    dragElastic={0.4}
+                    onDragStart={() => setIsDragging(true)}
+                    onDragEnd={handleDragEnd}
+                    onDrag={() => y.set(0)}
+                    initial={{
+                      // y: direction > 0 ? window.innerHeight * 0.6 : -window.innerHeight * 0.6,
+                      opacity: 0,
+                      scale: 0.9,
+                    }}
+                    animate={{
+                      y: getYPosition(),
+                      opacity: isActive ? 1 : 0,
+                      scale: isActive ? 1 : 0.92,
+                    }}
+                    exit={{
+                      y:
+                        direction > 0
+                          ? window.innerHeight * 0.6
+                          : -window.innerHeight * 0.6,
+                      opacity: 0.2,
+                      scale: 0.85,
+                      filter: "blur(2px)",
+                      transition: {
+                        duration: 0.35,
+                        ease: [0.32, 0.72, 0, 1],
+                      },
+                    }}
+                    transition={{
+                      y: {
+                        type: "spring",
+                        stiffness: 160,
+                        damping: 22,
+                        mass: 0.5,
+                        restDelta: 0.001,
+                        restSpeed: 0.001,
+                      },
+                      opacity: {
+                        duration: 0.3,
+                        ease: "easeInOut",
+                      },
+                      scale: {
+                        type: "spring",
+                        stiffness: 180,
+                        damping: 25,
+                        mass: 0.5,
+                        restDelta: 0.001,
+                      },
+                    }}
+                  >
+                    <motion.div
+                      className="h-full w-full overflow-hidden rounded-lg"
+                      animate={{
+                        scale: isDragging ? 0.98 : 1,
+                        boxShadow: isDragging
+                          ? "0 20px 40px rgba(0,0,0,0.3)"
+                          : "0 10px 20px rgba(0,0,0,0.2)",
+                      }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 180,
+                        damping: 25,
+                      }}
+                    >
+                      {isLoading ? (
+                        <FeedSkeleton />
+                      ) : (
+                        <FeedCard
+                          roomId={roomId}
+                          removeFeed={() => handleRemoveFeed(index)}
+                          feed={feed}
+                        />
+                      )}
+                    </motion.div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
