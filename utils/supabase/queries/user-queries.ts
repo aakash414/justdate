@@ -19,7 +19,7 @@ export function getUserById(
     .single();
 }
 
-export async function getCurrentUser(client: TypedSupabaseClient) {
+export async function getCurrentUserFromSession(client: TypedSupabaseClient) {
   const {
     data: { session },
     error,
