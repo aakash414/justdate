@@ -9,7 +9,7 @@ export interface User {
   date_of_birth: string | null;
   created_at: string;
   updated_at: string;
-  profile_image: string | null;
+  profile: string | null;
 }
 
 export interface FeedUser extends User {

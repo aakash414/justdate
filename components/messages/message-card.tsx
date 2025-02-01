@@ -17,7 +17,7 @@ export function MessageCard({
       className="flex items-center gap-3 p-4 hover:bg-pink-100/50 rounded-3xl transition-colors ease-in-out"
     >
       <Avatar className="h-12 w-12 border-2 border-white">
-        <AvatarImage src={user.profile_image || ""} alt={"name"} />
+        <AvatarImage src={user.profile || ""} alt={"name"} />
         <AvatarFallback>{user.name.slice(0, 2).toUpperCase()}</AvatarFallback>
       </Avatar>
       <div className="flex-1 min-w-0">

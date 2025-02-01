@@ -20,7 +20,7 @@ export const CharHeader = ({
         </Button>
       </Link>
       <Avatar className="h-10 w-10">
-        <AvatarImage src={user.profile_image || ""} alt={user.name} />
+        <AvatarImage src={user.profile || ""} alt={user.name} />
         <AvatarFallback>{user.name.slice(0, 2).toUpperCase()}</AvatarFallback>
       </Avatar>
       <div className="ml-3">
