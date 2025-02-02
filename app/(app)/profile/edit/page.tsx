@@ -1,7 +1,6 @@
 "use client";
-
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CalendarIcon } from "lucide-react";
+import { ArrowLeft, CalendarIcon, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -41,8 +40,10 @@ import {
   editUserformSchema,
   editUserFormValues,
 } from "@/components/profile/consts";
+import { toast } from "sonner";
 
 export default function EditProfile() {
+  const router = useRouter();
   const { data: userDetails } = useGetCurrentUserDetailsWithPreference();
   console.log("userDetails", userDetails);
   const { data: tags } = useGetTags();
@@ -53,8 +54,6 @@ export default function EditProfile() {
       value: tag.id.toString(),
       label: tag.name,
     })) || [];
-
-  const router = useRouter();
 
   const form = useForm<editUserFormValues>({
     resolver: zodResolver(editUserformSchema),
@@ -86,7 +85,12 @@ export default function EditProfile() {
   const onSubmit = async (data: editUserFormValues) => {
     try {
       await updateUser.mutateAsync(data).then((res) => {
-        console.log("res", res);
+        if (res) {
+          toast.success("Profile updated successfully");
+          router.push("/profile");
+        } else {
+          toast.error("Error updating profile");
+        }
       });
     } catch (error) {
       console.error("Error updating profile:", error);
@@ -247,9 +251,29 @@ export default function EditProfile() {
               )}
             />
 
-            <Button type="submit" className="w-full">
-              Save Changes
-            </Button>
+            {form.formState.isDirty && (
+              <div className="flex gap-x-2 mt-6">
+                <Button
+                  type="button"
+                  className="w-full bg-zinc-100 hover:bg-zinc-200 text-zinc-900 font-medium rounded-xl"
+                  disabled={!form.formState.isDirty || updateUser.isPending}
+                  onClick={() => form.reset()}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  className="w-full bg-orange-400 hover:bg-orange-500 text-white font-medium rounded-xl"
+                  disabled={!form.formState.isDirty || updateUser.isPending}
+                >
+                  {updateUser.isPending ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    "Save Changes"
+                  )}
+                </Button>
+              </div>
+            )}
           </form>
         </Form>
       </div>

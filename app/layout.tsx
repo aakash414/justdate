@@ -4,6 +4,7 @@ import "./globals.css";
 import { QueryClientProvider } from "@/providers/CustomQueryClientProvider";
 import { Suspense } from "react";
 import { ThemeProvider } from "@/lib/ThemeContext";
+import { Toaster } from "@/components/ui/sonner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -43,7 +44,10 @@ export default function RootLayout({
       >
         <ThemeProvider>
           <Suspense>
-            <QueryClientProvider>{children}</QueryClientProvider>
+            <QueryClientProvider>
+              {children}
+              <Toaster position="top-center" richColors />
+            </QueryClientProvider>
           </Suspense>
         </ThemeProvider>
       </body>

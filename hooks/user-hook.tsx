@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import useSupabaseBrowser from "@/utils/supabase/browser-client";
 import {
   getCurrentUser,
@@ -26,7 +26,7 @@ export function useGetCurrentUser() {
 export function useGetCurrentUserDetailsWithPreference() {
   const supabase = useSupabaseBrowser();
   return useQuery({
-    queryKey: ["currentUser"],
+    queryKey: ["currentUserWithPreference"],
     queryFn: () => getCurrentUserDetailsWithPreference(supabase),
     staleTime: 1000 * 60 * 5, // Consider data fresh for 5 minutes
     refetchOnWindowFocus: true,
@@ -93,8 +93,17 @@ export function useGetTags() {
 }
 
 export function useUpdateUser() {
+  const queryClient = useQueryClient();
   const supabase = useSupabaseBrowser();
   return useMutation({
     mutationFn: (data: editUserFormValues) => updateUser(supabase, data),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ["currentUser"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["currentUserWithPreference"],
+      });
+    },
   });
 }
