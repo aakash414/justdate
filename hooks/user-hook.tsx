@@ -4,17 +4,32 @@ import { getUserById } from "@/utils/supabase/queries/user-queries";
 import useSupabaseBrowser from "@/utils/supabase/browser-client";
 import {
   getCurrentUser,
+  getCurrentUserDetailsWithPreference,
   getCurrentUserImages,
   getOtherUserFromMath,
   getProfileCompletions,
+  getTags,
+  updateUser,
   uploadUserImage,
 } from "@/utils/supabase/services/user-services";
+import { editUserFormValues } from "@/components/profile/consts";
 
 export function useGetCurrentUser() {
   const supabase = useSupabaseBrowser();
   return useQuery({
     queryKey: ["currentUser"],
     queryFn: () => getCurrentUser(supabase),
+    staleTime: 1000 * 60 * 5, // Consider data fresh for 5 minutes
+    refetchOnWindowFocus: true,
+    retry: false,
+  });
+}
+
+export function useGetCurrentUserDetailsWithPreference() {
+  const supabase = useSupabaseBrowser();
+  return useQuery({
+    queryKey: ["currentUser"],
+    queryFn: () => getCurrentUserDetailsWithPreference(supabase),
     staleTime: 1000 * 60 * 5, // Consider data fresh for 5 minutes
     refetchOnWindowFocus: true,
     retry: false,
@@ -73,5 +88,20 @@ export function useGetCurrentUserImages() {
   return useQuery({
     queryKey: ["currentUserImages"],
     queryFn: () => getCurrentUserImages(supabase),
+  });
+}
+
+export function useGetTags() {
+  const supabase = useSupabaseBrowser();
+  return useQuery({
+    queryKey: ["tags"],
+    queryFn: () => getTags(supabase),
+  });
+}
+
+export function useUpdateUser() {
+  const supabase = useSupabaseBrowser();
+  return useMutation({
+    mutationFn: (data: editUserFormValues) => updateUser(supabase, data),
   });
 }

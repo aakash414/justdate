@@ -1,7 +1,8 @@
 import { TypedSupabaseClient } from "@/types/supabase/types";
-import { User } from "@/types/supabase/user";
+import { Tag, User, UserDetailsWithPreference } from "@/types/supabase/user";
 import { v4 as uuidv4 } from "uuid";
 import { getCurrentUserFromSession } from "../queries/user-queries";
+import { editUserFormValues } from "@/components/profile/consts";
 
 export async function getUserProfile(
   client: TypedSupabaseClient,
@@ -62,7 +63,12 @@ export async function getCurrentUser(client: TypedSupabaseClient) {
     throw new Error("Error fetching user");
   }
 
-  const profile = await getUserProfile(client, session.session.user.id);
+  let profile = null;
+  try {
+    profile = await getUserProfile(client, session.session.user.id);
+  } catch {
+    profile = null;
+  }
 
   const user: User = {
     ...userQuery.data,
@@ -73,21 +79,64 @@ export async function getCurrentUser(client: TypedSupabaseClient) {
   return user;
 }
 
+export async function getCurrentUserDetailsWithPreference(
+  client: TypedSupabaseClient,
+) {
+  const user = await getCurrentUser(client);
+
+  if (!user) {
+    return null;
+  }
+
+  const preferenceQuery = await client
+    .from("preference")
+    .select("*")
+    .eq("user_id", user.id)
+    .single();
+
+  if (preferenceQuery.error) {
+    console.error("Error fetching preference", preferenceQuery.error);
+    throw new Error("Error fetching preference");
+  }
+
+  const preferenceTagQuery = await client
+    .from("preference_tag")
+    .select("tag_id")
+    .eq("preference_id", preferenceQuery.data.id);
+
+  if (preferenceTagQuery.error) {
+    console.error("Error fetching preference tags", preferenceTagQuery.error);
+    throw new Error("Error fetching preference tags");
+  }
+
+  const tags: Tag[] = [];
+
+  for (const preferenceTag of preferenceTagQuery.data) {
+    const tagQuery = await client
+      .from("tag")
+      .select("id, name")
+      .eq("id", preferenceTag.tag_id)
+      .single();
+
+    if (tagQuery.error) {
+      console.error("Error fetching tag", tagQuery.error);
+      throw new Error("Error fetching tag");
+    }
+    tags.push(tagQuery.data);
+  }
+
+  const userWithPreference: UserDetailsWithPreference = {
+    ...user,
+    preferred_gender: preferenceQuery.data.preferred_gender,
+    interests: tags,
+  };
+
+  return userWithPreference;
+}
+
 export async function updateUser(
   client: TypedSupabaseClient,
-  data: {
-    userDetails: {
-      name: string;
-      email: string;
-      dob: Date;
-      gender: string;
-      bio: string;
-    };
-    preference: {
-      preferredGender: string;
-      tags: string[]; // uuid
-    };
-  },
+  data: editUserFormValues,
 ) {
   const {
     data: { session },
@@ -101,11 +150,10 @@ export async function updateUser(
   const updateQuery = await client
     .from("user")
     .update({
-      name: data.userDetails.name,
-      email: data.userDetails.email,
-      date_of_birth: data.userDetails.dob,
-      bio: data.userDetails.bio,
-      gender: data.userDetails.gender,
+      name: data.name,
+      date_of_birth: data.dateOfBirth,
+      bio: data.bio,
+      gender: data.gender,
     })
     .eq("id", session.user.id);
 
@@ -114,23 +162,71 @@ export async function updateUser(
     throw new Error("Error updating user");
   }
 
-  const addPreference = await client.from("preference").insert({
-    user_id: session.user.id,
-    preferred_gender: data.preference.preferredGender,
-  });
+  const preferenceQuery = await client
+    .from("preference")
+    .select("id")
+    .eq("user_id", session.user.id)
+    .single();
 
-  if (addPreference.error) {
-    console.error("Error adding preference", addPreference.error);
-    throw new Error("Error adding preference");
+  if (!preferenceQuery.data) {
+    const preferenceId = uuidv4();
+    const addPreference = await client.from("preference").insert({
+      id: preferenceId,
+      user_id: session.user.id,
+      preferred_gender: data.preferredGender,
+    });
+
+    if (addPreference.error) {
+      console.error("Error adding preference", addPreference.error);
+      throw new Error("Error adding preference");
+    }
+
+    for (const interest of data.interests) {
+      const addPreferenceTag = await client.from("preference_tag").insert({
+        preference_id: preferenceId,
+        tag_id: interest,
+      });
+
+      if (addPreferenceTag.error) {
+        console.error("Error adding preference tag", addPreferenceTag.error);
+        throw new Error("Error adding preference tag");
+      }
+    }
+  } else {
+    const updatePreference = await client
+      .from("preference")
+      .update({
+        preferred_gender: data.preferredGender,
+      })
+      .eq("id", preferenceQuery.data.id);
+
+    if (updatePreference.error) {
+      console.error("Error updating preference", updatePreference.error);
+      throw new Error("Error updating preference");
+    }
+
+    const deletePreferenceTag = await client
+      .from("preference_tag")
+      .delete()
+      .eq("preference_id", preferenceQuery.data.id);
+
+    if (deletePreferenceTag.error) {
+      console.error("Error deleting preference tag", deletePreferenceTag.error);
+      throw new Error("Error deleting preference tag");
+    }
+
+    for (const interest of data.interests) {
+      const addPreferenceTag = await client.from("preference_tag").insert({
+        preference_id: preferenceQuery.data.id,
+        tag_id: interest,
+      });
+
+      if (addPreferenceTag.error) {
+        console.error("Error adding preference tag", addPreferenceTag.error);
+        throw new Error("Error adding preference tag");
+      }
+    }
   }
-
-  // const addPreferenceTag = await client.from("preference_tag").insert(
-  //     data.preference.tags.map((tag) => ({
-  //         preference_id: addPreference.data.id,
-  //         tag_id: tag,
-  //     })),
-  // );
-
   return true;
 }
 
@@ -342,4 +438,18 @@ export async function getCurrentUserImages(client: TypedSupabaseClient) {
   }
 
   return userImages;
+}
+
+export async function getTags(client: TypedSupabaseClient) {
+  const tagQuery = await client
+    .from("tag")
+    .select("id ,name")
+    .order("name", { ascending: true });
+
+  if (tagQuery.error) {
+    console.error("Error fetching tags", tagQuery.error);
+    throw new Error("Error fetching tags");
+  }
+
+  return tagQuery.data as Tag[];
 }
