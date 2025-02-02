@@ -1,7 +1,7 @@
 import { TypedSupabaseClient } from "@/types/supabase/types";
 import { getRoomDetailsById } from "@/utils/supabase/queries/room-queries";
 import { Message, Room } from "@/types/supabase/room";
-import { MessageUser } from "@/types/supabase/user";
+import { FeedUser, MessageUser } from "@/types/supabase/user";
 import { v4 as uuidv4 } from "uuid";
 import { decryptText } from "@/utils/utils";
 
@@ -124,13 +124,16 @@ export async function getRoomFeed(
     size: 10,
   });
 
-  console.log("feedQuery", feedQuery);
+  // console.log("feedQuery", feedQuery);
 
-  if (feedQuery.error) {
+  if (feedQuery.error && feedQuery.error.code !== "PGRST116") {
     console.error("Error fetching user feed", error);
-  } else {
-    console.log("User feed data", feedQuery.data);
+    throw new Error("Error fetching user feed");
   }
+
+  const users: FeedUser[] = feedQuery.data || [];
+
+  return users;
 }
 
 export async function likeUser(

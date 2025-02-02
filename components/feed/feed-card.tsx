@@ -8,16 +8,14 @@ import { Heart } from "lucide-react";
 import { KMeter } from "@/components/ui/k-meter";
 import { useLikeUser } from "@/hooks/room-hook";
 import { MatchModal } from "@/components/feed/match-modal";
+import { FeedUser } from "@/types/supabase/user";
 
 export const FeedCard = ({
   feed,
   roomId,
   removeFeed,
 }: {
-  feed: {
-    name: string;
-    age: number;
-  };
+  feed: FeedUser;
   roomId: string;
   removeFeed: () => void;
 }) => {
@@ -90,7 +88,7 @@ export const FeedCard = ({
     setIsLiked(true);
     likeUser.mutate(
       {
-        userId: "ffe4e82e-1d90-4bd9-a303-c2c456215fb5",
+        userId: feed.id,
         roomId,
       },
       {
@@ -234,21 +232,17 @@ export const FeedCard = ({
 
           {/* Tags */}
           <div className="flex flex-row gap-2 overflow-x-auto pb-2 no-scrollbar">
-            <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-2">
-              <span className="text-lg">🎤</span>
-              <p className="text-base font-medium text-white">Singer</p>
-            </div>
-            <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-2">
-              <span className="text-lg">👠</span>
-              <p className="text-base font-medium text-white">Model</p>
-            </div>
-            <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-2">
-              <span className="text-lg">🎨</span>
-              <p className="text-base font-medium text-white">Artist</p>
-            </div>
+            {feed.tags.map((tag, i) => (
+              <div
+                key={i}
+                className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-2"
+              >
+                <p className="text-base font-medium text-white">{tag}</p>
+              </div>
+            ))}
           </div>
 
-          <KMeter value={30} />
+          <KMeter value={feed.kozhi_meter} />
         </div>
       </div>
     </div>

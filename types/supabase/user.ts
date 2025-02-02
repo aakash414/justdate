@@ -12,7 +12,11 @@ export interface User {
   profile: string | null;
 }
 
-export interface FeedUser extends User {
+export interface FeedUser {
+  id: string;
+  name: string;
+  age: number;
+  kozhi_meter: number;
   images: string[];
   tags: string[];
 }
