@@ -1,6 +1,4 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useQuery as usePostgrestQuery } from "@supabase-cache-helpers/postgrest-react-query";
-import { getUserById } from "@/utils/supabase/queries/user-queries";
 import useSupabaseBrowser from "@/utils/supabase/browser-client";
 import {
   getCurrentUser,
@@ -34,11 +32,6 @@ export function useGetCurrentUserDetailsWithPreference() {
     refetchOnWindowFocus: true,
     retry: false,
   });
-}
-
-export function useGetUserById(id: string) {
-  const supabase = useSupabaseBrowser();
-  return usePostgrestQuery(getUserById(supabase, { userId: id }));
 }
 
 export function useGetProfileCompletionPercentage() {
