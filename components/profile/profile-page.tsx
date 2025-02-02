@@ -294,7 +294,7 @@ export function ProfilePage({ showProgress = false }: ProfilePageProps) {
       {/* Image Cropper */}
       <ImageCropper
         image={cropperImage}
-        aspect={3 / 4}
+        aspect={9 / 16}
         onCropComplete={handleCroppedImage}
         isOpen={isCropperOpen}
         onClose={() => setIsCropperOpen(false)}

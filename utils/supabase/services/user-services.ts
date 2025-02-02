@@ -3,6 +3,12 @@ import { Tag, User, UserDetailsWithPreference } from "@/types/supabase/user";
 import { v4 as uuidv4 } from "uuid";
 import { getCurrentUserFromSession } from "../queries/user-queries";
 import { editUserFormValues } from "@/components/profile/consts";
+import {
+  BUCKET_NAME,
+  getFileSingedUrl,
+  getUserImagePath,
+  uploadToStorage,
+} from "@/utils/supabase/services/media-services";
 
 export async function getUserProfile(
   client: TypedSupabaseClient,
@@ -32,16 +38,12 @@ export async function getUserProfile(
     throw new Error("Error fetching media");
   }
 
-  const profileUrlResponse = await client.storage
-    .from(mediaQuery.data.bucket_name)
-    .createSignedUrl(mediaQuery.data.path, 60);
+  const profileUrl = getFileSingedUrl(client, {
+    bucket_name: mediaQuery.data.bucket_name,
+    path: mediaQuery.data.path,
+  });
 
-  if (profileUrlResponse.error) {
-    console.error("Error fetching profile image", profileUrlResponse.error);
-    throw new Error("Error fetching profile image");
-  }
-
-  return profileUrlResponse.data?.signedUrl;
+  return profileUrl;
 }
 
 export async function getCurrentUser(client: TypedSupabaseClient) {
@@ -322,32 +324,6 @@ export async function getOtherUserFromMath(
   return userQuery.data as User;
 }
 
-export const BUCKET_NAME = process.env.NEXT_PUBLIC_SUPABASE_BUCKET as string;
-export const getUserImagePath = (userId: string, fileName: string) => {
-  return `user/${userId}/${fileName}`;
-};
-
-export async function uploadToStorage(
-  client: TypedSupabaseClient,
-  data: { file: File | Blob; path: string },
-) {
-  const fileUploadResponse = await client.storage
-    .from(BUCKET_NAME)
-    .update(data.path, data.file, {
-      cacheControl: "3600",
-      upsert: false,
-    });
-
-  console.log("fileUploadResponse", fileUploadResponse);
-
-  if (fileUploadResponse.error) {
-    console.error("Error uploading file", fileUploadResponse.error);
-    throw new Error("Error uploading file");
-  }
-
-  return true;
-}
-
 export async function uploadUserImage(
   client: TypedSupabaseClient,
   data: { file: File | Blob; imageId?: number; isProfile: boolean },
@@ -446,16 +422,14 @@ export async function getCurrentUserImages(client: TypedSupabaseClient) {
       throw new Error("Error fetching media");
     }
 
-    const imageUrlResponse = await client.storage
-      .from(mediaQuery.data.bucket_name)
-      .createSignedUrl(mediaQuery.data.path, 60);
+    const imageUrl = await getFileSingedUrl(client, {
+      bucket_name: mediaQuery.data.bucket_name,
+      path: mediaQuery.data.path,
+    });
 
-    if (imageUrlResponse.error) {
-      console.error("Error fetching profile image", imageUrlResponse.error);
-      throw new Error("Error fetching profile image");
+    if (imageUrl) {
+      userImages.push(imageUrl);
     }
-
-    userImages.push(imageUrlResponse.data?.signedUrl);
   }
 
   return userImages;

@@ -139,6 +139,20 @@ export default function Match({
     return <ProfileCompletionScreen percentage={profileCompletionPercentage} />;
   }
 
+  if (feeds.length === 0) {
+    return (
+      <div className="h-screen w-full bg-black overflow-hidden flex items-center justify-center">
+        <div className="text-white text-center">
+          <h1 className="text-3xl font-bold mb-4">No profiles found</h1>
+          <p className="text-lg max-w-md px-4">
+            There are no profiles available in this room. Check back later for
+            more matches!
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   const isLastCard = feeds.length > 0 ? currentIndex === feeds.length : false;
 
   return (
@@ -278,15 +292,12 @@ export default function Match({
                         damping: 25,
                       }}
                     >
-                      {isLoading ? (
-                        <FeedSkeleton />
-                      ) : (
-                        <FeedCard
-                          roomId={roomId}
-                          removeFeed={() => handleRemoveFeed(index)}
-                          feed={feed}
-                        />
-                      )}
+                      <FeedCard
+                        isLoading={isLoading}
+                        roomId={roomId}
+                        removeFeed={() => handleRemoveFeed(index)}
+                        feed={feed}
+                      />
                     </motion.div>
                   </motion.div>
                 );
