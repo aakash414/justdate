@@ -24,7 +24,7 @@ export interface MessageUser extends User {
 }
 
 export interface UserDetailsWithPreference extends User {
-  preferred_gender: GENDER;
+  preferred_gender: GENDER | null;
   interests: Tag[];
 }
 

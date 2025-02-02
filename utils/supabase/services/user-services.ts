@@ -92,44 +92,56 @@ export async function getCurrentUserDetailsWithPreference(
     .from("preference")
     .select("*")
     .eq("user_id", user.id)
-    .single();
+    .maybeSingle();
 
-  if (preferenceQuery.error) {
+  // If there's a data error other than not found, throw it
+  if (preferenceQuery.error && preferenceQuery.error.code !== "PGRST116") {
     console.error("Error fetching preference", preferenceQuery.error);
     throw new Error("Error fetching preference");
   }
 
-  const preferenceTagQuery = await client
-    .from("preference_tag")
-    .select("tag_id")
-    .eq("preference_id", preferenceQuery.data.id);
+  // If no preference found, it will be null which is handled gracefully
+  const preference = preferenceQuery.data;
 
-  if (preferenceTagQuery.error) {
-    console.error("Error fetching preference tags", preferenceTagQuery.error);
-    throw new Error("Error fetching preference tags");
-  }
-
-  const tags: Tag[] = [];
-
-  for (const preferenceTag of preferenceTagQuery.data) {
-    const tagQuery = await client
-      .from("tag")
-      .select("id, name")
-      .eq("id", preferenceTag.tag_id)
-      .single();
-
-    if (tagQuery.error) {
-      console.error("Error fetching tag", tagQuery.error);
-      throw new Error("Error fetching tag");
-    }
-    tags.push(tagQuery.data);
-  }
-
-  const userWithPreference: UserDetailsWithPreference = {
+  let userWithPreference: UserDetailsWithPreference = {
     ...user,
-    preferred_gender: preferenceQuery.data.preferred_gender,
-    interests: tags,
+    preferred_gender: null,
+    interests: [],
   };
+
+  if (preference) {
+    const preferenceTagQuery = await client
+      .from("preference_tag")
+      .select("tag_id")
+      .eq("preference_id", preference?.id);
+
+    if (preferenceTagQuery.error) {
+      console.error("Error fetching preference tags", preferenceTagQuery.error);
+      throw new Error("Error fetching preference tags");
+    }
+
+    const tags: Tag[] = [];
+
+    for (const preferenceTag of preferenceTagQuery.data) {
+      const tagQuery = await client
+        .from("tag")
+        .select("id, name")
+        .eq("id", preferenceTag.tag_id)
+        .single();
+
+      if (tagQuery.error) {
+        console.error("Error fetching tag", tagQuery.error);
+        throw new Error("Error fetching tag");
+      }
+      tags.push(tagQuery.data);
+    }
+
+    userWithPreference = {
+      ...userWithPreference,
+      preferred_gender: preference?.preferred_gender,
+      interests: tags,
+    };
+  }
 
   return userWithPreference;
 }
@@ -166,9 +178,18 @@ export async function updateUser(
     .from("preference")
     .select("id")
     .eq("user_id", session.user.id)
-    .single();
+    .maybeSingle();
 
-  if (!preferenceQuery.data) {
+  // If there's a data error other than not found, throw it
+  if (preferenceQuery.error && preferenceQuery.error.code !== "PGRST116") {
+    console.error("Error fetching preference", preferenceQuery.error);
+    throw new Error("Error fetching preference");
+  }
+
+  // If no preference found, it will be null which is handled gracefully
+  const preference = preferenceQuery.data;
+
+  if (!preference) {
     const preferenceId = uuidv4();
     const addPreference = await client.from("preference").insert({
       id: preferenceId,
@@ -198,7 +219,7 @@ export async function updateUser(
       .update({
         preferred_gender: data.preferredGender,
       })
-      .eq("id", preferenceQuery.data.id);
+      .eq("id", preference.id);
 
     if (updatePreference.error) {
       console.error("Error updating preference", updatePreference.error);
@@ -208,7 +229,7 @@ export async function updateUser(
     const deletePreferenceTag = await client
       .from("preference_tag")
       .delete()
-      .eq("preference_id", preferenceQuery.data.id);
+      .eq("preference_id", preference.id);
 
     if (deletePreferenceTag.error) {
       console.error("Error deleting preference tag", deletePreferenceTag.error);
@@ -217,7 +238,7 @@ export async function updateUser(
 
     for (const interest of data.interests) {
       const addPreferenceTag = await client.from("preference_tag").insert({
-        preference_id: preferenceQuery.data.id,
+        preference_id: preference.id,
         tag_id: interest,
       });
 
@@ -241,7 +262,7 @@ export async function getProfileCompletions(client: TypedSupabaseClient) {
   }
 
   const profileCompletionResponse = await client.rpc("get_profile_completion", {
-    user_id: "ffe4e82e-1d90-4bd9-a303-c2c456215fb5",
+    current_user_id: session.user.id,
   });
 
   console.log("profileCompletionResponse", profileCompletionResponse);
