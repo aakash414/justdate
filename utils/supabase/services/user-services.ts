@@ -343,34 +343,59 @@ export async function uploadUserImage(
   );
   uploadToStorage(client, { file: data.file, path });
 
-  const mediaId = uuidv4();
-  const mediaInsert = await client.from("media").insert({
-    id: mediaId,
-    owner_id: session.user.id,
-    owner_type: "USER",
-    bucket_name: BUCKET_NAME,
-    path: path,
-  });
+  const mediaQuery = await client
+    .from("media")
+    .select("id")
+    .eq("owner_id", session.user.id)
+    .eq("owner_type", "USER")
+    .eq("bucket_name", BUCKET_NAME)
+    .eq("path", path)
+    .single();
 
-  if (mediaInsert.error) {
-    console.error("Error inserting media", mediaInsert.error);
-    throw new Error("Error inserting media");
-  }
+  if (mediaQuery.data) {
+    const mediaUpdateQuery = await client
+      .from("media")
+      .update({
+        updated_at: new Date(),
+      })
+      .eq("id", mediaQuery.data.id);
 
-  const userProfileImageInsertQuery = await client
-    .from("user_profile_image")
-    .insert({
-      user_id: session.user.id,
-      media_id: mediaId,
-      is_profile_picture: data.isProfile,
+    console.log("mediaUpdateQuery", mediaUpdateQuery);
+
+    if (mediaUpdateQuery.error) {
+      console.error("Error fetching media", mediaQuery.error);
+      throw new Error("Error fetching media");
+    }
+  } else {
+    const mediaId = uuidv4();
+    const mediaInsert = await client.from("media").insert({
+      id: mediaId,
+      owner_id: session.user.id,
+      owner_type: "USER",
+      bucket_name: BUCKET_NAME,
+      path: path,
     });
 
-  if (userProfileImageInsertQuery.error) {
-    console.error(
-      "Error inserting user profile image",
-      userProfileImageInsertQuery.error,
-    );
-    throw new Error("Error inserting user profile image");
+    if (mediaInsert.error) {
+      console.error("Error inserting media", mediaInsert.error);
+      throw new Error("Error inserting media");
+    }
+
+    const userProfileImageInsertQuery = await client
+      .from("user_profile_image")
+      .insert({
+        user_id: session.user.id,
+        media_id: mediaId,
+        is_profile_picture: data.isProfile,
+      });
+
+    if (userProfileImageInsertQuery.error) {
+      console.error(
+        "Error inserting user profile image",
+        userProfileImageInsertQuery.error,
+      );
+      throw new Error("Error inserting user profile image");
+    }
   }
 
   return true;
