@@ -24,9 +24,7 @@ export const FeedCard = ({
 }) => {
   const likeUser = useLikeUser();
 
-  const { data: imageUrls, isLoading: isImagesLoading } = useMediaUrls(
-    feed.images || [],
-  );
+  const { data: imageUrls } = useMediaUrls(feed.images || []);
 
   const [index, setIndex] = useState(0);
   const [prevIndex, setPrevIndex] = useState(1);
@@ -138,7 +136,7 @@ export const FeedCard = ({
               <div className="absolute inset-0 flex items-center justify-center bg-gray-300 animate-pulse" />
             )}
             <Image
-              src={src}
+              src={src || ""}
               width={100}
               height={100}
               className={`object-cover h-full w-full transition-opacity duration-500 ${
@@ -195,8 +193,8 @@ export const FeedCard = ({
         <MatchModal
           isOpen={true}
           onClose={handleMathModalClose}
-          matchedUserImage={imageUrls?.[0]}
-          currentUserImage={imageUrls?.[1]}
+          matchedUserImage={imageUrls?.[0] || ""}
+          currentUserImage={imageUrls?.[1] || ""}
           matchedUsername={feed.name}
         />
       )}
