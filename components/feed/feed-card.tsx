@@ -8,26 +8,23 @@ import { Heart } from "lucide-react";
 import { KMeter } from "@/components/ui/k-meter";
 import { useLikeUser } from "@/hooks/room-hook";
 import { MatchModal } from "@/components/feed/match-modal";
+import { useMediaUrls } from "@/hooks/media-hook";
+import { FeedUser } from "@/types/supabase/user";
 
 export const FeedCard = ({
+  isLoading,
   feed,
   roomId,
   removeFeed,
 }: {
-  feed: {
-    name: string;
-    age: number;
-  };
+  isLoading: boolean;
+  feed: FeedUser;
   roomId: string;
   removeFeed: () => void;
 }) => {
   const likeUser = useLikeUser();
 
-  const images = [
-    "https://plus.unsplash.com/premium_photo-1664351560745-a14ed7bfee3d",
-    "https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9",
-    "https://plus.unsplash.com/premium_photo-1664351560745-a14ed7bfee3d",
-  ];
+  const { data: imageUrls } = useMediaUrls(feed.images || []);
 
   const [index, setIndex] = useState(0);
   const [prevIndex, setPrevIndex] = useState(1);
@@ -36,7 +33,7 @@ export const FeedCard = ({
   const [showHeart, setShowHeart] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
   const [loadedImages, setLoadedImages] = useState(
-    new Array(images.length).fill(false),
+    new Array(imageUrls?.length || 0).fill(false),
   );
   const [showMatchModal, setShowMatchModal] = useState(false);
 
@@ -69,12 +66,12 @@ export const FeedCard = ({
 
   const handleLeftClick = () => {
     setPrevIndex(index);
-    setIndex((index - 1 + images.length) % images.length);
+    setIndex((index - 1 + (imageUrls?.length || 0)) % (imageUrls?.length || 0));
   };
 
   const handleRightClick = () => {
     setPrevIndex(index);
-    setIndex((index + 1) % images.length);
+    setIndex((index + 1) % (imageUrls?.length || 0));
   };
 
   const handleImageLoad = (i: number) => {
@@ -90,7 +87,7 @@ export const FeedCard = ({
     setIsLiked(true);
     likeUser.mutate(
       {
-        userId: "ffe4e82e-1d90-4bd9-a303-c2c456215fb5",
+        userId: feed.id,
         roomId,
       },
       {
@@ -121,11 +118,10 @@ export const FeedCard = ({
   return (
     <div className="relative h-full w-full overflow-hidden">
       <FeedHeader />
-      <FeedImagesDash size={images.length} index={index} />
+      <FeedImagesDash size={imageUrls?.length || 0} index={index} />
 
-      {/* Image Container */}
       <div className="absolute inset-0">
-        {images.map((src, i) => (
+        {imageUrls?.map((src, i) => (
           <div
             key={i}
             className={`absolute inset-0 transition-opacity duration-500 ${
@@ -140,11 +136,11 @@ export const FeedCard = ({
               <div className="absolute inset-0 flex items-center justify-center bg-gray-300 animate-pulse" />
             )}
             <Image
-              src={src}
+              src={src || ""}
               width={100}
               height={100}
               className={`object-cover h-full w-full transition-opacity duration-500 ${
-                loadedImages[i] ? "opacity-100" : "opacity-0"
+                loadedImages[i] || !isLoading ? "opacity-100" : "opacity-0"
               }`}
               alt={`slide-${i}`}
               onLoadingComplete={() => handleImageLoad(i)}
@@ -197,8 +193,8 @@ export const FeedCard = ({
         <MatchModal
           isOpen={true}
           onClose={handleMathModalClose}
-          matchedUserImage={images[0]}
-          currentUserImage={images[1]}
+          matchedUserImage={imageUrls?.[0] || ""}
+          currentUserImage={imageUrls?.[1] || ""}
           matchedUsername={feed.name}
         />
       )}
@@ -234,21 +230,17 @@ export const FeedCard = ({
 
           {/* Tags */}
           <div className="flex flex-row gap-2 overflow-x-auto pb-2 no-scrollbar">
-            <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-2">
-              <span className="text-lg">🎤</span>
-              <p className="text-base font-medium text-white">Singer</p>
-            </div>
-            <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-2">
-              <span className="text-lg">👠</span>
-              <p className="text-base font-medium text-white">Model</p>
-            </div>
-            <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-2">
-              <span className="text-lg">🎨</span>
-              <p className="text-base font-medium text-white">Artist</p>
-            </div>
+            {feed.tags.map((tag, i) => (
+              <div
+                key={i}
+                className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-2"
+              >
+                <p className="text-base font-medium text-white">{tag}</p>
+              </div>
+            ))}
           </div>
 
-          <KMeter value={30} />
+          <KMeter value={feed.kozhi_meter} />
         </div>
       </div>
     </div>

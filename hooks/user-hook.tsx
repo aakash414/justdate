@@ -1,14 +1,16 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { useQuery as usePostgrestQuery } from "@supabase-cache-helpers/postgrest-react-query";
-import { getUserById } from "@/utils/supabase/queries/user-queries";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import useSupabaseBrowser from "@/utils/supabase/browser-client";
 import {
   getCurrentUser,
+  getCurrentUserDetailsWithPreference,
   getCurrentUserImages,
   getOtherUserFromMath,
   getProfileCompletions,
+  getTags,
+  updateUser,
   uploadUserImage,
 } from "@/utils/supabase/services/user-services";
+import { editUserFormValues } from "@/components/profile/consts";
 
 export function useGetCurrentUser() {
   const supabase = useSupabaseBrowser();
@@ -21,9 +23,15 @@ export function useGetCurrentUser() {
   });
 }
 
-export function useGetUserById(id: string) {
+export function useGetCurrentUserDetailsWithPreference() {
   const supabase = useSupabaseBrowser();
-  return usePostgrestQuery(getUserById(supabase, { userId: id }));
+  return useQuery({
+    queryKey: ["currentUserWithPreference"],
+    queryFn: () => getCurrentUserDetailsWithPreference(supabase),
+    staleTime: 1000 * 60 * 5, // Consider data fresh for 5 minutes
+    refetchOnWindowFocus: true,
+    retry: false,
+  });
 }
 
 export function useGetProfileCompletionPercentage() {
@@ -73,5 +81,29 @@ export function useGetCurrentUserImages() {
   return useQuery({
     queryKey: ["currentUserImages"],
     queryFn: () => getCurrentUserImages(supabase),
+  });
+}
+
+export function useGetTags() {
+  const supabase = useSupabaseBrowser();
+  return useQuery({
+    queryKey: ["tags"],
+    queryFn: () => getTags(supabase),
+  });
+}
+
+export function useUpdateUser() {
+  const queryClient = useQueryClient();
+  const supabase = useSupabaseBrowser();
+  return useMutation({
+    mutationFn: (data: editUserFormValues) => updateUser(supabase, data),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ["currentUser"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["currentUserWithPreference"],
+      });
+    },
   });
 }

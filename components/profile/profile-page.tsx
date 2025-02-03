@@ -19,12 +19,14 @@ import {
   useGetCurrentUserImages,
   useUploadUserImage,
 } from "@/hooks/user-hook";
+import { useRouter } from "next/navigation";
 
 interface ProfilePageProps {
   showProgress?: boolean;
 }
 
 export function ProfilePage({ showProgress = false }: ProfilePageProps) {
+  const router = useRouter();
   const { data: userDetails } = useGetCurrentUser();
   const { data: userImages } = useGetCurrentUserImages();
   const uploadImage = useUploadUserImage();
@@ -133,11 +135,11 @@ export function ProfilePage({ showProgress = false }: ProfilePageProps) {
             align="end"
             className="bg-[#2D1B2E] border-[#FF9B5C]"
           >
-            <DropdownMenuItem className="text-white focus:bg-[#FF9B5C]/20">
+            <DropdownMenuItem
+              className="text-white focus:bg-[#FF9B5C]/20"
+              onClick={() => router.push("/profile/edit")}
+            >
               Edit Profile
-            </DropdownMenuItem>
-            <DropdownMenuItem className="text-white focus:bg-[#FF9B5C]/20">
-              Settings
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -292,7 +294,7 @@ export function ProfilePage({ showProgress = false }: ProfilePageProps) {
       {/* Image Cropper */}
       <ImageCropper
         image={cropperImage}
-        aspect={3 / 4}
+        aspect={9 / 16}
         onCropComplete={handleCroppedImage}
         isOpen={isCropperOpen}
         onClose={() => setIsCropperOpen(false)}

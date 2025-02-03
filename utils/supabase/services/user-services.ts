@@ -1,7 +1,14 @@
 import { TypedSupabaseClient } from "@/types/supabase/types";
-import { Preference, User } from "@/types/supabase/user";
+import { Tag, User, UserDetailsWithPreference } from "@/types/supabase/user";
 import { v4 as uuidv4 } from "uuid";
 import { getCurrentUserFromSession } from "../queries/user-queries";
+import { editUserFormValues } from "@/components/profile/consts";
+import {
+  BUCKET_NAME,
+  getFileSingedUrl,
+  getUserImagePath,
+  uploadToStorage,
+} from "@/utils/supabase/services/media-services";
 
 export async function getUserProfile(
   client: TypedSupabaseClient,
@@ -31,16 +38,12 @@ export async function getUserProfile(
     throw new Error("Error fetching media");
   }
 
-  const profileUrlResponse = await client.storage
-    .from(mediaQuery.data.bucket_name)
-    .createSignedUrl(mediaQuery.data.path, 60);
+  const profileUrl = getFileSingedUrl(client, {
+    bucket_name: mediaQuery.data.bucket_name,
+    path: mediaQuery.data.path,
+  });
 
-  if (profileUrlResponse.error) {
-    console.error("Error fetching profile image", profileUrlResponse.error);
-    throw new Error("Error fetching profile image");
-  }
-
-  return profileUrlResponse.data?.signedUrl;
+  return profileUrl;
 }
 
 export async function getCurrentUser(client: TypedSupabaseClient) {
@@ -62,7 +65,12 @@ export async function getCurrentUser(client: TypedSupabaseClient) {
     throw new Error("Error fetching user");
   }
 
-  const profile = await getUserProfile(client, session.session.user.id);
+  let profile = null;
+  try {
+    profile = await getUserProfile(client, session.session.user.id);
+  } catch {
+    profile = null;
+  }
 
   const user: User = {
     ...userQuery.data,
@@ -73,21 +81,76 @@ export async function getCurrentUser(client: TypedSupabaseClient) {
   return user;
 }
 
+export async function getCurrentUserDetailsWithPreference(
+  client: TypedSupabaseClient,
+) {
+  const user = await getCurrentUser(client);
+
+  if (!user) {
+    return null;
+  }
+
+  const preferenceQuery = await client
+    .from("preference")
+    .select("*")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  // If there's a data error other than not found, throw it
+  if (preferenceQuery.error && preferenceQuery.error.code !== "PGRST116") {
+    console.error("Error fetching preference", preferenceQuery.error);
+    throw new Error("Error fetching preference");
+  }
+
+  // If no preference found, it will be null which is handled gracefully
+  const preference = preferenceQuery.data;
+
+  let userWithPreference: UserDetailsWithPreference = {
+    ...user,
+    preferred_gender: null,
+    interests: [],
+  };
+
+  if (preference) {
+    const preferenceTagQuery = await client
+      .from("preference_tag")
+      .select("tag_id")
+      .eq("preference_id", preference?.id);
+
+    if (preferenceTagQuery.error) {
+      console.error("Error fetching preference tags", preferenceTagQuery.error);
+      throw new Error("Error fetching preference tags");
+    }
+
+    const tags: Tag[] = [];
+
+    for (const preferenceTag of preferenceTagQuery.data) {
+      const tagQuery = await client
+        .from("tag")
+        .select("id, name")
+        .eq("id", preferenceTag.tag_id)
+        .single();
+
+      if (tagQuery.error) {
+        console.error("Error fetching tag", tagQuery.error);
+        throw new Error("Error fetching tag");
+      }
+      tags.push(tagQuery.data);
+    }
+
+    userWithPreference = {
+      ...userWithPreference,
+      preferred_gender: preference?.preferred_gender,
+      interests: tags,
+    };
+  }
+
+  return userWithPreference;
+}
+
 export async function updateUser(
   client: TypedSupabaseClient,
-  data: {
-    userDetails: {
-      name: string;
-      email: string;
-      dob: Date;
-      gender: string;
-      bio: string;
-    };
-    preference: {
-      preferredGender: string;
-      tags: string[]; // uuid
-    };
-  },
+  data: editUserFormValues,
 ) {
   const {
     data: { session },
@@ -101,11 +164,10 @@ export async function updateUser(
   const updateQuery = await client
     .from("user")
     .update({
-      name: data.userDetails.name,
-      email: data.userDetails.email,
-      date_of_birth: data.userDetails.dob,
-      bio: data.userDetails.bio,
-      gender: data.userDetails.gender,
+      name: data.name,
+      date_of_birth: data.dateOfBirth,
+      bio: data.bio,
+      gender: data.gender,
     })
     .eq("id", session.user.id);
 
@@ -114,23 +176,80 @@ export async function updateUser(
     throw new Error("Error updating user");
   }
 
-  const addPreference = await client.from("preference").insert({
-    user_id: session.user.id,
-    preferred_gender: data.preference.preferredGender,
-  });
+  const preferenceQuery = await client
+    .from("preference")
+    .select("id")
+    .eq("user_id", session.user.id)
+    .maybeSingle();
 
-  if (addPreference.error) {
-    console.error("Error adding preference", addPreference.error);
-    throw new Error("Error adding preference");
+  // If there's a data error other than not found, throw it
+  if (preferenceQuery.error && preferenceQuery.error.code !== "PGRST116") {
+    console.error("Error fetching preference", preferenceQuery.error);
+    throw new Error("Error fetching preference");
   }
 
-  // const addPreferenceTag = await client.from("preference_tag").insert(
-  //     data.preference.tags.map((tag) => ({
-  //         preference_id: addPreference.data.id,
-  //         tag_id: tag,
-  //     })),
-  // );
+  // If no preference found, it will be null which is handled gracefully
+  const preference = preferenceQuery.data;
 
+  if (!preference) {
+    const preferenceId = uuidv4();
+    const addPreference = await client.from("preference").insert({
+      id: preferenceId,
+      user_id: session.user.id,
+      preferred_gender: data.preferredGender,
+    });
+
+    if (addPreference.error) {
+      console.error("Error adding preference", addPreference.error);
+      throw new Error("Error adding preference");
+    }
+
+    for (const interest of data.interests) {
+      const addPreferenceTag = await client.from("preference_tag").insert({
+        preference_id: preferenceId,
+        tag_id: interest,
+      });
+
+      if (addPreferenceTag.error) {
+        console.error("Error adding preference tag", addPreferenceTag.error);
+        throw new Error("Error adding preference tag");
+      }
+    }
+  } else {
+    const updatePreference = await client
+      .from("preference")
+      .update({
+        preferred_gender: data.preferredGender,
+      })
+      .eq("id", preference.id);
+
+    if (updatePreference.error) {
+      console.error("Error updating preference", updatePreference.error);
+      throw new Error("Error updating preference");
+    }
+
+    const deletePreferenceTag = await client
+      .from("preference_tag")
+      .delete()
+      .eq("preference_id", preference.id);
+
+    if (deletePreferenceTag.error) {
+      console.error("Error deleting preference tag", deletePreferenceTag.error);
+      throw new Error("Error deleting preference tag");
+    }
+
+    for (const interest of data.interests) {
+      const addPreferenceTag = await client.from("preference_tag").insert({
+        preference_id: preference.id,
+        tag_id: interest,
+      });
+
+      if (addPreferenceTag.error) {
+        console.error("Error adding preference tag", addPreferenceTag.error);
+        throw new Error("Error adding preference tag");
+      }
+    }
+  }
   return true;
 }
 
@@ -144,51 +263,18 @@ export async function getProfileCompletions(client: TypedSupabaseClient) {
     throw new Error("Error fetching session");
   }
 
-  const userQuery = await client
-    .from("user")
-    .select("*")
-    .eq("id", session.user.id)
-    .throwOnError()
-    .single();
+  const profileCompletionResponse = await client.rpc("get_profile_completion", {
+    current_user_id: session.user.id,
+  });
 
-  if (userQuery.error) {
-    console.error("Error fetching user", userQuery.error);
-    throw new Error("Error fetching user");
+  console.log("profileCompletionResponse", profileCompletionResponse);
+
+  if (profileCompletionResponse.error) {
+    console.error("Error fetching profile completion:", error);
+    throw new Error("Error fetching profile completion");
   }
 
-  const preferenceQuery = await client
-    .from("preference")
-    .select("*")
-    .eq("user_id", session.user.id)
-    .throwOnError()
-    .single();
-
-  if (preferenceQuery.error) {
-    console.error("Error fetching preference", preferenceQuery.error);
-    throw new Error("Error fetching preference");
-  }
-
-  let score = 0;
-  const user: User = userQuery.data;
-  const preference: Preference = preferenceQuery.data;
-
-  if (user.date_of_birth) {
-    score += 20;
-  }
-
-  if (user.bio) {
-    score += 20;
-  }
-
-  if (user.gender) {
-    score += 20;
-  }
-
-  if (preference.preferred_gender) {
-    score += 20;
-  }
-
-  return score;
+  return profileCompletionResponse.data;
 }
 
 export async function getOtherUserFromMath(
@@ -236,32 +322,6 @@ export async function getOtherUserFromMath(
   }
 
   return userQuery.data as User;
-}
-
-export const BUCKET_NAME = process.env.NEXT_PUBLIC_SUPABASE_BUCKET as string;
-export const getUserImagePath = (userId: string, fileName: string) => {
-  return `user/${userId}/${fileName}`;
-};
-
-export async function uploadToStorage(
-  client: TypedSupabaseClient,
-  data: { file: File | Blob; path: string },
-) {
-  const fileUploadResponse = await client.storage
-    .from(BUCKET_NAME)
-    .update(data.path, data.file, {
-      cacheControl: "3600",
-      upsert: false,
-    });
-
-  console.log("fileUploadResponse", fileUploadResponse);
-
-  if (fileUploadResponse.error) {
-    console.error("Error uploading file", fileUploadResponse.error);
-    throw new Error("Error uploading file");
-  }
-
-  return true;
 }
 
 export async function uploadUserImage(
@@ -362,17 +422,29 @@ export async function getCurrentUserImages(client: TypedSupabaseClient) {
       throw new Error("Error fetching media");
     }
 
-    const imageUrlResponse = await client.storage
-      .from(mediaQuery.data.bucket_name)
-      .createSignedUrl(mediaQuery.data.path, 60);
+    const imageUrl = await getFileSingedUrl(client, {
+      bucket_name: mediaQuery.data.bucket_name,
+      path: mediaQuery.data.path,
+    });
 
-    if (imageUrlResponse.error) {
-      console.error("Error fetching profile image", imageUrlResponse.error);
-      throw new Error("Error fetching profile image");
+    if (imageUrl) {
+      userImages.push(imageUrl);
     }
-
-    userImages.push(imageUrlResponse.data?.signedUrl);
   }
 
   return userImages;
+}
+
+export async function getTags(client: TypedSupabaseClient) {
+  const tagQuery = await client
+    .from("tag")
+    .select("id ,name")
+    .order("name", { ascending: true });
+
+  if (tagQuery.error) {
+    console.error("Error fetching tags", tagQuery.error);
+    throw new Error("Error fetching tags");
+  }
+
+  return tagQuery.data as Tag[];
 }

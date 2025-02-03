@@ -12,6 +12,7 @@ import {
 } from "framer-motion";
 import { Heart } from "lucide-react";
 import { ProfileCompletionScreen } from "@/components/profile/completion-screen";
+import { FeedUser } from "@/types/supabase/user";
 
 const SWIPE_THRESHOLD = 100;
 const WHEEL_TIMEOUT = 200; // Debounce timeout for wheel events
@@ -22,23 +23,14 @@ export default function Match({
   params: Promise<{ roomId: string }>;
 }) {
   const { roomId } = use(params);
-  const { isLoading } = useGetRoomFeed(roomId);
+  const { data: userFeeds, isLoading } = useGetRoomFeed(roomId);
+  console.log("userFeeds", userFeeds);
   const {
     data: profileCompletionPercentage,
     isLoading: isProfileCompletionPercentageLoading,
   } = useGetProfileCompletionPercentage();
 
-  const INITIAL_DUMMY_DATA = [
-    { name: "John Doe 1", age: 25 },
-    { name: "Jane Doe 2", age: 30 },
-    { name: "Alex Smith 3", age: 28 },
-    { name: "Emily Davis 4", age: 24 },
-    { name: "Chris Johnson 5", age: 32 },
-    { name: "Sophia Brown 6", age: 26 },
-    { name: "Sophia Brown 7", age: 26 },
-  ];
-
-  const [feeds, setFeeds] = useState(INITIAL_DUMMY_DATA);
+  const [feeds, setFeeds] = useState<FeedUser[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -46,6 +38,13 @@ export default function Match({
   const y = useMotionValue(0);
   const wheelTimeout = useRef<NodeJS.Timeout>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
+
+  useEffect(() => {
+    if (userFeeds) {
+      setFeeds(userFeeds);
+      setCurrentIndex(0);
+    }
+  }, [userFeeds]);
 
   const handleWheel = (event: WheelEvent) => {
     if (isTransitioning) return;
@@ -108,7 +107,7 @@ export default function Match({
         setIsTransitioning(true);
       } else if (
         (yOffset < 0 || velocity < -500) &&
-        currentIndex < feeds.length - 1
+        currentIndex < feeds.length
       ) {
         setDirection(-1);
         setCurrentIndex((prev) => prev + 1);
@@ -129,7 +128,7 @@ export default function Match({
     });
   };
 
-  if (isProfileCompletionPercentageLoading) {
+  if (isProfileCompletionPercentageLoading || isLoading || !userFeeds) {
     return <FeedSkeleton />;
   }
 
@@ -140,7 +139,21 @@ export default function Match({
     return <ProfileCompletionScreen percentage={profileCompletionPercentage} />;
   }
 
-  const isLastCard = currentIndex === feeds.length - 1;
+  if (feeds.length === 0) {
+    return (
+      <div className="h-screen w-full bg-black overflow-hidden flex items-center justify-center">
+        <div className="text-white text-center">
+          <h1 className="text-3xl font-bold mb-4">No profiles found</h1>
+          <p className="text-lg max-w-md px-4">
+            There are no profiles available in this room. Check back later for
+            more matches!
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const isLastCard = feeds.length > 0 ? currentIndex === feeds.length : false;
 
   return (
     <div className="h-screen w-full bg-black overflow-hidden">
@@ -183,7 +196,7 @@ export default function Match({
             </motion.div>
           ) : (
             <div className="relative h-full w-full">
-              {feeds.map((feed, index) => {
+              {userFeeds?.map((feed, index) => {
                 if (Math.abs(currentIndex - index) > 1) return null;
 
                 const isActive = index === currentIndex;
@@ -279,15 +292,12 @@ export default function Match({
                         damping: 25,
                       }}
                     >
-                      {isLoading ? (
-                        <FeedSkeleton />
-                      ) : (
-                        <FeedCard
-                          roomId={roomId}
-                          removeFeed={() => handleRemoveFeed(index)}
-                          feed={feed}
-                        />
-                      )}
+                      <FeedCard
+                        isLoading={isLoading}
+                        roomId={roomId}
+                        removeFeed={() => handleRemoveFeed(index)}
+                        feed={feed}
+                      />
                     </motion.div>
                   </motion.div>
                 );

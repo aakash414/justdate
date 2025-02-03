@@ -12,7 +12,11 @@ export interface User {
   profile: string | null;
 }
 
-export interface FeedUser extends User {
+export interface FeedUser {
+  id: string;
+  name: string;
+  age: number;
+  kozhi_meter: number;
   images: string[];
   tags: string[];
 }
@@ -23,10 +27,20 @@ export interface MessageUser extends User {
   last_message_time: string;
 }
 
+export interface UserDetailsWithPreference extends User {
+  preferred_gender: GENDER | null;
+  interests: Tag[];
+}
+
 export interface Preference {
   id: string;
   user_id: string;
   preferred_gender: GENDER;
   created_at: string;
   updated_at: string;
+}
+
+export interface Tag {
+  id: string;
+  name: string;
 }
