@@ -1,16 +1,11 @@
 "use client";
-import { MainNav } from "@/components/landing/main-nav";
 import { ProgressMeter } from "@/components/profile/progress-meter";
 import { Card, CardContent } from "@/components/ui/card";
 import { MessageCircle, User } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 
-export default function Rooms() {
-  const [showProgress, setShowProgress] = React.useState(true);
-
-
-
+export default function Room() {
   return (
     <div className="min-h-screen bg-[#2D1B2E] text-white pt-20 pb-10">
       <header className="fixed top-0 left-0 right-0 bg-white z-10 border-b">
@@ -47,7 +42,6 @@ export default function Rooms() {
               <p className="mt-2">Short description goes here...</p>
             </div>
           </Card>
-
         </div>
         <div>
           <Card className="bg-[#F7EAEE] border-0 rounded-2xl mx-4 group transition-all duration-300 hover:bg-[#E0C7CD]">
@@ -74,14 +68,11 @@ export default function Rooms() {
               </button>
             </CardContent>
           </Card>
-
         </div>
         <div>
-          {showProgress && (
-            <div className="mt-8 px-4">
-              <ProgressMeter progress={50} />
-            </div>
-          )}
+          <div className="mt-8 px-4">
+            <ProgressMeter progress={50} />
+          </div>
           <div className="grid grid-cols-3 gap-4 px-4 mt-8">
             <Card className="bg-[#F7EAEE] border-0 rounded-2xl">
               <CardContent className="p-4 text-center">
@@ -120,7 +111,5 @@ export default function Rooms() {
         </div>
       </div>
     </div>
-
   );
 }
-

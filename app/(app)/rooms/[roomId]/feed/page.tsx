@@ -36,8 +36,28 @@ export default function Match({
   const [isDragging, setIsDragging] = useState(false);
   const dragConstraints = useRef(null);
   const y = useMotionValue(0);
-  const wheelTimeout = useRef<NodeJS.Timeout>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [isScrollLocked, setIsScrollLocked] = useState(false);
+
+  // Add a ref to store timeouts
+  const scrollTimeoutRef = useRef<{
+    transition: NodeJS.Timeout | null;
+    unlock: NodeJS.Timeout | null;
+  }>({ transition: null, unlock: null });
+
+  // Force unlock scroll if stuck
+  const forceUnlockScroll = () => {
+    if (scrollTimeoutRef.current.transition) {
+      clearTimeout(scrollTimeoutRef.current.transition);
+      scrollTimeoutRef.current.transition = null;
+    }
+    if (scrollTimeoutRef.current.unlock) {
+      clearTimeout(scrollTimeoutRef.current.unlock);
+      scrollTimeoutRef.current.unlock = null;
+    }
+    setIsTransitioning(false);
+    setIsScrollLocked(false);
+  };
 
   useEffect(() => {
     if (userFeeds) {
@@ -46,49 +66,81 @@ export default function Match({
     }
   }, [userFeeds]);
 
-  const handleWheel = (event: WheelEvent) => {
-    if (isTransitioning) return;
+  const handleScroll = (event: WheelEvent) => {
+    event.preventDefault();
+    console.log("Scroll event triggered", {
+      deltaY: event.deltaY,
+      currentIndex,
+      feedsLength: feeds.length,
+      isScrollLocked,
+    });
 
-    // Clear existing timeout
-    if (wheelTimeout.current) {
-      clearTimeout(wheelTimeout.current);
-    }
+    if (isTransitioning || currentIndex === feeds.length || isScrollLocked)
+      return;
 
-    // Set new timeout
-    wheelTimeout.current = setTimeout(() => {
-      const deltaY = event.deltaY;
+    const deltaY = event.deltaY;
+    if (Math.abs(deltaY) > 5) {
+      setIsScrollLocked(true);
 
-      if (Math.abs(deltaY) > 5) {
-        if (deltaY < 0 && currentIndex > 0) {
-          setDirection(1);
-          setCurrentIndex((prev) => prev - 1);
-          setIsTransitioning(true);
-        } else if (deltaY > 0 && currentIndex < feeds.length - 1) {
-          setDirection(-1);
-          setCurrentIndex((prev) => prev + 1);
-          setIsTransitioning(true);
-        }
+      // Set a maximum timeout to force unlock scroll if something goes wrong
+      const maxTimeout = setTimeout(forceUnlockScroll, 1000);
+
+      if (deltaY < 0 && currentIndex > 0) {
+        setDirection(1);
+        setCurrentIndex((prev) => prev - 1);
+        setIsTransitioning(true);
+      } else if (deltaY > 0 && currentIndex < feeds.length) {
+        setDirection(-1);
+        setCurrentIndex((prev) => prev + 1);
+        setIsTransitioning(true);
+      } else {
+        // If no scroll happened, clear the lock immediately
+        clearTimeout(maxTimeout);
+        setIsScrollLocked(false);
       }
-    }, WHEEL_TIMEOUT);
+    }
   };
 
   useEffect(() => {
-    const element = dragConstraints.current;
-    if (element) {
-      // @ts-expect-error -- TS doesn't know about passive option
-      element.addEventListener("wheel", handleWheel, { passive: true });
-      // @ts-expect-error -- TS doesn't know about passive option
-      return () => element.removeEventListener("wheel", handleWheel);
-    }
-  }, [currentIndex, isTransitioning]);
-
-  // Reset transition state after animation
-  useEffect(() => {
     if (isTransitioning) {
-      const timer = setTimeout(() => setIsTransitioning(false), 400);
-      return () => clearTimeout(timer);
+      // Clear any existing timeouts
+      if (scrollTimeoutRef.current.transition) {
+        clearTimeout(scrollTimeoutRef.current.transition);
+      }
+      if (scrollTimeoutRef.current.unlock) {
+        clearTimeout(scrollTimeoutRef.current.unlock);
+      }
+
+      // Set new timeouts and store their references
+      scrollTimeoutRef.current.transition = setTimeout(() => {
+        setIsTransitioning(false);
+        scrollTimeoutRef.current.unlock = setTimeout(() => {
+          setIsScrollLocked(false);
+          scrollTimeoutRef.current.unlock = null;
+        }, WHEEL_TIMEOUT);
+        scrollTimeoutRef.current.transition = null;
+      }, 400);
+
+      return () => {
+        // Cleanup timeouts if component updates or unmounts
+        if (scrollTimeoutRef.current.transition) {
+          clearTimeout(scrollTimeoutRef.current.transition);
+          scrollTimeoutRef.current.transition = null;
+        }
+        if (scrollTimeoutRef.current.unlock) {
+          clearTimeout(scrollTimeoutRef.current.unlock);
+          scrollTimeoutRef.current.unlock = null;
+        }
+      };
     }
   }, [isTransitioning]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      forceUnlockScroll();
+    };
+  }, []);
 
   const handleDragEnd = (
     event: MouseEvent | TouchEvent | PointerEvent,
@@ -127,6 +179,18 @@ export default function Match({
       return prevIndex;
     });
   };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    console.log("Setting up window scroll listener");
+    window.addEventListener("wheel", handleScroll, { passive: false });
+
+    return () => {
+      console.log("Cleaning up window scroll listener");
+      window.removeEventListener("wheel", handleScroll);
+    };
+  }, [feeds.length, currentIndex, isTransitioning, isScrollLocked]);
 
   if (isProfileCompletionPercentageLoading || isLoading || !userFeeds) {
     return <FeedSkeleton />;
