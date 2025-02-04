@@ -293,7 +293,7 @@ export async function getMessagesForMatch(
     throw new Error("Error fetching messages");
   }
 
-  const messages: Message[] = messagesQuery.data || [];
+  const messages: Message[] = messagesQuery.data.reverse() || [];
   const hasNext = messages.length > data.size;
 
   return {
