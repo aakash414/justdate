@@ -119,3 +119,19 @@ input[type="range"]::-webkit-slider-runnable-track {
 input[type="range"]:focus::-webkit-slider-runnable-track {
   background: transparent;
 }
+
+/* Calendar dropdown styles */
+.rdp-dropdown {
+  @apply bg-[#2D1B2E] text-white border border-white/10;
+  appearance: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.rdp-dropdown:focus {
+  @apply outline-none ring-1 ring-white/20;
+}
+
+.rdp-dropdown option {
+  @apply bg-[#2D1B2E] text-white;
+}

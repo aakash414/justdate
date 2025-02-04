@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, MoreVertical, Plus } from "lucide-react";
+import { ArrowLeft, Camera, MoreVertical, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ImageCropper } from "@/components/profile/image-cropper";
-import { ProgressMeter } from "@/components/profile/progress-meter";
 import Image from "next/image";
 import {
   useGetCurrentUser,
@@ -21,11 +20,7 @@ import {
 } from "@/hooks/user-hook";
 import { useRouter } from "next/navigation";
 
-interface ProfilePageProps {
-  showProgress?: boolean;
-}
-
-export function ProfilePage({ showProgress = false }: ProfilePageProps) {
+export function ProfilePage() {
   const router = useRouter();
   const { data: userDetails } = useGetCurrentUser();
   const { data: userImages } = useGetCurrentUserImages();
@@ -146,21 +141,19 @@ export function ProfilePage({ showProgress = false }: ProfilePageProps) {
       </header>
 
       {/* Profile Section */}
-      <div className="relative mx-auto w-32 h-32 mb-6">
+      <div className="relative mx-auto w-32 h-32 mb-6 ">
         <Avatar className="w-full h-full">
           <AvatarImage src={profilePicture || userDetails?.profile || ""} />
-          <AvatarFallback className="bg-gray-700">
+          <AvatarFallback className="bg-gray-700 pb-14">
             {userDetails?.name?.slice(0, 2).toUpperCase()}
           </AvatarFallback>
+          <div
+            className="h-1/4 w-full absolute bottom-0 left-0 right-0 bg-black/40 rounded-b-[50%] flex items-center justify-center cursor-pointer overflow-hidden"
+            onClick={() => profilePicInputRef.current?.click()}
+          >
+            <Camera className="w-3 h-3 text-white" />
+          </div>
         </Avatar>
-
-        {/* Upload Button Overlay */}
-        <div
-          className="absolute bottom-0 left-0 right-0 h-1/3 bg-black/40 rounded-b-full flex items-center justify-center cursor-pointer"
-          onClick={() => profilePicInputRef.current?.click()}
-        >
-          <Plus className="w-6 h-6 text-white" />
-        </div>
 
         <input
           type="file"
@@ -225,13 +218,6 @@ export function ProfilePage({ showProgress = false }: ProfilePageProps) {
         onChange={(e) => handleImageUpload(e, currentImagePosition)}
       />
 
-      {/* Progress Meter */}
-      {showProgress && (
-        <div className="mt-8 px-4">
-          <ProgressMeter progress={50} />
-        </div>
-      )}
-
       {/* Action Button */}
       <div className="px-4 mt-6">
         <Button
@@ -240,9 +226,7 @@ export function ProfilePage({ showProgress = false }: ProfilePageProps) {
         >
           FINISH PROFILE SETUP
         </Button>
-        <p className="text-center mt-2 text-sm text-gray-400">
-          {showProgress ? `${20}% Completed` : "20% Completed"}
-        </p>
+        <p className="text-center mt-2 text-sm text-gray-400">20% Completed</p>
       </div>
 
       {/* Stats */}
