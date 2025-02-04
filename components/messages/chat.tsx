@@ -49,6 +49,10 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
       scrollToBottom();
       initialScrollDone.current = true;
     }
+
+    return () => {
+      initialScrollDone.current = false;
+    };
   }, [messages, scrollToBottom]);
 
   // Preserve scroll position when loading older messages
@@ -63,11 +67,10 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
 
   // Scroll to bottom for new messages
   useEffect(() => {
-    if (initialScrollDone.current && messages.length > 0) {
-      const lastMessage = messages[messages.length - 1];
+    if (initialScrollDone.current) {
       scrollToBottom();
     }
-  }, [messages, me, scrollToBottom]);
+  }, [scrollToBottom]);
 
   // Set up intersection observer for infinite scroll
   useEffect(() => {
