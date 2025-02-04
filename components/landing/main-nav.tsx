@@ -38,6 +38,7 @@ export const MainNav = () => {
   const config = navConfig[themeKey];
   const { data } = useGetCurrentUser();
   const isAuthenticated = data !== null;
+  const [showLogout, setShowLogout] = useState(false);
   console.log(data);
 
   const colorClass = currentTheme;
@@ -49,9 +50,8 @@ export const MainNav = () => {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback${
-            next ? `?next=${encodeURIComponent(next)}` : ""
-          }`,
+          redirectTo: `${window.location.origin}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ""
+            }`,
         },
       });
 
@@ -100,6 +100,32 @@ export const MainNav = () => {
           >
             {isAuthenticated ? "Rooms" : "Login"}
           </motion.button>
+
+          {isAuthenticated && (
+            <div className="relative">
+              <button
+                onClick={() => setShowLogout(!showLogout)}
+                className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center overflow-hidden"
+              >
+                <img
+                  src="https://randomuser.me/api/portraits/men/1.jpg"
+                  alt="User"
+                  className="w-full h-full object-cover"
+                />
+              </button>
+
+              {showLogout && (
+                <div className="absolute right-0 mt-2 w-32 bg-white border rounded-lg shadow-lg">
+                  <button
+                    // onClick={onLogout}
+                    className="w-full px-4 py-2 text-left text-red-600 hover:bg-gray-100"
+                  >
+                    Logout
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </motion.header>
