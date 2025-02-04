@@ -2,13 +2,12 @@
 
 import * as React from "react";
 import {cva, type VariantProps} from "class-variance-authority";
-import {CheckIcon, ChevronDown, WandSparkles, XCircle, XIcon,} from "lucide-react";
+import {CheckIcon, ChevronDown, WandSparkles, XCircle, XIcon} from "lucide-react";
 
 import {cn} from "@/lib/utils";
-import {Separator} from "@/components/ui/separator";
 import {Button} from "@/components/ui/button";
 import {Badge} from "@/components/ui/badge";
-import {Popover, PopoverContent, PopoverTrigger,} from "@/components/ui/popover";
+import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
 import {
     Command,
     CommandEmpty,
@@ -136,7 +135,6 @@ export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>
       value || defaultValue
     );
 
-    // Update internal state when value prop changes
     React.useEffect(() => {
       if (value !== undefined) {
         setSelectedValues(value);
@@ -144,7 +142,6 @@ export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>
     }, [value]);
 
     const [isPopoverOpen, setIsPopoverOpen] = React.useState(false);
-    const [isAnimating, setIsAnimating] = React.useState(false);
 
     const handleInputKeyDown = (
       event: React.KeyboardEvent<HTMLInputElement>,
@@ -208,7 +205,6 @@ export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>
                       <Badge
                         key={value}
                         className={cn(
-                          isAnimating ? "animate-bounce" : "",
                           multiSelectVariants({ variant }),
                         )}
                         style={{ animationDuration: `${animation}s` }}
