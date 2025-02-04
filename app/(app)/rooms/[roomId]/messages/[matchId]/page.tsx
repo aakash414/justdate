@@ -11,26 +11,24 @@ export default function ChatPage({
 }) {
   const { roomId, matchId } = use(params);
   const initState = useRef(false);
-
   const messageStore = useMessage();
-
-  console.log(messageStore);
+  const page = messageStore.page[roomId] || 1;
 
   const { data, isFetched } = useGetMessages({
     roomId,
     matchId,
-    page: messageStore.page[roomId] || 1,
+    page,
   });
 
-  console.log({ data });
-
   useEffect(() => {
-    if (isFetched && data && !initState.current) {
-      initState.current = true;
-      messageStore.setActiveRoom(roomId);
-      messageStore.setMessages(roomId, data || []);
+    if (isFetched && data) {
+      if (!initState.current) {
+        initState.current = true;
+        messageStore.setActiveRoom(roomId);
+      }
+      messageStore.setMessages(roomId, data.messages, data.hasNext);
     }
-  }, [isFetched, data, roomId]);
+  }, [isFetched, data, roomId, page]);
 
   return (
     <>
