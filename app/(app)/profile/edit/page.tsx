@@ -51,7 +51,7 @@ export default function EditProfile() {
 
   const interests =
     tags?.map((tag) => ({
-      value: tag.id.toString(),
+      value: tag.id,
       label: tag.name,
     })) || [];
 
@@ -65,22 +65,25 @@ export default function EditProfile() {
       dateOfBirth: userDetails?.date_of_birth
         ? new Date(userDetails.date_of_birth)
         : undefined,
-      interests: userDetails?.interests?.map((i) => i.id) || [],
+      interests: userDetails?.interests?.map((interest) => interest.id) || [],
     },
   });
 
   useEffect(() => {
-    form.reset({
-      name: userDetails?.name || "",
-      bio: userDetails?.bio || "",
-      gender: userDetails?.gender || undefined,
-      preferredGender: userDetails?.preferred_gender || undefined,
-      dateOfBirth: userDetails?.date_of_birth
-        ? new Date(userDetails.date_of_birth)
-        : undefined,
-      interests: userDetails?.interests?.map((i) => i.id) || [],
-    });
-  }, [userDetails]);
+    if (userDetails) {
+      const selectedInterests = userDetails.interests?.map((interest) => interest.id) || [];
+      form.reset({
+        name: userDetails.name || "",
+        bio: userDetails.bio || "",
+        gender: userDetails.gender || undefined,
+        preferredGender: userDetails.preferred_gender || undefined,
+        dateOfBirth: userDetails.date_of_birth
+          ? new Date(userDetails.date_of_birth)
+          : undefined,
+        interests: selectedInterests,
+      });
+    }
+  }, [userDetails, form]);
 
   const onSubmit = async (data: editUserFormValues) => {
     try {
@@ -174,7 +177,7 @@ export default function EditProfile() {
                         <Button
                           variant="outline"
                           className={cn(
-                            "w-full pl-3 text-left font-normal bg-white/10 hover:bg-white/10 border-0",
+                            "w-full pl-3 text-left font-normal bg-white/10 hover:bg-white/10 border-white",
                             !field.value && "text-muted-foreground",
                           )}
                         >
@@ -187,7 +190,7 @@ export default function EditProfile() {
                               Pick a date
                             </span>
                           )}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50 text-white" />
                         </Button>
                       </FormControl>
                     </PopoverTrigger>
@@ -199,8 +202,15 @@ export default function EditProfile() {
                         mode="single"
                         selected={field.value}
                         onSelect={field.onChange}
-                        initialFocus
+                        defaultMonth={field.value}
+                        fromYear={1924}
+                        toYear={new Date().getFullYear()}
                         className="bg-[#2D1B2E] text-white"
+                        captionLayout="dropdown-buttons"
+                        disabled={(date) =>
+                          date > new Date() || date < new Date("1924-01-01")
+                        }
+                        initialFocus
                       />
                     </PopoverContent>
                   </Popover>
@@ -234,21 +244,25 @@ export default function EditProfile() {
             <FormField
               control={form.control}
               name="interests"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Interests</FormLabel>
-                  <FormControl>
-                    <MultiSelect
-                      options={interests}
-                      onValueChange={(value) => {
-                        form.setValue("interests", value);
-                      }}
-                      value={field.value}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              render={({ field }) => {
+                const selectedInterests = field.value || [];
+                return (
+                  <FormItem>
+                    <FormLabel>Interests</FormLabel>
+                    <FormControl>
+                      <MultiSelect
+                        options={interests}
+                        value={selectedInterests}
+                        onValueChange={(values) => {
+                          field.onChange(values);
+                        }}
+                        placeholder="Select up to 3 interests"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                );
+              }}
             />
 
             {form.formState.isDirty && (

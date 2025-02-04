@@ -149,14 +149,14 @@ export function ProfilePage({ showProgress = false }: ProfilePageProps) {
       <div className="relative mx-auto w-32 h-32 mb-6">
         <Avatar className="w-full h-full">
           <AvatarImage src={profilePicture || userDetails?.profile || ""} />
-          <AvatarFallback className="bg-gray-700">
+          <AvatarFallback className="bg-gray-700 pb-14">
             {userDetails?.name?.slice(0, 2).toUpperCase()}
           </AvatarFallback>
         </Avatar>
 
         {/* Upload Button Overlay */}
         <div
-          className="absolute bottom-0 left-0 right-0 h-1/3 bg-black/40 rounded-b-full flex items-center justify-center cursor-pointer"
+          className="h-1/2 w-full absolute bottom-0 left-0 right-0 bg-black/40 rounded-b-full flex items-center justify-center cursor-pointer "
           onClick={() => profilePicInputRef.current?.click()}
         >
           <Plus className="w-6 h-6 text-white" />
