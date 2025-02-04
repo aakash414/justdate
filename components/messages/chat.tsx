@@ -15,10 +15,22 @@ import useSupabaseBrowser from "@/utils/supabase/browser-client";
 import { decryptText, encryptText } from "@/utils/utils";
 
 export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
-  const { addMessage, messages: globalMessage } = useMessage((state) => state);
+  const {
+    addMessage,
+    messages: globalMessage,
+    nextPage,
+    hasMore,
+  } = useMessage((state) => state);
+
   const messages = globalMessage[roomId] || [];
-  const { data: sender } = useGetCurrentUser();
-  const me = sender?.id;
+  const hasMoreMessages = hasMore[roomId] || false;
+  const loadingRef = useRef<HTMLDivElement>(null);
+  const prevScrollHeight = useRef<number>(0);
+  const initialScrollDone = useRef<boolean>(false);
+  const isLoadingMore = useRef<boolean>(false);
+
+  const { data: currentUser } = useGetCurrentUser();
+  const me = currentUser?.id;
   const { data: receiver, isLoading: isReceiverLoading } =
     useGetOtherUserFromMatch({ matchId, roomId });
   const sendMessage = useSendMessage();
@@ -29,12 +41,66 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = useCallback(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    messagesEndRef.current?.scrollIntoView({ behavior: "instant" });
   }, []);
+
+  // Initial scroll to bottom
+  useEffect(() => {
+    if (messages.length > 0 && !initialScrollDone.current) {
+      scrollToBottom();
+      initialScrollDone.current = true;
+    }
+
+    return () => {
+      initialScrollDone.current = false;
+    };
+  }, [messages, scrollToBottom]);
+
+  // Preserve scroll position when loading older messages
+  useEffect(() => {
+    if (
+      chatContainerRef.current &&
+      prevScrollHeight.current &&
+      isLoadingMore.current
+    ) {
+      const newScrollHeight = chatContainerRef.current.scrollHeight;
+      const scrollDiff = newScrollHeight - prevScrollHeight.current;
+      chatContainerRef.current.scrollTop = scrollDiff;
+      prevScrollHeight.current = newScrollHeight;
+      isLoadingMore.current = false;
+    }
+  }, [messages]);
+
+  // Set up intersection observer for infinite scroll
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const firstEntry = entries[0];
+        if (firstEntry.isIntersecting && hasMoreMessages) {
+          if (chatContainerRef.current) {
+            prevScrollHeight.current = chatContainerRef.current.scrollHeight;
+            isLoadingMore.current = true;
+          }
+          nextPage(roomId);
+        }
+      },
+      { threshold: 0.1 },
+    );
+
+    const currentLoadingRef = loadingRef.current;
+    if (currentLoadingRef) {
+      observer.observe(currentLoadingRef);
+    }
+
+    return () => {
+      if (currentLoadingRef) {
+        observer.unobserve(currentLoadingRef);
+      }
+    };
+  }, [hasMoreMessages, roomId]);
 
   const handleScroll = () => {
     if (!chatContainerRef.current) return;
-
     const { scrollTop, scrollHeight, clientHeight } = chatContainerRef.current;
     const isNotAtBottom = scrollHeight - scrollTop - clientHeight > 100;
     setShowScrollDown(isNotAtBottom);
@@ -66,10 +132,6 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
   }, [messages]);
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, scrollToBottom]);
-
-  useEffect(() => {
     const chatContainer = chatContainerRef.current;
     if (chatContainer) {
       chatContainer.addEventListener("scroll", handleScroll);
@@ -92,6 +154,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
     addMessage(roomId, message);
     setNewMessage("");
     sendMessage.mutateAsync({ roomId, message });
+    scrollToBottom();
   };
 
   const formatDate = (dateString: string) => {
@@ -129,6 +192,13 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
         ref={chatContainerRef}
         className="flex-1 overflow-auto p-4 pb-16 relative scroll-smooth"
       >
+        {hasMoreMessages && (
+          <div ref={loadingRef} className="flex justify-center mb-4">
+            <div className="bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full text-sm text-gray-600 animate-pulse">
+              Loading more messages...
+            </div>
+          </div>
+        )}
         <div className="space-y-4">
           {Object.entries(groupMessagesByDate()).map(([date, dateMessages]) => (
             <div key={date}>
