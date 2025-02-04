@@ -283,8 +283,8 @@ export async function getMessagesForMatch(
     .from("message")
     .select("*")
     .eq("match_id", data.matchId)
-    .order("created_at", { ascending: true })
-    .range((data.page - 1) * data.size, data.page * data.size);
+    .order("created_at", { ascending: false })
+    .range((data.page - 1) * data.size, data.page * data.size + 1);
 
   console.log("messagesQuery", messagesQuery);
 
@@ -293,9 +293,13 @@ export async function getMessagesForMatch(
     throw new Error("Error fetching messages");
   }
 
-  const messages: Message[] = messagesQuery.data || [];
+  const messages: Message[] = messagesQuery.data.reverse() || [];
+  const hasNext = messages.length > data.size;
 
-  return messages;
+  return {
+    messages: hasNext ? messages.slice(0, -1) : messages,
+    hasNext,
+  };
 }
 
 export async function sendMessage(
