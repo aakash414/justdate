@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, MoreVertical, Plus } from "lucide-react";
+import { ArrowLeft, MoreVertical, Camera, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -156,10 +156,10 @@ export function ProfilePage({ showProgress = false }: ProfilePageProps) {
 
         {/* Upload Button Overlay */}
         <div
-          className="h-1/2 w-full absolute bottom-0 left-0 right-0 bg-black/40 rounded-b-full flex items-center justify-center cursor-pointer "
+          className="h-1/4 w-full absolute bottom-0 left-0 right-0 bg-black/40 rounded-b-[50%] flex items-center justify-center cursor-pointer"
           onClick={() => profilePicInputRef.current?.click()}
         >
-          <Plus className="w-6 h-6 text-white" />
+          <Camera className="w-6 h-6 text-white" />
         </div>
 
         <input
