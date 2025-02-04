@@ -8,6 +8,15 @@ import { useGetCurrentUser } from "@/hooks/user-hook";
 import { useState } from "react";
 import useSupabaseBrowser from "@/utils/supabase/browser-client";
 import { useRouter, useSearchParams } from "next/navigation";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Separator } from "@/components/ui/separator";
+import { CircleUser, Loader, LogOut } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { toast } from "sonner";
 
 const navConfig = {
   pink: {
@@ -28,6 +37,8 @@ const navConfig = {
 };
 
 export const MainNav = () => {
+  const { data: userDetails, isLoading: isUserDetailsLoading } =
+    useGetCurrentUser();
   const router = useRouter();
   const [isGoogleLoading, setIsGoogleLoading] = useState<boolean>(false);
   const supabase = useSupabaseBrowser();
@@ -38,8 +49,8 @@ export const MainNav = () => {
   const config = navConfig[themeKey];
   const { data } = useGetCurrentUser();
   const isAuthenticated = data !== null;
-  const [showLogout, setShowLogout] = useState(false);
-  console.log(data);
+
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const colorClass = currentTheme;
   const secondaryColorClass = currentTheme.replace("primary", "secondary");
@@ -50,8 +61,9 @@ export const MainNav = () => {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ""
-            }`,
+          redirectTo: `${window.location.origin}/auth/callback${
+            next ? `?next=${encodeURIComponent(next)}` : ""
+          }`,
         },
       });
 
@@ -63,6 +75,21 @@ export const MainNav = () => {
       setIsGoogleLoading(false);
     }
   }
+
+  const handleSignOut = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await supabase.auth.signOut();
+      router.push("/");
+      window.location.reload();
+    } catch (error) {
+      toast.error("Error signing out");
+      console.log(error);
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   return (
     <motion.header
@@ -102,29 +129,58 @@ export const MainNav = () => {
           </motion.button>
 
           {isAuthenticated && (
-            <div className="relative">
-              <button
-                onClick={() => setShowLogout(!showLogout)}
-                className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center overflow-hidden"
-              >
-                <img
-                  src="https://randomuser.me/api/portraits/men/1.jpg"
-                  alt="User"
-                  className="w-full h-full object-cover"
-                />
-              </button>
-
-              {showLogout && (
-                <div className="absolute right-0 mt-2 w-32 bg-white border rounded-lg shadow-lg">
+            <Popover>
+              {isUserDetailsLoading ? (
+                <Avatar className={"animate-pulse"}>
+                  <AvatarFallback>
+                    <CircleUser />
+                  </AvatarFallback>
+                </Avatar>
+              ) : (
+                <PopoverTrigger asChild className={"cursor-pointer"}>
+                  <Avatar>
+                    <AvatarImage
+                      src={userDetails?.profile || ""}
+                      alt="@shadcn"
+                    />
+                    <AvatarFallback>
+                      <CircleUser />
+                    </AvatarFallback>
+                  </Avatar>
+                </PopoverTrigger>
+              )}
+              <PopoverContent className="flex flex-col gap-2 pbg-gray-50 shadow">
+                <div
+                  className="flex flex-col p-2"
+                  onClick={() => {
+                    router.push("/profile");
+                  }}
+                >
+                  <span className="text-lg font-semibold">
+                    {userDetails?.name}
+                  </span>
+                  <span className="text-sm text-gray-500">
+                    {userDetails?.email}
+                  </span>
+                </div>
+                <Separator />
+                <div className="flex flex-col ">
                   <button
-                    // onClick={onLogout}
-                    className="w-full px-4 py-2 text-left text-red-600 hover:bg-gray-100"
+                    onClick={handleSignOut}
+                    className="flex justify-center items-center hover:bg-red-300 transition ease-in-out hover:cursor-pointer p-2"
                   >
-                    Logout
+                    {isLoggingOut ? (
+                      <Loader className={"animate-spin"} />
+                    ) : (
+                      <>
+                        <LogOut />
+                        <span className="ml-2">Sign Out</span>
+                      </>
+                    )}
                   </button>
                 </div>
-              )}
-            </div>
+              </PopoverContent>
+            </Popover>
           )}
         </div>
       </div>

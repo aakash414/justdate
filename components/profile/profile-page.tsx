@@ -120,7 +120,18 @@ export function ProfilePage() {
     <div className="min-h-screen bg-[#2D1B2E] text-white">
       {/* Header */}
       <header className="flex items-center justify-between p-4">
-        <Button variant="ghost" size="icon" className="text-white">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-white"
+          onClick={() => {
+            if (window.history.state?.idx > 0) {
+              router.back();
+            } else {
+              router.push("/");
+            }
+          }}
+        >
           <ArrowLeft className="w-6 h-6" />
         </Button>
         <h1 className="text-xl font-medium">Profile</h1>
