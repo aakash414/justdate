@@ -27,6 +27,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
   const loadingRef = useRef<HTMLDivElement>(null);
   const prevScrollHeight = useRef<number>(0);
   const initialScrollDone = useRef<boolean>(false);
+  const isLoadingMore = useRef<boolean>(false);
 
   const { data: currentUser } = useGetCurrentUser();
   const me = currentUser?.id;
@@ -57,20 +58,18 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
 
   // Preserve scroll position when loading older messages
   useEffect(() => {
-    if (chatContainerRef.current && prevScrollHeight.current) {
+    if (
+      chatContainerRef.current &&
+      prevScrollHeight.current &&
+      isLoadingMore.current
+    ) {
       const newScrollHeight = chatContainerRef.current.scrollHeight;
       const scrollDiff = newScrollHeight - prevScrollHeight.current;
       chatContainerRef.current.scrollTop = scrollDiff;
       prevScrollHeight.current = newScrollHeight;
+      isLoadingMore.current = false;
     }
   }, [messages]);
-
-  // Scroll to bottom for new messages
-  useEffect(() => {
-    if (initialScrollDone.current) {
-      scrollToBottom();
-    }
-  }, [scrollToBottom]);
 
   // Set up intersection observer for infinite scroll
   useEffect(() => {
@@ -80,6 +79,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
         if (firstEntry.isIntersecting && hasMoreMessages) {
           if (chatContainerRef.current) {
             prevScrollHeight.current = chatContainerRef.current.scrollHeight;
+            isLoadingMore.current = true;
           }
           nextPage(roomId);
         }
@@ -154,6 +154,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
     addMessage(roomId, message);
     setNewMessage("");
     sendMessage.mutateAsync({ roomId, message });
+    scrollToBottom();
   };
 
   const formatDate = (dateString: string) => {
