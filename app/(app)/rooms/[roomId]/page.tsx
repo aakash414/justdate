@@ -4,8 +4,29 @@ import { Card, CardContent } from "@/components/ui/card";
 import { MessageCircle, User } from "lucide-react";
 import Image from "next/image";
 import React from "react";
+import { useRouter } from "next/navigation";
 
-export default function Room() {
+export default function Room({
+  params,
+}: {
+  params: {
+    roomId: string;
+  };
+}) {
+  const router = useRouter();
+
+  const navigateToFeed = () => {
+    router.push(`/rooms/${params.roomId}/feed`);
+  };
+
+  const navigateToProfile = () => {
+    router.push("/profile");
+  };
+
+  const navigateToMessages = () => {
+    router.push(`/rooms/${params.roomId}/messages`);
+  };
+
   return (
     <div className="min-h-screen bg-[#2D1B2E] text-white pt-20 pb-10">
       <header className="fixed top-0 left-0 right-0 bg-white z-10 border-b">
@@ -13,10 +34,10 @@ export default function Room() {
           <div className="flex justify-between items-center px-4 py-3">
             <h1 className="text-2xl font-bold text-pink-600">justdate.</h1>
             <div className="flex gap-4">
-              <button className="text-gray-600">
+              <button onClick={navigateToMessages} className="text-gray-600">
                 <MessageCircle className="w-6 h-6" />
               </button>
-              <button className="text-gray-600">
+              <button onClick={navigateToProfile} className="text-gray-600">
                 <User className="w-6 h-6" />
               </button>
             </div>
@@ -47,24 +68,33 @@ export default function Room() {
           <Card className="bg-[#F7EAEE] border-0 rounded-2xl mx-4 group transition-all duration-300 hover:bg-[#E0C7CD]">
             <CardContent className="py-4 px-2 text-center flex justify-between">
               <div className="flex flex-row">
-                <img
+                <Image
                   src="https://randomuser.me/api/portraits/men/32.jpg"
                   alt="User 1"
-                  className="w-14 h-14 rounded-full object-cover"
+                  className="rounded-full object-cover"
+                  width={56}
+                  height={56}
                 />
-                <img
+                <Image
                   src="https://randomuser.me/api/portraits/women/44.jpg"
                   alt="User 2"
-                  className="w-14 h-14 rounded-full object-cover -ml-4"
+                  className="rounded-full object-cover -ml-4"
+                  width={56}
+                  height={56}
                 />
-                <img
+                <Image
                   src="https://randomuser.me/api/portraits/men/50.jpg"
                   alt="User 3"
-                  className="w-14 h-14 rounded-full object-cover -ml-4"
+                  className="rounded-full object-cover -ml-4"
+                  width={56}
+                  height={56}
                 />
               </div>
-              <button className="px-4 py-2 bg-[#2D1B2E] text-white rounded-full text-sm md:text-lg transition-all duration-300 group-hover:bg-white group-hover:text-black group-hover:border group-hover:border-black">
-                Go to Room
+              <button
+                onClick={navigateToFeed}
+                className="px-4 py-2 bg-[#2D1B2E] text-white rounded-full text-sm md:text-lg transition-all duration-300 group-hover:bg-white group-hover:text-black group-hover:border group-hover:border-black"
+              >
+                Get Matched
               </button>
             </CardContent>
           </Card>

@@ -1,11 +1,13 @@
 "use client";
-import { MessageCircle, User } from "lucide-react";
+import { User } from "lucide-react";
 import { RoomCard } from "@/components/room/room-card";
 import { RoomCardSkeleton } from "@/components/room/room-card-skeleton";
 import { JoinRoom } from "@/components/room/join-room";
 import { useGetRooms } from "@/hooks/room-hook";
+import { useRouter } from "next/navigation";
 
 export default function Match() {
+  const router = useRouter();
   const { data: rooms, isLoading } = useGetRooms();
 
   return (
@@ -15,10 +17,12 @@ export default function Match() {
           <div className="flex justify-between items-center px-4 py-3">
             <h1 className="text-2xl font-bold text-pink-600">justdate.</h1>
             <div className="flex gap-4">
-              <button className="text-gray-600">
-                <MessageCircle className="w-6 h-6" />
-              </button>
-              <button className="text-gray-600">
+              <button
+                className="text-gray-600"
+                onClick={() => {
+                  router.push("/profile");
+                }}
+              >
                 <User className="w-6 h-6" />
               </button>
               <JoinRoom />
