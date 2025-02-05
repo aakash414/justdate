@@ -31,7 +31,7 @@ export const FeedCompletionScreen = ({
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3, duration: 0.5 }}
       >
-        You're all caught up!
+        You&#39;re all caught up!
       </motion.h1>
       <motion.p
         className="text-lg text-center mb-8 max-w-md px-4"
@@ -39,7 +39,8 @@ export const FeedCompletionScreen = ({
         animate={{ opacity: 1 }}
         transition={{ delay: 0.4, duration: 0.5 }}
       >
-        You've seen all the profiles for now. Check back later for more matches!
+        You&#39;ve seen all the profiles for now. Check back later for more
+        matches!
       </motion.p>
       <motion.button
         className="px-8 py-3 bg-[#FF9B5C] text-white rounded-full font-semibold text-lg shadow-lg transition-all duration-300"
