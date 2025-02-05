@@ -71,11 +71,14 @@ export async function getRoom(
   client: TypedSupabaseClient,
   data: { roomId: string },
 ) {
+  console.log("asdfasdfasdfasdfasdfasdfasdf");
   const roomQuery = await client
     .from("room")
     .select("*")
     .eq("id", data.roomId)
     .single();
+
+  console.log("roomQuery", roomQuery);
 
   if (roomQuery.error) {
     console.error("Error fetching room", roomQuery.error);

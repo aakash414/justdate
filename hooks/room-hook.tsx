@@ -46,7 +46,7 @@ export function useGetRooms() {
 export function useGetRoomFeed(roomId: string) {
   const supabase = useSupabaseBrowser();
   return useQuery({
-    queryKey: ["room", roomId],
+    queryKey: ["roomFeed", roomId],
     queryFn: () => getRoomFeed(supabase, { roomId }),
   });
 }

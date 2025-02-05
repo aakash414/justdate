@@ -117,7 +117,7 @@ export const FeedCard = ({
 
   return (
     <div className="relative h-full w-full overflow-hidden">
-      <FeedHeader />
+      <FeedHeader roomId={roomId} />
       <FeedImagesDash size={imageUrls?.length || 0} index={index} />
 
       <div className="absolute inset-0">
@@ -228,7 +228,6 @@ export const FeedCard = ({
             </div>
           </div>
 
-          {/* Tags */}
           <div className="flex flex-row gap-2 overflow-x-auto pb-2 no-scrollbar">
             {feed.tags.map((tag, i) => (
               <div

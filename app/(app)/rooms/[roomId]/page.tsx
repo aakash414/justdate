@@ -16,8 +16,8 @@ export default function Room({
   const { roomId } = use(params);
   const router = useRouter();
   const { data: currentUser, isLoading } = useGetCurrentUser();
-  const { data: roomDetails, isLoading: isRoomDetailsLoading } =
-    useGetRoom(roomId);
+  const { data: roomDetail } = useGetRoom(roomId);
+  console.log({ roomDetail });
 
   const navigateToFeed = () => {
     router.push(`/rooms/${roomId}/feed`);
@@ -61,7 +61,7 @@ export default function Room({
             />
             <div className="absolute inset-0 bg-black/50 flex flex-col justify-end p-6 text-white">
               <div className="flex items-center gap-2">
-                <h2 className="font-semibold text-lg">{roomDetails?.name}</h2>
+                <h2 className="font-semibold text-lg">{roomDetail?.name}</h2>
               </div>
               <p className="text-gray-300 text-sm">Date · Location</p>
               <p className="mt-2">Short description goes here...</p>
