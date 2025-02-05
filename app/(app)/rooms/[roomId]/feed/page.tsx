@@ -10,9 +10,10 @@ import {
   PanInfo,
   useMotionValue,
 } from "framer-motion";
-import { Heart } from "lucide-react";
-import { ProfileCompletionScreen } from "@/components/profile/completion-screen";
+import { ProfileCompletionScreen } from "@/components/feed/profile-completion-screen";
 import { FeedUser } from "@/types/supabase/user";
+import NoProfileFoundScreen from "@/components/feed/no-profile-found-screen";
+import { FeedCompletionScreen } from "@/components/feed/feed-completion-screen";
 
 const SWIPE_THRESHOLD = 100;
 const WHEEL_TIMEOUT = 200; // Debounce timeout for wheel events
@@ -203,18 +204,8 @@ export default function Match({
     return <ProfileCompletionScreen percentage={profileCompletionPercentage} />;
   }
 
-  if (feeds.length === 0) {
-    return (
-      <div className="h-screen w-full bg-black overflow-hidden flex items-center justify-center">
-        <div className="text-white text-center">
-          <h1 className="text-3xl font-bold mb-4">No profiles found</h1>
-          <p className="text-lg max-w-md px-4">
-            There are no profiles available in this room. Check back later for
-            more matches!
-          </p>
-        </div>
-      </div>
-    );
+  if (feeds.length === 0 && userFeeds.length == 0) {
+    return <NoProfileFoundScreen roomId={roomId} />;
   }
 
   const isLastCard = feeds.length > 0 ? currentIndex === feeds.length : false;
@@ -224,40 +215,12 @@ export default function Match({
       <div className="relative h-full w-full" ref={dragConstraints}>
         <AnimatePresence mode="popLayout">
           {isLastCard ? (
-            <motion.div
-              key="completion"
-              className="absolute inset-0 w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-purple-600 to-pink-600 text-white z-20"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ type: "spring", stiffness: 250, damping: 25 }}
-            >
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.2, type: "spring" }}
-              >
-                <Heart className="w-24 h-24 mb-8 text-white fill-white" />
-              </motion.div>
-              <h1 className="text-3xl font-bold mb-4">
-                You&#39;re all caught up!
-              </h1>
-              <p className="text-lg text-center mb-8 max-w-md px-4">
-                You&#39;ve seen all the profiles for now. Check back later for
-                more matches!
-              </p>
-              <motion.button
-                className="px-8 py-3 bg-white text-purple-600 rounded-full font-semibold"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => {
-                  setCurrentIndex(0);
-                  setDirection(-1);
-                }}
-              >
-                Start Over
-              </motion.button>
-            </motion.div>
+            <FeedCompletionScreen
+              onStartOver={() => {
+                setCurrentIndex(0);
+                setDirection(-1);
+              }}
+            />
           ) : (
             <div className="relative h-full w-full">
               {feeds?.map((feed, index) => {
