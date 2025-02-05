@@ -7,45 +7,45 @@ interface MessageState {
   page: Record<string, number>;
   hasMore: Record<string, boolean>;
   messages: Record<string, Message[]>;
-  activeRoomId: string | null;
-  setActiveRoom: (roomId: string) => void;
-  addMessage: (roomId: string, message: Message) => void;
-  setMessages: (roomId: string, messages: Message[], hasMore: boolean) => void;
-  nextPage: (roomId: string) => void;
+  activeMatchId: string | null;
+  setActiveMatch: (matchId: string) => void;
+  addMessage: (matchId: string, message: Message) => void;
+  setMessages: (matchId: string, messages: Message[], hasMore: boolean) => void;
+  nextPage: (matchId: string) => void;
 }
 
 export const useMessage = create<MessageState>()((set) => ({
   page: {},
   hasMore: {},
   messages: {},
-  activeRoomId: null,
-  setActiveRoom: (roomId) => set(() => ({ activeRoomId: roomId })),
+  activeMatchId: null,
+  setActiveMatch: (matchId) => set(() => ({ activeMatchId: matchId })),
 
-  setMessages: (roomId, messages, hasMore) =>
+  setMessages: (matchId, messages, hasMore) =>
     set((state) => ({
       messages: {
         ...state.messages,
-        [roomId]: [...messages, ...(state.messages[roomId] || [])],
+        [matchId]: [...messages, ...(state.messages[matchId] || [])],
       },
       hasMore: {
         ...state.hasMore,
-        [roomId]: hasMore,
+        [matchId]: hasMore,
       },
     })),
 
-  nextPage: (roomId) =>
+  nextPage: (matchId) =>
     set((state) => ({
       page: {
         ...state.page,
-        [roomId]: (state.page[roomId] || 1) + 1,
+        [matchId]: (state.page[matchId] || 1) + 1,
       },
     })),
 
-  addMessage: (roomId, newMessage) =>
+  addMessage: (matchId, newMessage) =>
     set((state) => ({
       messages: {
         ...state.messages,
-        [roomId]: [...(state.messages[roomId] || []), newMessage],
+        [matchId]: [...(state.messages[matchId] || []), newMessage],
       },
     })),
 }));

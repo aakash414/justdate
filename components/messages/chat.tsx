@@ -22,8 +22,8 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
     hasMore,
   } = useMessage((state) => state);
 
-  const messages = globalMessage[roomId] || [];
-  const hasMoreMessages = hasMore[roomId] || false;
+  const messages = globalMessage[matchId] || [];
+  const hasMoreMessages = hasMore[matchId] || false;
   const loadingRef = useRef<HTMLDivElement>(null);
   const prevScrollHeight = useRef<number>(0);
   const initialScrollDone = useRef<boolean>(false);
@@ -121,7 +121,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
           const newMessage = payload.new as Message;
           if (newMessage.match_id !== matchId || newMessage.send_by === me)
             return;
-          addMessage(roomId, newMessage);
+          addMessage(matchId, newMessage);
         },
       )
       .subscribe();
@@ -151,7 +151,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
       created_at: new Date().toISOString(),
     };
 
-    addMessage(roomId, message);
+    addMessage(matchId, message);
     setNewMessage("");
     sendMessage.mutateAsync({ roomId, message });
     scrollToBottom();

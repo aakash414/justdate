@@ -24,11 +24,11 @@ export default function ChatPage({
     if (isFetched && data) {
       if (!initState.current) {
         initState.current = true;
-        messageStore.setActiveRoom(roomId);
+        messageStore.setActiveMatch(roomId);
       }
-      messageStore.setMessages(roomId, data.messages, data.hasNext);
+      messageStore.setMessages(matchId, data.messages, data.hasNext);
     }
-  }, [isFetched, data, roomId, page]);
+  }, [isFetched, data, roomId, matchId, page]);
 
   return (
     <>
