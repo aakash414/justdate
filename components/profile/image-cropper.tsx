@@ -68,7 +68,7 @@ export function ImageCropper({
       pixelCrop.height,
     );
 
-    return canvas.toDataURL("image/jpeg");
+    return canvas.toDataURL("image/jpeg", aspect === 1 ? 0.5 : 0.8);
   };
 
   const onCropCompleteHandler = (_: unknown, croppedAreaPixels: CropArea) => {

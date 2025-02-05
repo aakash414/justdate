@@ -44,8 +44,8 @@ import { toast } from "sonner";
 
 export default function EditProfile() {
   const router = useRouter();
-  const { data: userDetails } = useGetCurrentUserDetailsWithPreference();
-  console.log("userDetails", userDetails);
+  const { data: userDetails, isLoading } =
+    useGetCurrentUserDetailsWithPreference();
   const { data: tags } = useGetTags();
   const updateUser = useUpdateUser();
 
@@ -71,7 +71,8 @@ export default function EditProfile() {
 
   useEffect(() => {
     if (userDetails) {
-      const selectedInterests = userDetails.interests?.map((interest) => interest.id) || [];
+      const selectedInterests =
+        userDetails.interests?.map((interest) => interest.id) || [];
       form.reset({
         name: userDetails.name || "",
         bio: userDetails.bio || "",
@@ -109,11 +110,45 @@ export default function EditProfile() {
           </button>
           <h1 className="text-xl font-semibold">Edit Details</h1>
           <div className="w-6" />
-          {/* Spacer for alignment */}
         </div>
 
+        {isLoading && (
+          <div className="space-y-6">
+            <div>
+              <div className="h-4 w-16 bg-gray-600 rounded animate-pulse mb-2" />
+              <div className="h-10 bg-gray-600 rounded animate-pulse" />
+            </div>
+            <div>
+              <div className="h-4 w-12 bg-gray-600 rounded animate-pulse mb-2" />
+              <div className="h-24 bg-gray-600 rounded animate-pulse" />
+            </div>
+            <div>
+              <div className="h-4 w-20 bg-gray-600 rounded animate-pulse mb-2" />
+              <div className="h-10 bg-gray-600 rounded animate-pulse" />
+            </div>
+            <div>
+              <div className="h-4 w-28 bg-gray-600 rounded animate-pulse mb-2" />
+              <div className="h-10 bg-gray-600 rounded animate-pulse" />
+            </div>
+            <div>
+              <div className="h-4 w-32 bg-gray-600 rounded animate-pulse mb-2" />
+              <div className="h-10 bg-gray-600 rounded animate-pulse" />
+            </div>
+            <div>
+              <div className="h-4 w-24 bg-gray-600 rounded animate-pulse mb-2" />
+              <div className="h-10 bg-gray-600 rounded animate-pulse" />
+            </div>
+          </div>
+        )}
+
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="space-y-6"
+            style={{
+              display: isLoading ? "none" : "block",
+            }}
+          >
             <FormField
               control={form.control}
               name="name"

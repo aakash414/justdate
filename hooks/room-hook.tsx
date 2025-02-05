@@ -3,9 +3,12 @@ import useSupabaseBrowser from "@/utils/supabase/browser-client";
 import {
   addUserToRoom,
   getAllRoomsForCurrentUser,
+  getKozhiScore,
   getMatchedUsers,
   getMessagesForMatch,
+  getRoom,
   getRoomFeed,
+  getRoomSummary,
   likeUser,
   sendMessage,
 } from "@/utils/supabase/services/room-services";
@@ -25,6 +28,14 @@ export function useAddToRoom() {
   });
 }
 
+export function useGetRoom(roomId: string) {
+  const supabase = useSupabaseBrowser();
+  return useQuery({
+    queryKey: ["room", roomId],
+    queryFn: () => getRoom(supabase, { roomId }),
+  });
+}
+
 export function useGetRooms() {
   const supabase = useSupabaseBrowser();
   return useQuery({
@@ -36,7 +47,7 @@ export function useGetRooms() {
 export function useGetRoomFeed(roomId: string) {
   const supabase = useSupabaseBrowser();
   return useQuery({
-    queryKey: ["room", roomId],
+    queryKey: ["roomFeed", roomId],
     queryFn: () => getRoomFeed(supabase, { roomId }),
   });
 }
@@ -84,5 +95,26 @@ export function useSendMessage() {
   return useMutation({
     mutationFn: (data: { message: Message; roomId: string }) =>
       sendMessage(supabase, data),
+  });
+}
+
+export function useGetKozhiScore(
+  roomId: string | undefined,
+  userId: string | undefined,
+) {
+  const supabase = useSupabaseBrowser();
+  return useQuery({
+    queryKey: ["kozhi-score", roomId, userId],
+    queryFn: () =>
+      roomId && userId && getKozhiScore(supabase, { roomId, userId }),
+    enabled: !!roomId && !!userId,
+  });
+}
+
+export function useGetRoomSummary(roomId: string) {
+  const supabase = useSupabaseBrowser();
+  return useQuery({
+    queryKey: ["room-summary", roomId],
+    queryFn: () => getRoomSummary(supabase, { roomId }),
   });
 }

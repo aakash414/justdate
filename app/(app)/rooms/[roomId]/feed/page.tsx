@@ -172,12 +172,12 @@ export default function Match({
 
   const handleRemoveFeed = (index: number) => {
     setFeeds((prevFeeds) => prevFeeds.filter((_, i) => i !== index));
-    setCurrentIndex((prevIndex) => {
-      if (prevIndex >= feeds.length - 1) {
-        return Math.max(0, feeds.length - 2);
-      }
-      return prevIndex;
-    });
+    // setCurrentIndex((prevIndex) => {
+    //   if (prevIndex >= feeds.length - 1) {
+    //     return Math.max(0, feeds.length - 2);
+    //   }
+    //   return prevIndex;
+    // });
   };
 
   useEffect(() => {
@@ -260,7 +260,7 @@ export default function Match({
             </motion.div>
           ) : (
             <div className="relative h-full w-full">
-              {userFeeds?.map((feed, index) => {
+              {feeds?.map((feed, index) => {
                 if (Math.abs(currentIndex - index) > 1) return null;
 
                 const isActive = index === currentIndex;

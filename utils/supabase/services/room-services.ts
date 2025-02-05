@@ -1,6 +1,6 @@
 import { TypedSupabaseClient } from "@/types/supabase/types";
 import { getRoomDetailsById } from "@/utils/supabase/queries/room-queries";
-import { Message, Room } from "@/types/supabase/room";
+import { Message, Room, RoomSummary } from "@/types/supabase/room";
 import { FeedUser, MessageUser } from "@/types/supabase/user";
 import { v4 as uuidv4 } from "uuid";
 import { decryptText } from "@/utils/utils";
@@ -31,6 +31,20 @@ export async function addUserToRoom(
     throw new Error("Error fetching room");
   }
 
+  // Check if user is already a member of the room
+  const existingMember = await client
+    .from("room_participants")
+    .select("*")
+    .eq("room_id", roomQuery.data.id)
+    .eq("user_id", session.user.id)
+    .single();
+
+  if (existingMember.data) {
+    const error = new Error("User is already a member of this room");
+    error.name = "ALREADY_MEMBER";
+    throw error;
+  }
+
   // Get room schema dynamically
   const roomSchema = "room_" + roomQuery.data.id;
 
@@ -42,11 +56,10 @@ export async function addUserToRoom(
       role: "USER",
       kozhi_meter: 50,
     });
-  console.log("insertQuery", insertQuery);
 
   if (insertQuery.error) {
     console.error("Error inserting user to room", insertQuery.error);
-    throw new Error("Error inserting user to room");
+    throw insertQuery.error;
   }
 
   const addToRoomParticipants = await client.from("room_participants").insert({
@@ -54,17 +67,36 @@ export async function addUserToRoom(
     user_id: session.user.id,
   });
 
-  console.log("addToRoomParticipants", addToRoomParticipants);
-
   if (addToRoomParticipants.error) {
     console.error(
       "Error adding user to room participants",
       addToRoomParticipants.error,
     );
-    throw new Error("Error adding user to room participants");
+    throw addToRoomParticipants.error;
   }
 
-  return true;
+  return roomQuery.data.id;
+}
+
+export async function getRoom(
+  client: TypedSupabaseClient,
+  data: { roomId: string },
+) {
+  console.log("asdfasdfasdfasdfasdfasdfasdf");
+  const roomQuery = await client
+    .from("room")
+    .select("*")
+    .eq("id", data.roomId)
+    .single();
+
+  console.log("roomQuery", roomQuery);
+
+  if (roomQuery.error) {
+    console.error("Error fetching room", roomQuery.error);
+    throw new Error("Error fetching room");
+  }
+
+  return roomQuery.data as Room;
 }
 
 export async function getAllRoomsForCurrentUser(client: TypedSupabaseClient) {
@@ -337,4 +369,60 @@ export async function sendMessage(
   }
 
   return true;
+}
+
+export async function getKozhiScore(
+  client: TypedSupabaseClient,
+  data: { roomId: string; userId: string },
+) {
+  const {
+    data: { session },
+    error,
+  } = await client.auth.getSession();
+  if (error || !session) {
+    console.error("Error fetching session", error);
+    throw new Error("Error fetching session");
+  }
+
+  const kozhiScoreQuery = await client.rpc("get_kozhi_score", {
+    room_id: data.roomId,
+    user_id: data.userId,
+  });
+
+  if (kozhiScoreQuery.error) {
+    console.error("Error fetching kozhi score", kozhiScoreQuery.error);
+    return 50;
+  }
+
+  return kozhiScoreQuery.data;
+}
+
+export async function getRoomSummary(
+  client: TypedSupabaseClient,
+  data: { roomId: string },
+) {
+  const {
+    data: { session },
+    error,
+  } = await client.auth.getSession();
+  if (error || !session) {
+    console.error("Error fetching session", error);
+    throw new Error("Error fetching session");
+  }
+
+  const roomSummaryQuery = await client
+    .rpc("get_match_summary", {
+      room_id: data.roomId,
+      user_id: session.user.id,
+    })
+    .single();
+
+  console.log("roomSummaryQuery", roomSummaryQuery);
+
+  if (roomSummaryQuery.error) {
+    console.error("Error fetching room summary", roomSummaryQuery.error);
+    throw new Error("Error fetching room summary");
+  }
+
+  return roomSummaryQuery.data as RoomSummary;
 }

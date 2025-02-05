@@ -20,7 +20,7 @@ export default function MessagesPage({
     <div className="flex flex-col h-screen bg-pink-50">
       <header className="flex items-center px-4 py-3">
         <div className="flex flex-1 items-center gap-3">
-          <Link href="/rooms">
+          <Link href={`/rooms/${roomId}`}>
             <Button variant="ghost" size="icon" className="p-0">
               <ChevronLeft className="h-6 w-6" />
             </Button>
