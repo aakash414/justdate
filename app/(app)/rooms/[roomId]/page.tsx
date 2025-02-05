@@ -24,7 +24,7 @@ export default function Room({
     useGetRoomSummary(roomId);
 
   const navigateToFeed = () => {
-    router.push(`/feed/${roomId}`);
+    router.push(`/rooms/${roomId}/feed`);
   };
 
   const navigateToProfile = () => {
