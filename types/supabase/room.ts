@@ -21,3 +21,9 @@ export interface Message {
   text: string;
   created_at: string;
 }
+
+export type RoomSummary = {
+    likes: number;
+    matched: number;
+    liked: number;
+}

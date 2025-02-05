@@ -5,8 +5,9 @@ import { MessageCircle, User } from "lucide-react";
 import Image from "next/image";
 import React, { use } from "react";
 import { useRouter } from "next/navigation";
-import { useGetRoom } from "@/hooks/room-hook";
+import { useGetRoom, useGetRoomSummary } from "@/hooks/room-hook";
 import { useGetCurrentUser } from "@/hooks/user-hook";
+import { motion } from "framer-motion";
 
 export default function Room({
   params,
@@ -17,7 +18,8 @@ export default function Room({
   const router = useRouter();
   const { data: currentUser, isLoading } = useGetCurrentUser();
   const { data: roomDetail } = useGetRoom(roomId);
-  console.log({ roomDetail });
+  const { data: roomSummary, isLoading: isRoomSummaryLoading } =
+    useGetRoomSummary(roomId);
 
   const navigateToFeed = () => {
     router.push(`/rooms/${roomId}/feed`);
@@ -112,39 +114,93 @@ export default function Room({
             />
           </div>
           <div className="grid grid-cols-3 gap-4 px-4 mt-8">
-            <Card className="bg-[#F7EAEE] border-0 rounded-2xl">
-              <CardContent className="p-4 text-center">
-                <p className="text-2xl flex items-center justify-center">
-                  50
-                  <span className="ml-1 w-3 h-3 rounded-full bg-[#FF9B5C]" />
-                </p>
-                <p className="text-sm mt-1 text-black">You Liked</p>
-              </CardContent>
-            </Card>
-            <Card className="bg-[#F7EAEE] border-0 rounded-2xl">
-              <CardContent className="p-4 text-center">
-                <p className="text-2xl flex items-center justify-center">
-                  12
-                  <Image
-                    src="/icons/pinkHeart.svg"
-                    alt="Heart"
-                    width={12}
-                    height={12}
-                    className="ml-1"
-                  />
-                </p>
-                <p className="text-sm mt-1 text-black">Liked You</p>
-              </CardContent>
-            </Card>
-            <Card className="bg-[#F7EAEE] border-0 rounded-2xl">
-              <CardContent className="p-4 text-center ">
-                <p className="text-2xl  flex items-center justify-center">
-                  7
-                  <span className="ml-1 w-3 h-3 rounded-full bg-gradient-to-r from-[#FF9B5C] to-pink-500" />
-                </p>
-                <p className="text-sm mt-1 text-black">Matches</p>
-              </CardContent>
-            </Card>
+            {isRoomSummaryLoading ? (
+              <>
+                <motion.div
+                  className="bg-[#F7EAEE] border-0 rounded-2xl h-[90px]"
+                  initial={{ opacity: 0.5 }}
+                  animate={{ opacity: [0.5, 0.8, 0.5] }}
+                  transition={{
+                    duration: 1.5,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                />
+                <motion.div
+                  className="bg-[#F7EAEE] border-0 rounded-2xl h-[90px]"
+                  initial={{ opacity: 0.5 }}
+                  animate={{ opacity: [0.5, 0.8, 0.5] }}
+                  transition={{
+                    duration: 1.5,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    delay: 0.2,
+                  }}
+                />
+                <motion.div
+                  className="bg-[#F7EAEE] border-0 rounded-2xl h-[90px]"
+                  initial={{ opacity: 0.5 }}
+                  animate={{ opacity: [0.5, 0.8, 0.5] }}
+                  transition={{
+                    duration: 1.5,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    delay: 0.4,
+                  }}
+                />
+              </>
+            ) : (
+              <>
+                <Card className="bg-[#F7EAEE] border-0 rounded-2xl">
+                  <CardContent className="p-4 text-center">
+                    <motion.p
+                      className="text-2xl flex items-center justify-center"
+                      initial={{ scale: 0.8, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      {roomSummary?.liked}
+                      <span className="ml-1 w-3 h-3 rounded-full bg-[#FF9B5C]" />
+                    </motion.p>
+                    <p className="text-sm mt-1 text-black">You Liked</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-[#F7EAEE] border-0 rounded-2xl">
+                  <CardContent className="p-4 text-center">
+                    <motion.p
+                      className="text-2xl flex items-center justify-center"
+                      initial={{ scale: 0.8, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ duration: 0.3, delay: 0.1 }}
+                    >
+                      {roomSummary?.likes}
+                      <Image
+                        src="/icons/pinkHeart.svg"
+                        alt="Heart"
+                        width={12}
+                        height={12}
+                        className="ml-1"
+                      />
+                    </motion.p>
+                    <p className="text-sm mt-1 text-black">Liked You</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-[#F7EAEE] border-0 rounded-2xl">
+                  <CardContent className="p-4 text-center ">
+                    <motion.p
+                      className="text-2xl flex items-center justify-center"
+                      initial={{ scale: 0.8, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ duration: 0.3, delay: 0.2 }}
+                    >
+                      {roomSummary?.matched}
+                      <span className="ml-1 w-3 h-3 rounded-full bg-gradient-to-r from-[#FF9B5C] to-pink-500" />
+                    </motion.p>
+                    <p className="text-sm mt-1 text-black">Matches</p>
+                  </CardContent>
+                </Card>
+              </>
+            )}
           </div>
         </div>
       </div>

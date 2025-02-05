@@ -8,6 +8,7 @@ import {
   getMessagesForMatch,
   getRoom,
   getRoomFeed,
+  getRoomSummary,
   likeUser,
   sendMessage,
 } from "@/utils/supabase/services/room-services";
@@ -107,5 +108,13 @@ export function useGetKozhiScore(
     queryFn: () =>
       roomId && userId && getKozhiScore(supabase, { roomId, userId }),
     enabled: !!roomId && !!userId,
+  });
+}
+
+export function useGetRoomSummary(roomId: string) {
+  const supabase = useSupabaseBrowser();
+  return useQuery({
+    queryKey: ["room-summary", roomId],
+    queryFn: () => getRoomSummary(supabase, { roomId }),
   });
 }

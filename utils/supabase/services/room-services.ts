@@ -1,6 +1,6 @@
 import { TypedSupabaseClient } from "@/types/supabase/types";
 import { getRoomDetailsById } from "@/utils/supabase/queries/room-queries";
-import { Message, Room } from "@/types/supabase/room";
+import { Message, Room, RoomSummary } from "@/types/supabase/room";
 import { FeedUser, MessageUser } from "@/types/supabase/user";
 import { v4 as uuidv4 } from "uuid";
 import { decryptText } from "@/utils/utils";
@@ -384,4 +384,34 @@ export async function getKozhiScore(
   }
 
   return kozhiScoreQuery.data;
+}
+
+export async function getRoomSummary(
+  client: TypedSupabaseClient,
+  data: { roomId: string },
+) {
+  const {
+    data: { session },
+    error,
+  } = await client.auth.getSession();
+  if (error || !session) {
+    console.error("Error fetching session", error);
+    throw new Error("Error fetching session");
+  }
+
+  const roomSummaryQuery = await client
+    .rpc("get_match_summary", {
+      room_id: data.roomId,
+      user_id: session.user.id,
+    })
+    .single();
+
+  console.log("roomSummaryQuery", roomSummaryQuery);
+
+  if (roomSummaryQuery.error) {
+    console.error("Error fetching room summary", roomSummaryQuery.error);
+    throw new Error("Error fetching room summary");
+  }
+
+  return roomSummaryQuery.data as RoomSummary;
 }
