@@ -57,7 +57,7 @@ export function ProgressMeter({
           <motion.path
             d="M 0,80 A 80,80 0 1,1 160,80"
             fill="none"
-            stroke="rgba(255,255,255,0.1)"
+            stroke="rgba(255,255,255,0.5)"
             strokeWidth={4}
             strokeLinecap="round"
           />
