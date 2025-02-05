@@ -16,9 +16,11 @@ import Image from "next/image";
 import {
   useGetCurrentUser,
   useGetCurrentUserImages,
+  useGetProfileCompletionPercentage,
   useUploadUserImage,
 } from "@/hooks/user-hook";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export function ProfilePage() {
   const router = useRouter();
@@ -27,6 +29,10 @@ export function ProfilePage() {
   const { data: userImages, isLoading: isUserImagesLoading } =
     useGetCurrentUserImages();
   const uploadImage = useUploadUserImage();
+  const {
+    data: profileCompletionPercentage,
+    isLoading: isProfileCompletionPercentageLoading,
+  } = useGetProfileCompletionPercentage();
 
   const [profilePicture, setProfilePicture] = useState<string>("");
   const [isProfilePicCropping, setIsProfilePicCropping] = useState(false);
@@ -37,6 +43,11 @@ export function ProfilePage() {
   const [isCropperOpen, setIsCropperOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [currentImagePosition, setCurrentImagePosition] = useState<number>(0);
+
+  const showIndicatorOnProfilePic =
+    userDetails?.profile === null && !profilePicture;
+  const showIndicatorOnImages = userImages?.length === 0 && images.length === 0;
+  const showIndicatorOnDropdown = profileCompletionPercentage !== 100;
 
   useEffect(() => {
     if (userImages) {
@@ -49,6 +60,11 @@ export function ProfilePage() {
 
     const file = e.target.files[0];
     const reader = new FileReader();
+
+    if (file.size > 1024 * 1024 * 5) {
+      toast.error("Image size should be less than 5MB");
+      return;
+    }
 
     reader.onload = (event) => {
       if (event.target?.result) {
@@ -79,6 +95,11 @@ export function ProfilePage() {
 
     const file = e.target.files[0];
     const reader = new FileReader();
+
+    if (file.size > 1024 * 1024 * 5) {
+      toast.error("Image size should be less than 5MB");
+      return;
+    }
 
     reader.onload = (event) => {
       if (event.target?.result) {
@@ -121,7 +142,6 @@ export function ProfilePage() {
       {/* Header */}
       <header className="flex items-center justify-between p-4">
         <Button
-          variant="ghost"
           size="icon"
           className="text-white"
           onClick={() => {
@@ -137,7 +157,10 @@ export function ProfilePage() {
         <h1 className="text-xl font-medium">Profile</h1>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="text-white">
+            <Button size="icon" className="text-white">
+              {showIndicatorOnDropdown && (
+                <div className="absolute top-4 right-5 w-2 h-2 bg-red-500 rounded-full z-10" />
+              )}
               <MoreVertical className="w-6 h-6" />
             </Button>
           </DropdownMenuTrigger>
@@ -160,15 +183,18 @@ export function ProfilePage() {
         {isUserDetailsLoading ? (
           <div className="w-full h-full bg-gray-600 rounded-full animate-pulse " />
         ) : (
-          <Avatar className="w-full h-full">
+          <Avatar className="w-full h-full ">
             <AvatarImage src={profilePicture || userDetails?.profile || ""} />
-            <AvatarFallback className="bg-gray-700 pb-14">
+            <AvatarFallback className="bg-gray-700">
               {userDetails?.name?.slice(0, 2).toUpperCase()}
             </AvatarFallback>
             <div
               className="h-1/4 w-full absolute bottom-0 left-0 right-0 bg-black/40 rounded-b-[50%] flex items-center justify-center cursor-pointer overflow-hidden"
               onClick={() => profilePicInputRef.current?.click()}
             >
+              {showIndicatorOnProfilePic && (
+                <div className="absolute top-1 right-5 w-2 h-2 bg-red-500 rounded-full z-10" />
+              )}
               <Camera className="w-3 h-3 text-white" />
             </div>
           </Avatar>
@@ -229,6 +255,10 @@ export function ProfilePage() {
                         fileInputRef.current?.click();
                       }}
                     >
+                      {showIndicatorOnImages && position === 1 && (
+                        <div className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full z-10" />
+                      )}
+
                       <Plus className="w-8 h-8 text-[#FF9B5C]" />
                     </Button>
                   </>
@@ -249,15 +279,37 @@ export function ProfilePage() {
       />
 
       {/* Action Button */}
-      <div className="px-4 mt-6">
-        <Button
-          className="w-full py-6 bg-[#FF9B5C] hover:bg-[#FF8B4C] text-white"
-          size="lg"
-        >
-          FINISH PROFILE SETUP
-        </Button>
-        <p className="text-center mt-2 text-sm text-gray-400">20% Completed</p>
-      </div>
+      {isProfileCompletionPercentageLoading ? (
+        <div className="px-4 mt-6">
+          <Button
+            className="w-full py-6 bg-gray-600 text-white animate-pulse"
+            size="lg"
+          ></Button>
+        </div>
+      ) : (
+        <div className="px-4 mt-6">
+          {profileCompletionPercentage === 100 ? (
+            <>
+              <Button
+                className="w-full py-6 bg-[#FF9B5C] text-white "
+                size="lg"
+              >
+                YOUR ARE READY TO GO
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                className="w-full py-6 bg-[#FF9B5C] hover:bg-[#FF8B4C] text-white "
+                size="lg"
+              >
+                FINISH PROFILE SETUP
+              </Button>
+              <p className="text-center mt-2 text-sm text-gray-400">{`${profileCompletionPercentage}% Completed`}</p>
+            </>
+          )}
+        </div>
+      )}
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4 px-4 mt-8 mb-8">
