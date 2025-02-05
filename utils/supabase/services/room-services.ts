@@ -67,6 +67,24 @@ export async function addUserToRoom(
   return true;
 }
 
+export async function getRoom(
+  client: TypedSupabaseClient,
+  data: { roomId: string },
+) {
+  const roomQuery = await client
+    .from("room")
+    .select("*")
+    .eq("id", data.roomId)
+    .single();
+
+  if (roomQuery.error) {
+    console.error("Error fetching room", roomQuery.error);
+    throw new Error("Error fetching room");
+  }
+
+  return roomQuery.data as Room;
+}
+
 export async function getAllRoomsForCurrentUser(client: TypedSupabaseClient) {
   const {
     data: { session },
@@ -337,4 +355,30 @@ export async function sendMessage(
   }
 
   return true;
+}
+
+export async function getKozhiScore(
+  client: TypedSupabaseClient,
+  data: { roomId: string; userId: string },
+) {
+  const {
+    data: { session },
+    error,
+  } = await client.auth.getSession();
+  if (error || !session) {
+    console.error("Error fetching session", error);
+    throw new Error("Error fetching session");
+  }
+
+  const kozhiScoreQuery = await client.rpc("get_kozhi_score", {
+    room_id: data.roomId,
+    user_id: data.userId,
+  });
+
+  if (kozhiScoreQuery.error) {
+    console.error("Error fetching kozhi score", kozhiScoreQuery.error);
+    return 50;
+  }
+
+  return kozhiScoreQuery.data;
 }

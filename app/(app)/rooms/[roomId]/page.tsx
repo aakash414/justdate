@@ -3,20 +3,24 @@ import { ProgressMeter } from "@/components/profile/progress-meter";
 import { Card, CardContent } from "@/components/ui/card";
 import { MessageCircle, User } from "lucide-react";
 import Image from "next/image";
-import React from "react";
+import React, { use } from "react";
 import { useRouter } from "next/navigation";
+import { useGetRoom } from "@/hooks/room-hook";
+import { useGetCurrentUser } from "@/hooks/user-hook";
 
 export default function Room({
   params,
 }: {
-  params: {
-    roomId: string;
-  };
+  params: Promise<{ roomId: string }>;
 }) {
+  const { roomId } = use(params);
   const router = useRouter();
+  const { data: currentUser, isLoading } = useGetCurrentUser();
+  const { data: roomDetails, isLoading: isRoomDetailsLoading } =
+    useGetRoom(roomId);
 
   const navigateToFeed = () => {
-    router.push(`/rooms/${params.roomId}/feed`);
+    router.push(`/rooms/${roomId}/feed`);
   };
 
   const navigateToProfile = () => {
@@ -24,7 +28,7 @@ export default function Room({
   };
 
   const navigateToMessages = () => {
-    router.push(`/rooms/${params.roomId}/messages`);
+    router.push(`/rooms/${roomId}/messages`);
   };
 
   return (
@@ -57,7 +61,7 @@ export default function Room({
             />
             <div className="absolute inset-0 bg-black/50 flex flex-col justify-end p-6 text-white">
               <div className="flex items-center gap-2">
-                <h2 className="font-semibold text-lg">Title</h2>
+                <h2 className="font-semibold text-lg">{roomDetails?.name}</h2>
               </div>
               <p className="text-gray-300 text-sm">Date · Location</p>
               <p className="mt-2">Short description goes here...</p>
@@ -101,7 +105,11 @@ export default function Room({
         </div>
         <div>
           <div className="mt-8 px-4">
-            <ProgressMeter progress={50} />
+            <ProgressMeter
+              roomId={roomId}
+              userId={currentUser?.id}
+              isLoading={isLoading}
+            />
           </div>
           <div className="grid grid-cols-3 gap-4 px-4 mt-8">
             <Card className="bg-[#F7EAEE] border-0 rounded-2xl">

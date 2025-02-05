@@ -3,8 +3,10 @@ import useSupabaseBrowser from "@/utils/supabase/browser-client";
 import {
   addUserToRoom,
   getAllRoomsForCurrentUser,
+  getKozhiScore,
   getMatchedUsers,
   getMessagesForMatch,
+  getRoom,
   getRoomFeed,
   likeUser,
   sendMessage,
@@ -22,6 +24,14 @@ export function useAddToRoom() {
         queryKey: ["rooms"],
       });
     },
+  });
+}
+
+export function useGetRoom(roomId: string) {
+  const supabase = useSupabaseBrowser();
+  return useQuery({
+    queryKey: ["room", roomId],
+    queryFn: () => getRoom(supabase, { roomId }),
   });
 }
 
@@ -84,5 +94,18 @@ export function useSendMessage() {
   return useMutation({
     mutationFn: (data: { message: Message; roomId: string }) =>
       sendMessage(supabase, data),
+  });
+}
+
+export function useGetKozhiScore(
+  roomId: string | undefined,
+  userId: string | undefined,
+) {
+  const supabase = useSupabaseBrowser();
+  return useQuery({
+    queryKey: ["kozhi-score", roomId, userId],
+    queryFn: () =>
+      roomId && userId && getKozhiScore(supabase, { roomId, userId }),
+    enabled: !!roomId && !!userId,
   });
 }
