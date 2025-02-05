@@ -55,8 +55,7 @@ export function withAuthMiddleware(
     // Redirect unauthenticated users to sign-in page
     if (!user && !isPublicRoute) {
       const url = request.nextUrl.clone();
-      // url.pathname = "/signin";
-      url.pathname = "/";
+      url.pathname = "/signin";
       url.searchParams.set("next", request.nextUrl.pathname);
       return NextResponse.redirect(url);
     }
