@@ -1,10 +1,11 @@
 "use client";
 
-import React, { use, useEffect, useRef, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import { useAddToRoom } from "@/hooks/room-hook";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
 
 export default function Page({
   params,
@@ -50,15 +51,53 @@ export default function Page({
   }, [code, router, addUserToRoom, isJoining]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#2D1B2E]">
-      <div className="text-center space-y-4">
-        <h1 className="text-2xl font-semibold text-white mb-4">
-          Joining Room...
-        </h1>
-        <Button disabled className="bg-[#FF9B5C] text-white" size="lg">
-          {isJoining ? "Joining..." : "Please wait"}
-        </Button>
-      </div>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#2D1B2E] to-[#1A1A2E]">
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="text-center space-y-8 p-8 bg-white/10 backdrop-blur-md rounded-2xl shadow-2xl"
+      >
+        <motion.h1
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2, duration: 0.5 }}
+          className="text-3xl font-bold text-white mb-4"
+        >
+          Joining Room
+        </motion.h1>
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{
+            delay: 0.4,
+            type: "spring",
+            stiffness: 260,
+            damping: 20,
+          }}
+        >
+          <Button
+            disabled
+            className="bg-[#FF9B5C] hover:bg-[#FF8C4B] text-white text-lg px-8 py-3 rounded-full shadow-lg transition-all duration-300"
+            size="lg"
+          >
+            {isJoining ? "Joining..." : "Please wait"}
+          </Button>
+        </motion.div>
+        <motion.div
+          animate={{
+            scale: [1, 1.1, 1],
+            rotate: [0, 360],
+          }}
+          transition={{
+            duration: 2,
+            ease: "easeInOut",
+            times: [0, 0.5, 1],
+            repeat: Number.POSITIVE_INFINITY,
+          }}
+          className="w-16 h-16 border-4 border-[#FF9B5C] border-t-transparent rounded-full mx-auto mt-8"
+        />
+      </motion.div>
     </div>
   );
 }
