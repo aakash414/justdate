@@ -143,7 +143,7 @@ export const FeedCard = ({
                 loadedImages[i] || !isLoading ? "opacity-100" : "opacity-0"
               }`}
               alt={`slide-${i}`}
-              onLoadingComplete={() => handleImageLoad(i)}
+              onLoad={() => handleImageLoad(i)}
             />
           </div>
         ))}
