@@ -31,6 +31,20 @@ export async function addUserToRoom(
     throw new Error("Error fetching room");
   }
 
+  // Check if user is already a member of the room
+  const existingMember = await client
+    .from("room_participants")
+    .select("*")
+    .eq("room_id", roomQuery.data.id)
+    .eq("user_id", session.user.id)
+    .single();
+
+  if (existingMember.data) {
+    const error = new Error("User is already a member of this room");
+    error.name = "ALREADY_MEMBER";
+    throw error;
+  }
+
   // Get room schema dynamically
   const roomSchema = "room_" + roomQuery.data.id;
 
@@ -42,11 +56,10 @@ export async function addUserToRoom(
       role: "USER",
       kozhi_meter: 50,
     });
-  console.log("insertQuery", insertQuery);
 
   if (insertQuery.error) {
     console.error("Error inserting user to room", insertQuery.error);
-    throw new Error("Error inserting user to room");
+    throw insertQuery.error;
   }
 
   const addToRoomParticipants = await client.from("room_participants").insert({
@@ -54,17 +67,15 @@ export async function addUserToRoom(
     user_id: session.user.id,
   });
 
-  console.log("addToRoomParticipants", addToRoomParticipants);
-
   if (addToRoomParticipants.error) {
     console.error(
       "Error adding user to room participants",
       addToRoomParticipants.error,
     );
-    throw new Error("Error adding user to room participants");
+    throw addToRoomParticipants.error;
   }
 
-  return true;
+  return roomQuery.data.id;
 }
 
 export async function getRoom(
