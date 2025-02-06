@@ -12,7 +12,8 @@ import { useMessage } from "@/store/message";
 import { v4 as uuidv4 } from "uuid";
 import { useSendMessage } from "@/hooks/room-hook";
 import useSupabaseBrowser from "@/utils/supabase/browser-client";
-import { decryptText, encryptText } from "@/utils/utils";
+import { decryptText, encryptText, formatTime } from "@/utils/utils";
+import { motion, AnimatePresence } from "framer-motion";
 
 export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
   const {
@@ -39,6 +40,8 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
   const [showScrollDown, setShowScrollDown] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [reachedBottom, setReachedBottom] = useState(false);
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "instant" });
@@ -104,6 +107,10 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
     const { scrollTop, scrollHeight, clientHeight } = chatContainerRef.current;
     const isNotAtBottom = scrollHeight - scrollTop - clientHeight > 100;
     setShowScrollDown(isNotAtBottom);
+
+    // Check if we've reached the bottom
+    const isAtBottom = Math.abs(scrollHeight - scrollTop - clientHeight) < 10;
+    setReachedBottom(isAtBottom);
   };
 
   const supabase = useSupabaseBrowser();
@@ -139,6 +146,12 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
     }
   }, []);
 
+  // Add auto-focus effect
+  useEffect(() => {
+    // Focus the input when component mounts
+    inputRef.current?.focus();
+  }, []);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newMessage.trim() || !me) return;
@@ -159,10 +172,20 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    if (date.toDateString() === today.toDateString()) {
+      return "Today";
+    } else if (date.toDateString() === yesterday.toDateString()) {
+      return "Yesterday";
+    }
+
     return date.toLocaleDateString("en-US", {
       month: "long",
       day: "numeric",
-      year: "numeric",
+      year: "numeric"
     });
   };
 
@@ -213,15 +236,14 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
                   className={`flex ${message.send_by === me ? "justify-end" : "justify-start"} mt-1`}
                 >
                   <div
-                    className={`max-w-[75%] rounded-2xl px-4 py-2 ${
-                      message.send_by === me
-                        ? "bg-[#FFC8B0] text-black"
-                        : "bg-[#FFE6E6] text-black"
-                    }`}
+                    className={`max-w-[75%] rounded-2xl px-4 py-2 ${message.send_by === me
+                      ? "bg-[#FFC8B0] text-black"
+                      : "bg-[#FFE6E6] text-black"
+                      }`}
                   >
                     <p>{decryptText(message.text)}</p>
                     <p className="text-xs text-gray-500 mt-1">
-                      {message.created_at}
+                      {formatTime(message.created_at)}
                     </p>
                   </div>
                 </div>
@@ -231,6 +253,26 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
         </div>
 
         <div ref={messagesEndRef} />
+
+        <AnimatePresence>
+          {reachedBottom && (
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{
+                type: "spring",
+                stiffness: 200,
+                damping: 15
+              }}
+              className="fixed bottom-[100px] left-1/2 transform -translate-x-1/2"
+            >
+              <div className="bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full text-sm text-gray-600 shadow-sm">
+                You've reached the bottom
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {showScrollDown && (
           <button
@@ -245,6 +287,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
       <footer className="p-4 bg-white border-t">
         <form onSubmit={handleSubmit} className="flex gap-2">
           <Input
+            ref={inputRef}
             placeholder="Type a message..."
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
