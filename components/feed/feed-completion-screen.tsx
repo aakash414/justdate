@@ -12,7 +12,7 @@ export const FeedCompletionScreen = ({
 }: CompletionScreenProps) => {
   return (
     <motion.div
-      className="absolute inset-0 w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#2D1B2E] to-[#1A1A2E] text-white z-20"
+      className="absolute inset-0 w-full h-full flex flex-col items-center justify-center bg-transparent text-white z-20"
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9 }}
