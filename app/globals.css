@@ -135,3 +135,12 @@ input[type="range"]:focus::-webkit-slider-runnable-track {
 .rdp-dropdown option {
   @apply bg-[#2D1B2E] text-white;
 }
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

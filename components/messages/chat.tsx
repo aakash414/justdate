@@ -14,6 +14,7 @@ import { useSendMessage } from "@/hooks/room-hook";
 import useSupabaseBrowser from "@/utils/supabase/browser-client";
 import { decryptText, encryptText, formatTime } from "@/utils/utils";
 import { motion, AnimatePresence } from "framer-motion";
+import { ChatSkeleton } from "@/components/messages/chat-skeleton";
 
 export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
   const {
@@ -42,6 +43,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [reachedBottom, setReachedBottom] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "instant" });
@@ -146,13 +148,26 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
     }
   }, []);
 
-  // Add auto-focus effect
+  // Initial focus effect
   useEffect(() => {
     // Focus the input when component mounts
-    inputRef.current?.focus();
+    const timer = setTimeout(() => {
+      if (inputRef.current) {
+        inputRef.current.focus();
+      }
+    }, 100);
+
+    return () => clearTimeout(timer);
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Re-focus when disabled state changes
+  useEffect(() => {
+    if (!isReceiverLoading && receiver && !sendMessage.isPending) {
+      inputRef.current?.focus();
+    }
+  }, [isReceiverLoading, receiver, sendMessage.isPending]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newMessage.trim() || !me) return;
 
@@ -166,8 +181,20 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
 
     addMessage(matchId, message);
     setNewMessage("");
-    sendMessage.mutateAsync({ roomId, message });
-    scrollToBottom();
+
+    try {
+      await sendMessage.mutateAsync({ roomId, message });
+      scrollToBottom();
+
+      // Focus after the state updates and mutation completes
+      requestAnimationFrame(() => {
+        if (inputRef.current) {
+          inputRef.current.focus();
+        }
+      });
+    } catch (error) {
+      console.error('Error sending message:', error);
+    }
   };
 
   const formatDate = (dateString: string) => {
@@ -201,6 +228,15 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
     return groups;
   };
 
+  useEffect(() => {
+    if (messages.length > 0) {
+      const timer = setTimeout(() => {
+        setIsLoading(false);
+      }, 800);
+      return () => clearTimeout(timer);
+    }
+  }, [messages]);
+
   return (
     <div className="flex flex-col h-screen bg-pink-50">
       <header className="flex items-center p-4 border-b bg-white">
@@ -215,61 +251,61 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
         ref={chatContainerRef}
         className="flex-1 overflow-auto p-4 pb-16 relative scroll-smooth"
       >
-        {hasMoreMessages && (
-          <div ref={loadingRef} className="flex justify-center mb-4">
-            <div className="bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full text-sm text-gray-600 animate-pulse">
-              Loading more messages...
-            </div>
-          </div>
-        )}
-        <div className="space-y-4">
-          {Object.entries(groupMessagesByDate()).map(([date, dateMessages]) => (
-            <div key={date}>
-              <div className="flex justify-center my-4">
-                <div className="bg-white/80 backdrop-blur-sm px-4 py-1 rounded-full text-sm text-gray-600">
-                  {formatDate(date)}
-                </div>
-              </div>
-              {dateMessages.map((message, i) => (
-                <div
-                  key={`${message.id}-${i}`}
-                  className={`flex ${message.send_by === me ? "justify-end" : "justify-start"} mt-1`}
-                >
-                  <div
-                    className={`max-w-[75%] rounded-2xl px-4 py-2 ${message.send_by === me
-                      ? "bg-[#FFC8B0] text-black"
-                      : "bg-[#FFE6E6] text-black"
-                      }`}
-                  >
-                    <p>{decryptText(message.text)}</p>
-                    <p className="text-xs text-gray-500 mt-1">
-                      {formatTime(message.created_at)}
-                    </p>
+        {isLoading || !messages.length ? (
+          <ChatSkeleton />
+        ) : (
+          <div className="space-y-4">
+            {Object.entries(groupMessagesByDate()).map(([date, dateMessages]) => (
+              <div key={date}>
+                <div className="flex justify-center my-4">
+                  <div className="bg-white/80 backdrop-blur-sm px-4 py-1 rounded-full text-sm text-gray-600">
+                    {formatDate(date)}
                   </div>
                 </div>
-              ))}
-            </div>
-          ))}
-        </div>
+                {dateMessages.map((message, i) => (
+                  <div
+                    key={`${message.id}-${i}`}
+                    className={`flex message-container opacity-0 transition-all duration-300 ${message.send_by === me ? "justify-end" : "justify-start"
+                      } mt-1`}
+                    style={{
+                      animation: 'fadeIn 0.3s ease-in-out forwards',
+                      animationDelay: `${i * 0.05}s`
+                    }}
+                  >
+                    <div
+                      className={`max-w-[75%] rounded-2xl px-4 py-2 ${message.send_by === me
+                        ? "bg-[#FFC8B0] text-black"
+                        : "bg-[#FFE6E6] text-black"
+                        }`}
+                    >
+                      <p>{decryptText(message.text)}</p>
+                      <p className="text-xs text-gray-500 mt-1">
+                        {formatTime(message.created_at)}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
 
         <div ref={messagesEndRef} />
 
         <AnimatePresence>
           {reachedBottom && (
             <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
               transition={{
                 type: "spring",
-                stiffness: 200,
-                damping: 15
+                stiffness: 300,
+                damping: 25
               }}
-              className="fixed bottom-[100px] left-1/2 transform -translate-x-1/2"
+              className="fixed bottom-[90px] left-1/2 transform -translate-x-1/2"
             >
-              <div className="bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full text-sm text-gray-600 shadow-sm">
-                You've reached the bottom
-              </div>
+              <div className="h-[3px] w-10 rounded-full bg-gray-400/30 backdrop-blur" />
             </motion.div>
           )}
         </AnimatePresence>
@@ -293,6 +329,14 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
             onChange={(e) => setNewMessage(e.target.value)}
             className="flex-1"
             disabled={isReceiverLoading || !receiver || sendMessage.isPending}
+            onBlur={() => {
+              // Refocus on blur unless the element is disabled
+              if (!isReceiverLoading && receiver && !sendMessage.isPending) {
+                requestAnimationFrame(() => {
+                  inputRef.current?.focus();
+                });
+              }
+            }}
           />
           <Button type="submit" size="icon" disabled={!newMessage.trim()}>
             <Send className="h-4 w-4" />
