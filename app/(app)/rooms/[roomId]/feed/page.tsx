@@ -212,7 +212,7 @@ export default function Match({
 
   return (
     <div className="h-screen w-full bg-black overflow-hidden">
-      <div className="relative h-full w-full" ref={dragConstraints}>
+      <div className="relative h-full w-full max-w-lg mx-auto" ref={dragConstraints}>
         <AnimatePresence mode="popLayout">
           {isLastCard ? (
             <FeedCompletionScreen
@@ -333,6 +333,6 @@ export default function Match({
           )}
         </AnimatePresence>
       </div>
-    </div>
+      </div>
   );
 }

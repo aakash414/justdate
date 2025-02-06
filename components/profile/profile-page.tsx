@@ -138,233 +138,235 @@ export function ProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#2D1B2E] text-white">
-      {/* Header */}
-      <header className="flex items-center justify-between p-4">
-        <Button
-          size="icon"
-          className="text-white"
-          onClick={() => {
-            if (window.history.state?.idx > 0) {
-              router.back();
-            } else {
-              router.push("/");
-            }
-          }}
-        >
-          <ArrowLeft className="w-6 h-6" />
-        </Button>
-        <h1 className="text-xl font-medium">Profile</h1>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button size="icon" className="text-white">
-              {showIndicatorOnDropdown && (
-                <div className="absolute top-4 right-5 w-2 h-2 bg-red-500 rounded-full z-10" />
-              )}
-              <MoreVertical className="w-6 h-6" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            className="bg-[#2D1B2E] border-[#FF9B5C]"
-          >
-            <DropdownMenuItem
-              className="text-white focus:bg-[#FF9B5C]/20"
-              onClick={() => router.push("/profile/edit")}
-            >
-              Edit Profile
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </header>
-
-      {/* Profile Section */}
-      <div className="relative mx-auto w-32 h-32 mb-6 ">
-        {isUserDetailsLoading ? (
-          <div className="w-full h-full bg-gray-600 rounded-full animate-pulse " />
-        ) : (
-          <Avatar className="w-full h-full ">
-            <AvatarImage src={profilePicture || userDetails?.profile || ""} />
-            <AvatarFallback className="bg-gray-700">
-              {userDetails?.name?.slice(0, 2).toUpperCase()}
-            </AvatarFallback>
-            <div
-              className="h-1/4 w-full absolute bottom-0 left-0 right-0 bg-black/40 rounded-b-[50%] flex items-center justify-center cursor-pointer overflow-hidden"
-              onClick={() => profilePicInputRef.current?.click()}
-            >
-              {showIndicatorOnProfilePic && (
-                <div className="absolute top-1 right-5 w-2 h-2 bg-red-500 rounded-full z-10" />
-              )}
-              <Camera className="w-3 h-3 text-white" />
-            </div>
-          </Avatar>
-        )}
-
-        <input
-          type="file"
-          ref={profilePicInputRef}
-          className="hidden"
-          accept="image/*"
-          onChange={handleProfilePicUpload}
-        />
-      </div>
-
-      {/* Image Grid */}
-      <div className="grid grid-cols-3 gap-4 p-4">
-        {isUserImagesLoading ? (
-          <>
-            {[1, 2, 3].map((position) => (
-              <div
-                key={position}
-                className="w-full bg-gray-600 aspect-[3/4] rounded-lg animate-pulse "
-              />
-            ))}
-          </>
-        ) : (
-          [1, 2, 3].map((position) => {
-            const imageUrl = images[position - 1];
-            return (
-              <div key={position} className="relative aspect-[3/4]">
-                {imageUrl ? (
-                  <>
-                    <Image
-                      src={imageUrl}
-                      alt={`Image ${position}`}
-                      fill
-                      className="object-cover rounded-lg"
-                    />
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="absolute  text-white top-2 right-2 bg-black/50"
-                      onClick={() => {
-                        setCurrentImagePosition(position);
-                        fileInputRef.current?.click();
-                      }}
-                    >
-                      <Plus className="w-4 h-4" />
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button
-                      variant="ghost"
-                      className="w-full h-full rounded-lg bg-[#FF9B5C]/20 hover:bg-[#FF9B5C]/30"
-                      onClick={() => {
-                        setCurrentImagePosition(position);
-                        fileInputRef.current?.click();
-                      }}
-                    >
-                      {showIndicatorOnImages && position === 1 && (
-                        <div className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full z-10" />
-                      )}
-
-                      <Plus className="w-8 h-8 text-[#FF9B5C]" />
-                    </Button>
-                  </>
-                )}
-              </div>
-            );
-          })
-        )}
-      </div>
-
-      {/* Hidden file input for images */}
-      <input
-        type="file"
-        ref={fileInputRef}
-        className="hidden"
-        accept="image/*"
-        onChange={(e) => handleImageUpload(e, currentImagePosition)}
-      />
-
-      {/* Action Button */}
-      {isProfileCompletionPercentageLoading ? (
-        <div className="px-4 mt-6">
+    <div className="min-h-screen bg-[#2D1B2E] text-white ">
+      <div className="max-w-2xl mx-auto">
+        {/* Header */}
+        <header className="flex items-center justify-between p-4">
           <Button
-            className="w-full py-6 bg-gray-600 text-white animate-pulse"
-            size="lg"
-          ></Button>
-        </div>
-      ) : (
-        <div className="px-4 mt-6">
-          {profileCompletionPercentage === 100 ? (
-            <>
-              <Button
-                className="w-full py-6 bg-[#FF9B5C] text-white "
-                size="lg"
-              >
-                YOUR ARE READY TO GO
+            size="icon"
+            className="text-white"
+            onClick={() => {
+              if (window.history.state?.idx > 0) {
+                router.back();
+              } else {
+                router.push("/");
+              }
+            }}
+          >
+            <ArrowLeft className="w-6 h-6" />
+          </Button>
+          <h1 className="text-xl font-medium">Profile</h1>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="icon" className="text-white">
+                {showIndicatorOnDropdown && (
+                  <div className="absolute top-4 right-5 w-2 h-2 bg-red-500 rounded-full z-10" />
+                )}
+                <MoreVertical className="w-6 h-6" />
               </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="bg-[#2D1B2E] border-[#FF9B5C]"
+            >
+              <DropdownMenuItem
+                className="text-white focus:bg-[#FF9B5C]/20"
+                onClick={() => router.push("/profile/edit")}
+              >
+                Edit Profile
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </header>
+
+        {/* Profile Section */}
+        <div className="relative mx-auto w-32 h-32 mb-6 ">
+          {isUserDetailsLoading ? (
+            <div className="w-full h-full bg-gray-600 rounded-full animate-pulse " />
+          ) : (
+            <Avatar className="w-full h-full ">
+              <AvatarImage src={profilePicture || userDetails?.profile || ""} />
+              <AvatarFallback className="bg-gray-700">
+                {userDetails?.name?.slice(0, 2).toUpperCase()}
+              </AvatarFallback>
+              <div
+                className="h-1/4 w-full absolute bottom-0 left-0 right-0 bg-black/40 rounded-b-[50%] flex items-center justify-center cursor-pointer overflow-hidden"
+                onClick={() => profilePicInputRef.current?.click()}
+              >
+                {showIndicatorOnProfilePic && (
+                  <div className="absolute top-1 right-5 w-2 h-2 bg-red-500 rounded-full z-10" />
+                )}
+                <Camera className="w-3 h-3 text-white" />
+              </div>
+            </Avatar>
+          )}
+
+          <input
+            type="file"
+            ref={profilePicInputRef}
+            className="hidden"
+            accept="image/*"
+            onChange={handleProfilePicUpload}
+          />
+        </div>
+
+        {/* Image Grid */}
+        <div className="grid grid-cols-3 gap-4 p-4">
+          {isUserImagesLoading ? (
+            <>
+              {[1, 2, 3].map((position) => (
+                <div
+                  key={position}
+                  className="w-full bg-gray-600 aspect-[3/4] rounded-lg animate-pulse "
+                />
+              ))}
             </>
           ) : (
-            <>
-              <Button
-                className="w-full py-6 bg-[#FF9B5C] hover:bg-[#FF8B4C] text-white "
-                size="lg"
-              >
-                FINISH PROFILE SETUP
-              </Button>
-              <p className="text-center mt-2 text-sm text-gray-400">{`${profileCompletionPercentage}% Completed`}</p>
-            </>
+            [1, 2, 3].map((position) => {
+              const imageUrl = images[position - 1];
+              return (
+                <div key={position} className="relative aspect-[3/4]">
+                  {imageUrl ? (
+                    <>
+                      <Image
+                        src={imageUrl}
+                        alt={`Image ${position}`}
+                        fill
+                        className="object-cover rounded-lg"
+                      />
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute  text-white top-2 right-2 bg-black/50"
+                        onClick={() => {
+                          setCurrentImagePosition(position);
+                          fileInputRef.current?.click();
+                        }}
+                      >
+                        <Plus className="w-4 h-4" />
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <Button
+                        variant="ghost"
+                        className="w-full h-full rounded-lg bg-[#FF9B5C]/20 hover:bg-[#FF9B5C]/30"
+                        onClick={() => {
+                          setCurrentImagePosition(position);
+                          fileInputRef.current?.click();
+                        }}
+                      >
+                        {showIndicatorOnImages && position === 1 && (
+                          <div className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full z-10" />
+                        )}
+
+                        <Plus className="w-8 h-8 text-[#FF9B5C]" />
+                      </Button>
+                    </>
+                  )}
+                </div>
+              );
+            })
           )}
         </div>
-      )}
 
-      {/* Stats */}
-      <div className="grid grid-cols-3 gap-4 px-4 mt-8 mb-8">
-        <Card className="bg-[#F7EAEE] border-0 rounded-2xl">
-          <CardContent className="p-4 text-center">
-            <p className="text-2xl flex items-center justify-center">
-              50
-              <span className="ml-1 w-3 h-3 rounded-full bg-[#FF9B5C]" />
-            </p>
-            <p className="text-sm mt-1 text-black">You Liked</p>
-          </CardContent>
-        </Card>
-        <Card className="bg-[#F7EAEE] border-0 rounded-2xl">
-          <CardContent className="p-4 text-center">
-            <p className="text-2xl flex items-center justify-center">
-              12
-              <Image
-                src="/icons/pinkHeart.svg"
-                alt="Heart"
-                width={12}
-                height={12}
-                className="ml-1"
-              />
-            </p>
-            <p className="text-sm mt-1 text-black">Liked You</p>
-          </CardContent>
-        </Card>
-        <Card className="bg-[#F7EAEE] border-0 rounded-2xl">
-          <CardContent className="p-4 text-center ">
-            <p className="text-2xl  flex items-center justify-center">
-              7
-              <span className="ml-1 w-3 h-3 rounded-full bg-gradient-to-r from-[#FF9B5C] to-pink-500" />
-            </p>
-            <p className="text-sm mt-1 text-black">Matches</p>
-          </CardContent>
-        </Card>
+        {/* Hidden file input for images */}
+        <input
+          type="file"
+          ref={fileInputRef}
+          className="hidden"
+          accept="image/*"
+          onChange={(e) => handleImageUpload(e, currentImagePosition)}
+        />
+
+        {/* Action Button */}
+        {isProfileCompletionPercentageLoading ? (
+          <div className="px-4 mt-6">
+            <Button
+              className="w-full py-6 bg-gray-600 text-white animate-pulse"
+              size="lg"
+            ></Button>
+          </div>
+        ) : (
+          <div className="px-4 mt-6">
+            {profileCompletionPercentage === 100 ? (
+              <>
+                <Button
+                  className="w-full py-6 bg-[#FF9B5C] text-white "
+                  size="lg"
+                >
+                  YOUR ARE READY TO GO
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  className="w-full py-6 bg-[#FF9B5C] hover:bg-[#FF8B4C] text-white "
+                  size="lg"
+                >
+                  FINISH PROFILE SETUP
+                </Button>
+                <p className="text-center mt-2 text-sm text-gray-400">{`${profileCompletionPercentage}% Completed`}</p>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Stats */}
+        <div className="grid grid-cols-3 gap-4 px-4 mt-8 mb-8">
+          <Card className="bg-[#F7EAEE] border-0 rounded-2xl">
+            <CardContent className="p-4 text-center">
+              <p className="text-2xl flex items-center justify-center">
+                50
+                <span className="ml-1 w-3 h-3 rounded-full bg-[#FF9B5C]" />
+              </p>
+              <p className="text-sm mt-1 text-black">You Liked</p>
+            </CardContent>
+          </Card>
+          <Card className="bg-[#F7EAEE] border-0 rounded-2xl">
+            <CardContent className="p-4 text-center">
+              <p className="text-2xl flex items-center justify-center">
+                12
+                <Image
+                  src="/icons/pinkHeart.svg"
+                  alt="Heart"
+                  width={12}
+                  height={12}
+                  className="ml-1"
+                />
+              </p>
+              <p className="text-sm mt-1 text-black">Liked You</p>
+            </CardContent>
+          </Card>
+          <Card className="bg-[#F7EAEE] border-0 rounded-2xl">
+            <CardContent className="p-4 text-center ">
+              <p className="text-2xl  flex items-center justify-center">
+                7
+                <span className="ml-1 w-3 h-3 rounded-full bg-gradient-to-r from-[#FF9B5C] to-pink-500" />
+              </p>
+              <p className="text-sm mt-1 text-black">Matches</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Profile Picture Cropper */}
+        <ImageCropper
+          image={cropperImage}
+          aspect={1}
+          onCropComplete={handleProfilePicCropped}
+          isOpen={isProfilePicCropping}
+          onClose={() => setIsProfilePicCropping(false)}
+        />
+
+        {/* Image Cropper */}
+        <ImageCropper
+          image={cropperImage}
+          aspect={9 / 16}
+          onCropComplete={handleCroppedImage}
+          isOpen={isCropperOpen}
+          onClose={() => setIsCropperOpen(false)}
+        />
       </div>
-
-      {/* Profile Picture Cropper */}
-      <ImageCropper
-        image={cropperImage}
-        aspect={1}
-        onCropComplete={handleProfilePicCropped}
-        isOpen={isProfilePicCropping}
-        onClose={() => setIsProfilePicCropping(false)}
-      />
-
-      {/* Image Cropper */}
-      <ImageCropper
-        image={cropperImage}
-        aspect={9 / 16}
-        onCropComplete={handleCroppedImage}
-        isOpen={isCropperOpen}
-        onClose={() => setIsCropperOpen(false)}
-      />
     </div>
   );
 }
