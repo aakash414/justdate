@@ -32,13 +32,16 @@ export default function ChatPage({
   }, [isFetched, data, roomId, matchId, page]);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 20 }}
-      transition={{ duration: 0.3 }}
-    >
-      <Chat matchId={matchId} roomId={roomId} />
-    </motion.div>
+    <div className="w-full flex mx-auto gap-0 bg-pink-50">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 20 }}
+        transition={{ duration: 0.3 }}
+        className="flex flex-col flex-1 h-screen bg-white max-w-xl mx-auto border-l border-r border-gray-300" 
+      >
+        <Chat matchId={matchId} roomId={roomId} />
+      </motion.div>
+    </div>
   );
 }

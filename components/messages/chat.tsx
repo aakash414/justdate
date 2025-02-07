@@ -270,7 +270,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
         )}
       </div>
 
-      <footer className="p-4 bg-[#F7EAEE]">
+      <footer className="p-4 bg-[#F7EAEE] md:bg-transparent">
         <form onSubmit={handleSubmit} className="flex items-center gap-2">
           <Input
             ref={inputRef}
