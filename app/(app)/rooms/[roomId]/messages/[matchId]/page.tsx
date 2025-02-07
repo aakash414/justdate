@@ -3,6 +3,7 @@ import { Chat } from "@/components/messages/chat";
 import { use, useEffect, useRef } from "react";
 import { useGetMessages } from "@/hooks/room-hook";
 import { useMessage } from "@/store/message";
+import { motion } from "framer-motion";
 
 export default function ChatPage({
   params,
@@ -31,8 +32,13 @@ export default function ChatPage({
   }, [isFetched, data, roomId, matchId, page]);
 
   return (
-    <>
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 20 }}
+      transition={{ duration: 0.3 }}
+    >
       <Chat matchId={matchId} roomId={roomId} />
-    </>
+    </motion.div>
   );
 }

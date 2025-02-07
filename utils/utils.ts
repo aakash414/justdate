@@ -35,3 +35,12 @@ export function decryptText(encryptedText: string) {
     decrypted += decipher.final("utf8");
     return decrypted;
 }
+
+export const formatTime = (dateString: string) => {
+  const date = new Date(dateString);
+  return date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true
+  }).toLowerCase();
+};
