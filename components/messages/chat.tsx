@@ -28,7 +28,6 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
   const hasMoreMessages = hasMore[matchId] || false;
   const loadingRef = useRef<HTMLDivElement>(null);
   const prevScrollHeight = useRef<number>(0);
-  const initialScrollDone = useRef<boolean>(false);
   const isLoadingMore = useRef<boolean>(false);
 
   const { data: currentUser } = useGetCurrentUser();
@@ -108,7 +107,6 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
     const isNotAtBottom = scrollHeight - scrollTop - clientHeight > 100;
     setShowScrollDown(isNotAtBottom);
 
-    // Check if we've reached the bottom
     const isAtBottom = Math.abs(scrollHeight - scrollTop - clientHeight) < 10;
     setReachedBottom(isAtBottom);
   };
@@ -228,7 +226,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
 
   return (
     <div className="flex flex-col h-screen bg-pink-50">
-      <header className="flex items-center p-4 border-b bg-white">
+      <header className="flex items-center p-4 border-b bg-[#F7EAEE]">
         {isReceiverLoading || !receiver ? (
           <ChatHeaderSkeleton />
         ) : (
@@ -238,7 +236,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
 
       <div
         ref={chatContainerRef}
-        className="flex-1 overflow-auto p-4 pb-16 relative scroll-smooth"
+        className="flex-1 overflow-auto p-4 pb-16 relative scroll-smooth bg-white"
       >
         {isReceiverLoading || !currentUser ? (
           <ChatSkeleton />
@@ -263,12 +261,12 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
                       }}
                     >
                       <div
-                        className={`max-w-[75%] rounded-2xl px-4 py-2 ${message.send_by === me
+                        className={`max-w-[75%] rounded-3xl px-4 py-2 ${message.send_by === me
                           ? "bg-[#FFC8B0] text-black"
                           : "bg-[#FFE6E6] text-black"
-                          }`}
+                          } overflow-hidden text-ellipsis whitespace-normal`}
                       >
-                        <p>{decryptText(message.text)}</p>
+                        <p className="break-words">{decryptText(message.text)}</p>
                         <p className="text-xs text-gray-500 mt-1">
                           {formatTime(message.created_at)}
                         </p>
@@ -310,25 +308,28 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
         )}
       </div>
 
-      <footer className="p-4 bg-white border-t">
-        <form onSubmit={handleSubmit} className="flex gap-2">
+      <footer className="p-4 bg-[#F7EAEE]">
+        <form onSubmit={handleSubmit} className="flex items-center gap-2">
           <Input
             ref={inputRef}
             placeholder="Type a message..."
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
-            className="flex-1"
+            className="flex-1 rounded-full border-gray-300 focus:border-gray-400 focus:ring-0"
             disabled={isReceiverLoading || !receiver || sendMessage.isPending}
             onBlur={() => {
-              // Refocus on blur unless the element is disabled
               if (!isReceiverLoading && receiver && !sendMessage.isPending) {
                 requestAnimationFrame(() => {
-                  inputRef.current?.focus();
-                });
+                  inputRef.current?.focus()
+                })
               }
             }}
           />
-          <Button type="submit" size="icon" disabled={!newMessage.trim()}>
+          <Button
+            type="submit"
+            disabled={!newMessage.trim()}
+            className="rounded-full bg-[#F5855D] hover:bg-[#F5855D]/90 h-10 w-10 p-0"
+          >
             <Send className="h-4 w-4" />
           </Button>
         </form>
