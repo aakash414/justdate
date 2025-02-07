@@ -43,22 +43,20 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [reachedBottom, setReachedBottom] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
 
   const scrollToBottom = useCallback(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "instant" });
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+    }
   }, []);
 
   // Initial scroll to bottom
   useEffect(() => {
-    if (messages.length > 0 && !initialScrollDone.current) {
-      scrollToBottom();
-      initialScrollDone.current = true;
+    if (messages.length > 0) {
+      // For both initial load and navigation
+      const timeoutId = setTimeout(scrollToBottom, 0);
+      return () => clearTimeout(timeoutId);
     }
-
-    return () => {
-      initialScrollDone.current = false;
-    };
   }, [messages, scrollToBottom]);
 
   // Preserve scroll position when loading older messages
@@ -228,15 +226,6 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
     return groups;
   };
 
-  useEffect(() => {
-    if (messages.length > 0) {
-      const timer = setTimeout(() => {
-        setIsLoading(false);
-      }, 800);
-      return () => clearTimeout(timer);
-    }
-  }, [messages]);
-
   return (
     <div className="flex flex-col h-screen bg-pink-50">
       <header className="flex items-center p-4 border-b bg-white">
@@ -251,42 +240,43 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
         ref={chatContainerRef}
         className="flex-1 overflow-auto p-4 pb-16 relative scroll-smooth"
       >
-        {isLoading || !messages.length ? (
+        {isReceiverLoading || !currentUser ? (
           <ChatSkeleton />
         ) : (
           <div className="space-y-4">
-            {Object.entries(groupMessagesByDate()).map(([date, dateMessages]) => (
-              <div key={date}>
-                <div className="flex justify-center my-4">
-                  <div className="bg-white/80 backdrop-blur-sm px-4 py-1 rounded-full text-sm text-gray-600">
-                    {formatDate(date)}
-                  </div>
-                </div>
-                {dateMessages.map((message, i) => (
-                  <div
-                    key={`${message.id}-${i}`}
-                    className={`flex message-container opacity-0 transition-all duration-300 ${message.send_by === me ? "justify-end" : "justify-start"
-                      } mt-1`}
-                    style={{
-                      animation: 'fadeIn 0.3s ease-in-out forwards',
-                      animationDelay: `${i * 0.05}s`
-                    }}
-                  >
-                    <div
-                      className={`max-w-[75%] rounded-2xl px-4 py-2 ${message.send_by === me
-                        ? "bg-[#FFC8B0] text-black"
-                        : "bg-[#FFE6E6] text-black"
-                        }`}
-                    >
-                      <p>{decryptText(message.text)}</p>
-                      <p className="text-xs text-gray-500 mt-1">
-                        {formatTime(message.created_at)}
-                      </p>
+            {Object.entries(groupMessagesByDate())
+              .map(([date, dateMessages]) => (
+                <div key={date}>
+                  <div className="flex justify-center my-4">
+                    <div className="bg-white/80 backdrop-blur-sm px-4 py-1 rounded-full text-sm text-gray-600">
+                      {formatDate(date)}
                     </div>
                   </div>
-                ))}
-              </div>
-            ))}
+                  {dateMessages.map((message, i) => (
+                    <div
+                      key={`${message.id}-${i}`}
+                      className={`flex message-container opacity-0 transition-all duration-300 ${message.send_by === me ? "justify-end" : "justify-start"
+                        } mt-1`}
+                      style={{
+                        animation: 'fadeIn 0.3s ease-in-out forwards',
+                        animationDelay: `${i * 0.05}s`
+                      }}
+                    >
+                      <div
+                        className={`max-w-[75%] rounded-2xl px-4 py-2 ${message.send_by === me
+                          ? "bg-[#FFC8B0] text-black"
+                          : "bg-[#FFE6E6] text-black"
+                          }`}
+                      >
+                        <p>{decryptText(message.text)}</p>
+                        <p className="text-xs text-gray-500 mt-1">
+                          {formatTime(message.created_at)}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ))}
           </div>
         )}
 
