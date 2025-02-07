@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown, Send } from "lucide-react";
+import { ChevronDown, Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useGetCurrentUser, useGetOtherUserFromMatch } from "@/hooks/user-hook";
@@ -30,11 +30,15 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const isLoadingMore = useRef<boolean>(false);
 
-  const { data: currentUser } = useGetCurrentUser();
+  const { data: currentUser, isLoading: isCurrentUserLoading } =
+    useGetCurrentUser();
   const me = currentUser?.id;
   const { data: receiver, isLoading: isReceiverLoading } =
     useGetOtherUserFromMatch({ matchId, roomId });
   const sendMessage = useSendMessage();
+
+  const showLoader = isCurrentUserLoading || isReceiverLoading;
+  console.log("showLoader", showLoader);
 
   const [newMessage, setNewMessage] = useState("");
   const [showScrollDown, setShowScrollDown] = useState(false);
@@ -197,7 +201,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
 
       <div
         ref={chatContainerRef}
-        className="flex-1 overflow-auto p-4 pb-16 relative scroll-smooth"
+        className="flex-1 overflow-auto p-4 pb-16 relative scroll-smooth z-10"
       >
         {hasMoreMessages && (
           <div ref={loadingRef} className="flex justify-center mb-4">
@@ -206,10 +210,24 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
             </div>
           </div>
         )}
-        <div className="space-y-4">
+
+        {showLoader && (
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-transparent">
+            <div className="bg-white rounded-full p-4 shadow-lg">
+              <Loader2 className="h-8 w-8 animate-spin text-[#F5855D]" />
+            </div>
+          </div>
+        )}
+
+        <div className={`space-y-4`}>
           {Object.entries(groupMessagesByDate()).map(([date, dateMessages]) => (
             <div key={date}>
-              <div className="flex justify-center my-4">
+              <div
+                className="flex justify-center my-4"
+                style={{
+                  visibility: showLoader ? "hidden" : "visible",
+                }}
+              >
                 <div className="bg-white/80 backdrop-blur-sm px-4 py-1 rounded-full text-sm text-gray-600">
                   {formatDate(date)}
                 </div>
@@ -218,6 +236,9 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
                 <div
                   key={`${message.id}-${i}`}
                   className={`flex ${message.send_by === me ? "justify-end" : "justify-start"} mt-1`}
+                  style={{
+                    visibility: showLoader ? "hidden" : "visible",
+                  }}
                 >
                   <div
                     className={`max-w-[75%] rounded-2xl px-4 py-2 ${
