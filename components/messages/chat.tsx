@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { ChevronDown, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,7 +28,6 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
   const hasMoreMessages = hasMore[matchId] || false;
   const loadingRef = useRef<HTMLDivElement>(null);
   const prevScrollHeight = useRef<number>(0);
-  const initialScrollDone = useRef<boolean>(false);
   const isLoadingMore = useRef<boolean>(false);
 
   const { data: currentUser } = useGetCurrentUser();
@@ -102,16 +101,99 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
     };
   }, [hasMoreMessages, roomId]);
 
-  const handleScroll = () => {
+  // Memoize date formatting functions to prevent unnecessary recalculations
+  const formatDate = useCallback((dateString: string) => {
+    const date = new Date(dateString);
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    if (date.toDateString() === today.toDateString()) {
+      return "Today";
+    } else if (date.toDateString() === yesterday.toDateString()) {
+      return "Yesterday";
+    }
+
+    return date.toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric"
+    });
+  }, []);
+
+  // Memoize grouped messages to prevent unnecessary recalculations
+  const groupedMessages = useMemo(() => {
+    const groups: { [key: string]: Message[] } = {};
+    messages.forEach((message) => {
+      const date = new Date(message.created_at).toISOString().split("T")[0];
+      if (!groups[date]) {
+        groups[date] = [];
+      }
+      groups[date].push(message);
+    });
+    return groups;
+  }, [messages]);
+
+  // Memoize scroll handler to prevent unnecessary re-renders
+  const handleScroll = useCallback(() => {
     if (!chatContainerRef.current) return;
     const { scrollTop, scrollHeight, clientHeight } = chatContainerRef.current;
     const isNotAtBottom = scrollHeight - scrollTop - clientHeight > 100;
     setShowScrollDown(isNotAtBottom);
 
-    // Check if we've reached the bottom
     const isAtBottom = Math.abs(scrollHeight - scrollTop - clientHeight) < 10;
     setReachedBottom(isAtBottom);
-  };
+  }, []);
+
+  // Memoize submit handler
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newMessage.trim() || !me) return;
+
+    const message: Message = {
+      id: uuidv4(),
+      text: encryptText(newMessage),
+      send_by: me,
+      match_id: matchId,
+      created_at: new Date().toISOString(),
+    };
+
+    addMessage(matchId, message);
+    setNewMessage("");
+
+    try {
+      await sendMessage.mutateAsync({ roomId, message });
+      scrollToBottom();
+
+      requestAnimationFrame(() => {
+        inputRef.current?.focus();
+      });
+    } catch (error) {
+      console.error('Error sending message:', error);
+    }
+  }, [newMessage, me, matchId, addMessage, sendMessage, roomId, scrollToBottom]);
+
+  // Memoize message rendering component
+  const MessageBubble = useCallback(({ message, index }: { message: Message, index: number }) => (
+    <div
+      className={`flex message-container opacity-0 transition-all duration-300 ${message.send_by === me ? "justify-end" : "justify-start"
+        } mt-1`}
+      style={{
+        animation: "fadeIn 0.3s ease-in-out forwards",
+        animationDelay: `${index * 0.05}s`,
+      }}
+    >
+      <div
+        className={`max-w-[75%] px-4 py-2 break-words whitespace-pre-wrap ${message.send_by === me
+          ? "bg-[#FFD7C6] rounded-t-2xl rounded-l-2xl rounded-br-lg"
+          : "bg-[#FFE6E6] rounded-t-2xl rounded-r-2xl rounded-bl-lg"
+          }`}
+      >
+        <p className="text-[15px] break-words">{decryptText(message.text)}</p>
+        <p className="text-[11px] text-gray-500 mt-1">{formatTime(message.created_at)}</p>
+      </div>
+    </div>
+  ), [me]);
 
   const supabase = useSupabaseBrowser();
   useEffect(() => {
@@ -165,70 +247,9 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
     }
   }, [isReceiverLoading, receiver, sendMessage.isPending]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newMessage.trim() || !me) return;
-
-    const message: Message = {
-      id: uuidv4(),
-      text: encryptText(newMessage),
-      send_by: me,
-      match_id: matchId,
-      created_at: new Date().toISOString(),
-    };
-
-    addMessage(matchId, message);
-    setNewMessage("");
-
-    try {
-      await sendMessage.mutateAsync({ roomId, message });
-      scrollToBottom();
-
-      // Focus after the state updates and mutation completes
-      requestAnimationFrame(() => {
-        if (inputRef.current) {
-          inputRef.current.focus();
-        }
-      });
-    } catch (error) {
-      console.error('Error sending message:', error);
-    }
-  };
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const today = new Date();
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-
-    if (date.toDateString() === today.toDateString()) {
-      return "Today";
-    } else if (date.toDateString() === yesterday.toDateString()) {
-      return "Yesterday";
-    }
-
-    return date.toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric"
-    });
-  };
-
-  const groupMessagesByDate = () => {
-    const groups: { [key: string]: Message[] } = {};
-    messages.forEach((message) => {
-      const date = new Date(message.created_at).toISOString().split("T")[0];
-      if (!groups[date]) {
-        groups[date] = [];
-      }
-      groups[date].push(message);
-    });
-    return groups;
-  };
-
   return (
     <div className="flex flex-col h-screen bg-pink-50">
-      <header className="flex items-center p-4 border-b bg-white">
+      <header className="flex items-center p-4 border-b bg-[#F7EAEE]">
         {isReceiverLoading || !receiver ? (
           <ChatHeaderSkeleton />
         ) : (
@@ -238,45 +259,24 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
 
       <div
         ref={chatContainerRef}
-        className="flex-1 overflow-auto p-4 pb-16 relative scroll-smooth"
+        className="flex-1 overflow-auto p-4 pb-16 relative scroll-smooth bg-white"
       >
         {isReceiverLoading || !currentUser ? (
           <ChatSkeleton />
         ) : (
-          <div className="space-y-4">
-            {Object.entries(groupMessagesByDate())
-              .map(([date, dateMessages]) => (
-                <div key={date}>
-                  <div className="flex justify-center my-4">
-                    <div className="bg-white/80 backdrop-blur-sm px-4 py-1 rounded-full text-sm text-gray-600">
-                      {formatDate(date)}
-                    </div>
+          <div className="space-y-4 ">
+            {Object.entries(groupedMessages).map(([date, dateMessages]) => (
+              <div key={date}>
+                <div className="flex justify-center my-4">
+                  <div className="bg-white/80 backdrop-blur-sm px-4 py-1 rounded-full text-sm text-gray-600">
+                    {formatDate(date)}
                   </div>
-                  {dateMessages.map((message, i) => (
-                    <div
-                      key={`${message.id}-${i}`}
-                      className={`flex message-container opacity-0 transition-all duration-300 ${message.send_by === me ? "justify-end" : "justify-start"
-                        } mt-1`}
-                      style={{
-                        animation: 'fadeIn 0.3s ease-in-out forwards',
-                        animationDelay: `${i * 0.05}s`
-                      }}
-                    >
-                      <div
-                        className={`max-w-[75%] rounded-2xl px-4 py-2 ${message.send_by === me
-                          ? "bg-[#FFC8B0] text-black"
-                          : "bg-[#FFE6E6] text-black"
-                          }`}
-                      >
-                        <p>{decryptText(message.text)}</p>
-                        <p className="text-xs text-gray-500 mt-1">
-                          {formatTime(message.created_at)}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
                 </div>
-              ))}
+                {dateMessages.map((message, i) => (
+                  <MessageBubble key={`${message.id}-${i}`} message={message} index={i} />
+                ))}
+              </div>
+            ))}
           </div>
         )}
 
@@ -310,25 +310,28 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
         )}
       </div>
 
-      <footer className="p-4 bg-white border-t">
-        <form onSubmit={handleSubmit} className="flex gap-2">
+      <footer className="p-4 bg-[#F7EAEE]">
+        <form onSubmit={handleSubmit} className="flex items-center gap-2">
           <Input
             ref={inputRef}
             placeholder="Type a message..."
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
-            className="flex-1"
+            className="flex-1 rounded-full border-gray-300 focus:border-gray-400 focus:ring-0"
             disabled={isReceiverLoading || !receiver || sendMessage.isPending}
             onBlur={() => {
-              // Refocus on blur unless the element is disabled
               if (!isReceiverLoading && receiver && !sendMessage.isPending) {
                 requestAnimationFrame(() => {
-                  inputRef.current?.focus();
-                });
+                  inputRef.current?.focus()
+                })
               }
             }}
           />
-          <Button type="submit" size="icon" disabled={!newMessage.trim()}>
+          <Button
+            type="submit"
+            disabled={!newMessage.trim()}
+            className="rounded-full bg-[#F5855D] hover:bg-[#F5855D]/90 h-10 w-10 p-0"
+          >
             <Send className="h-4 w-4" />
           </Button>
         </form>
