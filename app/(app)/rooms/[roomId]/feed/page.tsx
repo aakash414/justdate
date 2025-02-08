@@ -211,8 +211,8 @@ export default function Match({
   const isLastCard = feeds.length > 0 ? currentIndex === feeds.length : false;
 
   return (
-    <div className="h-screen w-full bg-black overflow-hidden">
-      <div className="relative h-full w-full" ref={dragConstraints}>
+    <div className="h-screen w-full bg-gradient-to-br from-[#2D1B2E] to-[#1A1A2E]  overflow-hidden">
+      <div className="relative h-full w-full max-w-lg mx-auto" ref={dragConstraints}>
         <AnimatePresence mode="popLayout">
           {isLastCard ? (
             <FeedCompletionScreen
@@ -333,6 +333,6 @@ export default function Match({
           )}
         </AnimatePresence>
       </div>
-    </div>
+      </div>
   );
 }
