@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useGetKozhiScore } from "@/hooks/room-hook";
 import { motion, useAnimationControls } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 interface ProgressMeterProps {
   roomId: string | undefined;
@@ -23,13 +23,10 @@ export function ProgressMeter({
 
   const controls = useAnimationControls();
   const needleControls = useAnimationControls();
-  const [rotation, setRotation] = useState(-90);
 
   useEffect(() => {
     const scorePercent = kozhiScore ? kozhiScore / 100 : 0;
-    const newRotation = -90 + scorePercent * 180; // Maps 0-100 score to -110° to 110°
-
-    setRotation(newRotation);
+    const newRotation = -90 + scorePercent * 180; 
 
     if (isLoading || isLoading2) {
       // Loading animation (both arc & needle bouncing)
