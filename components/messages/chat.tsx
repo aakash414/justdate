@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown, Send } from "lucide-react";
+import { ChevronDown, Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useGetCurrentUser, useGetOtherUserFromMatch } from "@/hooks/user-hook";
@@ -27,13 +27,18 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
   const loadingRef = useRef<HTMLDivElement>(null);
   const prevScrollHeight = useRef<number>(0);
   const initialScrollDone = useRef<boolean>(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const isLoadingMore = useRef<boolean>(false);
 
-  const { data: currentUser } = useGetCurrentUser();
+  const { data: currentUser, isLoading: isCurrentUserLoading } =
+    useGetCurrentUser();
   const me = currentUser?.id;
   const { data: receiver, isLoading: isReceiverLoading } =
     useGetOtherUserFromMatch({ matchId, roomId });
   const sendMessage = useSendMessage();
+
+  const showLoader = isCurrentUserLoading || isReceiverLoading;
+  console.log("showLoader", showLoader);
 
   const [newMessage, setNewMessage] = useState("");
   const [showScrollDown, setShowScrollDown] = useState(false);
@@ -98,6 +103,12 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
       }
     };
   }, [hasMoreMessages, roomId]);
+
+  useEffect(() => {
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [sendMessage.isPending]);
 
   const handleScroll = () => {
     if (!chatContainerRef.current) return;
@@ -190,7 +201,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
 
       <div
         ref={chatContainerRef}
-        className="flex-1 overflow-auto p-4 pb-16 relative scroll-smooth"
+        className="flex-1 overflow-auto p-4 pb-16 relative scroll-smooth z-10 custom-scrollbar"
       >
         {hasMoreMessages && (
           <div ref={loadingRef} className="flex justify-center mb-4">
@@ -199,10 +210,24 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
             </div>
           </div>
         )}
-        <div className="space-y-4">
+
+        {showLoader && (
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-transparent">
+            <div className="bg-white rounded-full p-4 shadow-lg">
+              <Loader2 className="h-8 w-8 animate-spin text-[#F5855D]" />
+            </div>
+          </div>
+        )}
+
+        <div className={`space-y-4`}>
           {Object.entries(groupMessagesByDate()).map(([date, dateMessages]) => (
             <div key={date}>
-              <div className="flex justify-center my-4">
+              <div
+                className="flex justify-center my-4"
+                style={{
+                  visibility: showLoader ? "hidden" : "visible",
+                }}
+              >
                 <div className="bg-white/80 backdrop-blur-sm px-4 py-1 rounded-full text-sm text-gray-600">
                   {formatDate(date)}
                 </div>
@@ -211,17 +236,19 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
                 <div
                   key={`${message.id}-${i}`}
                   className={`flex ${message.send_by === me ? "justify-end" : "justify-start"} mt-1`}
+                  style={{
+                    visibility: showLoader ? "hidden" : "visible",
+                  }}
                 >
                   <div
-                    className={`max-w-[75%] rounded-2xl px-4 py-2 ${
-                      message.send_by === me
+                    className={`max-w-[75%] rounded-2xl px-4 py-2 ${message.send_by === me
                         ? "bg-[#FFC8B0] text-black"
                         : "bg-[#FFE6E6] text-black"
-                    }`}
+                      }`}
                   >
                     <p>{decryptText(message.text)}</p>
                     <p className="text-xs text-gray-500 mt-1">
-                      {message.created_at}
+                      {formatDate(message.created_at)}
                     </p>
                   </div>
                 </div>
@@ -235,23 +262,35 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
         {showScrollDown && (
           <button
             onClick={scrollToBottom}
-            className="fixed bottom-[80px] right-4 bg-white/90 backdrop-blur-sm shadow-lg rounded-full p-2 text-gray-600 hover:bg-white transition-all z-10"
+            className="sticky -bottom-[40px] left-[100%]  bg-white/90 backdrop-blur-sm shadow-lg rounded-full p-2 text-gray-600 hover:bg-white transition-all z-10"
           >
             <ChevronDown className="h-6 w-6" />
           </button>
         )}
       </div>
 
-      <footer className="p-4 bg-white border-t">
-        <form onSubmit={handleSubmit} className="flex gap-2">
+      <footer className="p-4 bg-[#F7EAEE] md:bg-transparent">
+        <form onSubmit={handleSubmit} className="flex items-center gap-2">
           <Input
+            ref={inputRef}
             placeholder="Type a message..."
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
-            className="flex-1"
+            className="flex-1 rounded-full border-gray-300 focus:border-gray-400 focus:ring-0"
             disabled={isReceiverLoading || !receiver || sendMessage.isPending}
+            onBlur={() => {
+              if (!isReceiverLoading && receiver && !sendMessage.isPending) {
+                requestAnimationFrame(() => {
+                  inputRef.current?.focus();
+                });
+              }
+            }}
           />
-          <Button type="submit" size="icon" disabled={!newMessage.trim()}>
+          <Button
+            type="submit"
+            disabled={!newMessage.trim()}
+            className="rounded-full bg-[#F5855D] hover:bg-[#F5855D]/90 h-10 w-10 p-0"
+          >
             <Send className="h-4 w-4" />
           </Button>
         </form>

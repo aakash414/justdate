@@ -3,6 +3,7 @@ import React from "react";
 export const FeedSkeleton = () => {
   return (
     <div className="relative h-dvh w-screen overflow-hidden bg-black">
+      <div className="max-w-2xl mx-auto">
       <div className="relative z-50 flex flex-row px-5 pt-6 pb-3 justify-between items-center">
         <div className="flex flex-row gap-4 justify-center items-center">
           <div className="w-[10px] h-[20px] bg-gray-600 rounded animate-pulse justify-center" />
@@ -30,6 +31,7 @@ export const FeedSkeleton = () => {
         <div className="h-full w-full flex items-center justify-center">
           <div className="w-12 h-12 rounded-full border-4 border-gray-600 border-t-gray-400 animate-spin" />
         </div>
+      </div>
       </div>
     </div>
   );
