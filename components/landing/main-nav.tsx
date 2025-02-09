@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Logo } from "@/components/ui/Logo";
 import { useTheme } from "@/lib/ThemeContext";
-import { useGetCurrentUser } from "@/hooks/user-hook";
+import { useGetAuthenticatedUser } from "@/hooks/user-hook";
 import { useState } from "react";
 import useSupabaseBrowser from "@/utils/supabase/browser-client";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -38,7 +38,9 @@ const navConfig = {
 
 export const MainNav = () => {
   const { data: userDetails, isLoading: isUserDetailsLoading } =
-    useGetCurrentUser();
+    useGetAuthenticatedUser();
+  console.log({ userDetails });
+  const isAuthenticated = userDetails?.session;
   const router = useRouter();
   const [isGoogleLoading, setIsGoogleLoading] = useState<boolean>(false);
   const supabase = useSupabaseBrowser();
@@ -47,8 +49,6 @@ export const MainNav = () => {
   const { currentTheme } = useTheme();
   const themeKey = currentTheme as keyof typeof navConfig;
   const config = navConfig[themeKey];
-  const { data } = useGetCurrentUser();
-  const isAuthenticated = data !== null;
 
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -140,7 +140,10 @@ export const MainNav = () => {
                 <PopoverTrigger asChild className={"cursor-pointer"}>
                   <Avatar>
                     <AvatarImage
-                      src={userDetails?.profile || ""}
+                      src={
+                        userDetails?.session?.user.user_metadata.avatar_url ||
+                        ""
+                      }
                       alt="@shadcn"
                     />
                     <AvatarFallback>
@@ -156,11 +159,8 @@ export const MainNav = () => {
                     router.push("/profile");
                   }}
                 >
-                  <span className="text-lg font-semibold">
-                    {userDetails?.name}
-                  </span>
                   <span className="text-sm text-gray-500">
-                    {userDetails?.email}
+                    {userDetails?.session?.user.email}
                   </span>
                 </div>
                 <Separator />

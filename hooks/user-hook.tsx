@@ -11,12 +11,24 @@ import {
   uploadUserImage,
 } from "@/utils/supabase/services/user-services";
 import { editUserFormValues } from "@/components/profile/consts";
+import { getCurrentUserFromSession } from "@/utils/supabase/queries/user-queries";
 
-export function useGetCurrentUser() {
+export function useGetCurrentUser(roomId: string) {
   const supabase = useSupabaseBrowser();
   return useQuery({
     queryKey: ["currentUser"],
-    queryFn: () => getCurrentUser(supabase),
+    queryFn: () => getCurrentUser(supabase, { roomId }),
+    staleTime: 1000 * 60 * 5, // Consider data fresh for 5 minutes
+    refetchOnWindowFocus: true,
+    retry: false,
+  });
+}
+
+export function useGetAuthenticatedUser() {
+  const supabase = useSupabaseBrowser();
+  return useQuery({
+    queryKey: ["currentUser"],
+    queryFn: () => getCurrentUserFromSession(supabase),
     staleTime: 1000 * 60 * 5, // Consider data fresh for 5 minutes
     refetchOnWindowFocus: true,
     retry: false,

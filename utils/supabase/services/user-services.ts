@@ -12,12 +12,15 @@ import {
 
 export async function getUserProfile(
   client: TypedSupabaseClient,
-  userId: string,
+  data: { userId: string; roomId: string },
 ) {
+  const roomSchema = "room_" + data.roomId;
+
   const profileImageQuery = await client
+    .schema(roomSchema)
     .from("user_profile_image")
     .select("media_id")
-    .eq("user_id", userId)
+    .eq("user_id", data.userId)
     .eq("is_profile_picture", true)
     .limit(1)
     .single();
@@ -28,6 +31,7 @@ export async function getUserProfile(
   }
 
   const mediaQuery = await client
+    .schema(roomSchema)
     .from("media")
     .select("bucket_name, path")
     .eq("id", profileImageQuery.data.media_id)
@@ -46,15 +50,21 @@ export async function getUserProfile(
   return profileUrl;
 }
 
-export async function getCurrentUser(client: TypedSupabaseClient) {
+export async function getCurrentUser(
+  client: TypedSupabaseClient,
+  data: { roomId: string },
+) {
   const session = await getCurrentUserFromSession(client);
 
   if (!session.session?.user) {
     return null;
   }
 
+  const roomSchema = "room_" + data.roomId;
+
   const userQuery = await client
-    .from("user")
+    .schema(roomSchema)
+    .from("joined_user")
     .select("*")
     .eq("id", session.session.user.id)
     .throwOnError()
@@ -67,7 +77,10 @@ export async function getCurrentUser(client: TypedSupabaseClient) {
 
   let profile = null;
   try {
-    profile = await getUserProfile(client, session.session.user.id);
+    profile = await getUserProfile(client, {
+      userId: session.session.user.id,
+      roomId: data.roomId,
+    });
   } catch {
     profile = null;
   }
