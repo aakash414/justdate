@@ -2,8 +2,12 @@ import { TypedSupabaseClient } from "@/types/supabase/types";
 
 export const BUCKET_NAME = process.env.NEXT_PUBLIC_SUPABASE_BUCKET as string;
 
-export const getUserImagePath = (userId: string, fileName: string) => {
-  return `user/${userId}/${fileName}`;
+export const getUserImagePath = (
+  roomId: string,
+  userId: string,
+  fileName: string,
+) => {
+  return `${roomId}user/${userId}/${fileName}`;
 };
 
 export async function uploadToStorage(

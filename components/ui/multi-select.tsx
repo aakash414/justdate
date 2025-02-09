@@ -2,12 +2,12 @@
 
 import * as React from "react";
 import {cva, type VariantProps} from "class-variance-authority";
-import {CheckIcon, ChevronDown, WandSparkles, XCircle, XIcon} from "lucide-react";
+import {CheckIcon, ChevronDown, WandSparkles, XCircle, XIcon,} from "lucide-react";
 
 import {cn} from "@/lib/utils";
 import {Button} from "@/components/ui/button";
 import {Badge} from "@/components/ui/badge";
-import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
+import {Popover, PopoverContent, PopoverTrigger,} from "@/components/ui/popover";
 import {
     Command,
     CommandEmpty,
@@ -112,9 +112,14 @@ interface MultiSelectProps
    * Optional, defaults to an empty array.
    */
   value?: string[];
+
+  limit?: number;
 }
 
-export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>(
+export const MultiSelect = React.forwardRef<
+  HTMLButtonElement,
+  MultiSelectProps
+>(
   (
     {
       options,
@@ -127,12 +132,13 @@ export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>
       maxCount = 3,
       modalPopover = false,
       className,
+      limit,
       ...props
     },
     ref,
   ) => {
     const [selectedValues, setSelectedValues] = React.useState<string[]>(
-      value || defaultValue
+      value || defaultValue,
     );
 
     React.useEffect(() => {
@@ -159,7 +165,9 @@ export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>
     const toggleOption = (option: string) => {
       const newSelectedValues = selectedValues.includes(option)
         ? selectedValues.filter((value) => value !== option)
-        : [...selectedValues, option];
+        : limit && selectedValues.length < limit
+          ? [...selectedValues, option]
+          : selectedValues;
       setSelectedValues(newSelectedValues);
       onValueChange(newSelectedValues);
     };
@@ -204,9 +212,7 @@ export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>
                     return option ? (
                       <Badge
                         key={value}
-                        className={cn(
-                          multiSelectVariants({ variant }),
-                        )}
+                        className={cn(multiSelectVariants({ variant }))}
                         style={{ animationDuration: `${animation}s` }}
                       >
                         {IconComponent && (
@@ -247,7 +253,10 @@ export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>
         </PopoverTrigger>
         <PopoverContent className="w-full p-0" align="start">
           <Command>
-            <CommandInput placeholder="Search..." onKeyDown={handleInputKeyDown} />
+            <CommandInput
+              placeholder="Search..."
+              onKeyDown={handleInputKeyDown}
+            />
             <CommandList>
               <CommandEmpty>No results found.</CommandEmpty>
               <CommandGroup>
@@ -263,9 +272,7 @@ export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>
                         <IconComponent className="mr-2 h-4 w-4 text-muted-foreground" />
                       )}
                       <span>{option.label}</span>
-                      {isSelected && (
-                        <CheckIcon className="ml-auto h-4 w-4" />
-                      )}
+                      {isSelected && <CheckIcon className="ml-auto h-4 w-4" />}
                     </CommandItem>
                   );
                 })}

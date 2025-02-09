@@ -153,12 +153,7 @@ export const MainNav = () => {
                 </PopoverTrigger>
               )}
               <PopoverContent className="flex flex-col gap-2 pbg-gray-50 shadow">
-                <div
-                  className="flex flex-col p-2"
-                  onClick={() => {
-                    router.push("/profile");
-                  }}
-                >
+                <div className="flex flex-col p-2">
                   <span className="text-sm text-gray-500">
                     {userDetails?.session?.user.email}
                   </span>

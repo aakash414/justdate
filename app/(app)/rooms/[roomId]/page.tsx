@@ -28,7 +28,7 @@ export default function Room({
   };
 
   const navigateToProfile = () => {
-    router.push("/profile");
+    router.push(`/rooms/${roomId}/profile`);
   };
 
   const navigateToMessages = () => {

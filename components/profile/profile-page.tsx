@@ -22,17 +22,17 @@ import {
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-export function ProfilePage() {
+export function ProfilePage({ roomId }: { roomId: string }) {
   const router = useRouter();
   const { data: userDetails, isLoading: isUserDetailsLoading } =
-    useGetCurrentUser();
+    useGetCurrentUser(roomId);
   const { data: userImages, isLoading: isUserImagesLoading } =
-    useGetCurrentUserImages();
-  const uploadImage = useUploadUserImage();
+    useGetCurrentUserImages(roomId);
+  const uploadImage = useUploadUserImage(roomId);
   const {
     data: profileCompletionPercentage,
     isLoading: isProfileCompletionPercentageLoading,
-  } = useGetProfileCompletionPercentage();
+  } = useGetProfileCompletionPercentage(roomId);
 
   const [profilePicture, setProfilePicture] = useState<string>("");
   const [isProfilePicCropping, setIsProfilePicCropping] = useState(false);
@@ -171,7 +171,7 @@ export function ProfilePage() {
             >
               <DropdownMenuItem
                 className="text-white focus:bg-[#FF9B5C]/20"
-                onClick={() => router.push("/profile/edit")}
+                onClick={() => router.push(`/rooms/${roomId}/profile/edit`)}
               >
                 Edit Profile
               </DropdownMenuItem>
