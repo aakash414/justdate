@@ -18,7 +18,7 @@ export default function Room({
   const { roomId } = use(params);
   const router = useRouter();
   const { data: currentUser, isLoading: isCurrentUserDetailsLoading } =
-    useGetCurrentUser();
+    useGetCurrentUser(roomId);
   const { data: room } = useGetRoom(roomId);
   const { data: roomSummary, isLoading: isRoomSummaryLoading } =
     useGetRoomSummary(roomId);
@@ -28,7 +28,7 @@ export default function Room({
   };
 
   const navigateToProfile = () => {
-    router.push("/profile");
+    router.push(`/rooms/${roomId}/profile`);
   };
 
   const navigateToMessages = () => {

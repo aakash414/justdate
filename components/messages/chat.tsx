@@ -31,7 +31,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
   const isLoadingMore = useRef<boolean>(false);
 
   const { data: currentUser, isLoading: isCurrentUserLoading } =
-    useGetCurrentUser();
+    useGetCurrentUser(roomId);
   const me = currentUser?.id;
   const { data: receiver, isLoading: isReceiverLoading } =
     useGetOtherUserFromMatch({ matchId, roomId });
@@ -241,10 +241,11 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
                   }}
                 >
                   <div
-                    className={`max-w-[75%] rounded-2xl px-4 py-2 ${message.send_by === me
+                    className={`max-w-[75%] rounded-2xl px-4 py-2 ${
+                      message.send_by === me
                         ? "bg-[#FFC8B0] text-black"
                         : "bg-[#FFE6E6] text-black"
-                      }`}
+                    }`}
                   >
                     <p>{decryptText(message.text)}</p>
                     <p className="text-xs text-gray-500 mt-1">

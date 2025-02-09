@@ -12,12 +12,15 @@ import {
 
 export async function getUserProfile(
   client: TypedSupabaseClient,
-  userId: string,
+  data: { userId: string; roomId: string },
 ) {
+  const roomSchema = "room_" + data.roomId;
+
   const profileImageQuery = await client
+    .schema(roomSchema)
     .from("user_profile_image")
     .select("media_id")
-    .eq("user_id", userId)
+    .eq("user_id", data.userId)
     .eq("is_profile_picture", true)
     .limit(1)
     .single();
@@ -28,6 +31,7 @@ export async function getUserProfile(
   }
 
   const mediaQuery = await client
+    .schema(roomSchema)
     .from("media")
     .select("bucket_name, path")
     .eq("id", profileImageQuery.data.media_id)
@@ -46,15 +50,21 @@ export async function getUserProfile(
   return profileUrl;
 }
 
-export async function getCurrentUser(client: TypedSupabaseClient) {
+export async function getCurrentUser(
+  client: TypedSupabaseClient,
+  data: { roomId: string },
+) {
   const session = await getCurrentUserFromSession(client);
 
   if (!session.session?.user) {
     return null;
   }
 
+  const roomSchema = "room_" + data.roomId;
+
   const userQuery = await client
-    .from("user")
+    .schema(roomSchema)
+    .from("joined_user")
     .select("*")
     .eq("id", session.session.user.id)
     .throwOnError()
@@ -67,7 +77,10 @@ export async function getCurrentUser(client: TypedSupabaseClient) {
 
   let profile = null;
   try {
-    profile = await getUserProfile(client, session.session.user.id);
+    profile = await getUserProfile(client, {
+      userId: session.session.user.id,
+      roomId: data.roomId,
+    });
   } catch {
     profile = null;
   }
@@ -83,14 +96,18 @@ export async function getCurrentUser(client: TypedSupabaseClient) {
 
 export async function getCurrentUserDetailsWithPreference(
   client: TypedSupabaseClient,
+  data: { roomId: string },
 ) {
-  const user = await getCurrentUser(client);
+  const user = await getCurrentUser(client, { roomId: data.roomId });
 
   if (!user) {
     return null;
   }
 
+  const roomSchema = "room_" + data.roomId;
+
   const preferenceQuery = await client
+    .schema(roomSchema)
     .from("preference")
     .select("*")
     .eq("user_id", user.id)
@@ -113,6 +130,7 @@ export async function getCurrentUserDetailsWithPreference(
 
   if (preference) {
     const preferenceTagQuery = await client
+      .schema(roomSchema)
       .from("preference_tag")
       .select("tag_id")
       .eq("preference_id", preference?.id);
@@ -126,6 +144,7 @@ export async function getCurrentUserDetailsWithPreference(
 
     for (const preferenceTag of preferenceTagQuery.data) {
       const tagQuery = await client
+        .schema(roomSchema)
         .from("tag")
         .select("id, name")
         .eq("id", preferenceTag.tag_id)
@@ -150,7 +169,10 @@ export async function getCurrentUserDetailsWithPreference(
 
 export async function updateUser(
   client: TypedSupabaseClient,
-  data: editUserFormValues,
+  data: {
+    userDetails: editUserFormValues;
+    roomId: string;
+  },
 ) {
   const {
     data: { session },
@@ -161,13 +183,16 @@ export async function updateUser(
     throw new Error("Error fetching session");
   }
 
+  const roomSchema = "room_" + data.roomId;
+
   const updateQuery = await client
-    .from("user")
+    .schema(roomSchema)
+    .from("joined_user")
     .update({
-      name: data.name,
-      date_of_birth: data.dateOfBirth,
-      bio: data.bio,
-      gender: data.gender,
+      name: data.userDetails.name,
+      date_of_birth: data.userDetails.dateOfBirth,
+      bio: data.userDetails.bio,
+      gender: data.userDetails.gender,
     })
     .eq("id", session.user.id);
 
@@ -177,6 +202,7 @@ export async function updateUser(
   }
 
   const preferenceQuery = await client
+    .schema(roomSchema)
     .from("preference")
     .select("id")
     .eq("user_id", session.user.id)
@@ -193,22 +219,28 @@ export async function updateUser(
 
   if (!preference) {
     const preferenceId = uuidv4();
-    const addPreference = await client.from("preference").insert({
-      id: preferenceId,
-      user_id: session.user.id,
-      preferred_gender: data.preferredGender,
-    });
+    const addPreference = await client
+      .schema(roomSchema)
+      .from("preference")
+      .insert({
+        id: preferenceId,
+        user_id: session.user.id,
+        preferred_gender: data.userDetails.preferredGender,
+      });
 
     if (addPreference.error) {
       console.error("Error adding preference", addPreference.error);
       throw new Error("Error adding preference");
     }
 
-    for (const interest of data.interests) {
-      const addPreferenceTag = await client.from("preference_tag").insert({
-        preference_id: preferenceId,
-        tag_id: interest,
-      });
+    for (const interest of data.userDetails.interests) {
+      const addPreferenceTag = await client
+        .schema(roomSchema)
+        .from("preference_tag")
+        .insert({
+          preference_id: preferenceId,
+          tag_id: interest,
+        });
 
       if (addPreferenceTag.error) {
         console.error("Error adding preference tag", addPreferenceTag.error);
@@ -217,9 +249,10 @@ export async function updateUser(
     }
   } else {
     const updatePreference = await client
+      .schema(roomSchema)
       .from("preference")
       .update({
-        preferred_gender: data.preferredGender,
+        preferred_gender: data.userDetails.preferredGender,
       })
       .eq("id", preference.id);
 
@@ -229,6 +262,7 @@ export async function updateUser(
     }
 
     const deletePreferenceTag = await client
+      .schema(roomSchema)
       .from("preference_tag")
       .delete()
       .eq("preference_id", preference.id);
@@ -238,11 +272,14 @@ export async function updateUser(
       throw new Error("Error deleting preference tag");
     }
 
-    for (const interest of data.interests) {
-      const addPreferenceTag = await client.from("preference_tag").insert({
-        preference_id: preference.id,
-        tag_id: interest,
-      });
+    for (const interest of data.userDetails.interests) {
+      const addPreferenceTag = await client
+        .schema(roomSchema)
+        .from("preference_tag")
+        .insert({
+          preference_id: preference.id,
+          tag_id: interest,
+        });
 
       if (addPreferenceTag.error) {
         console.error("Error adding preference tag", addPreferenceTag.error);
@@ -253,7 +290,10 @@ export async function updateUser(
   return true;
 }
 
-export async function getProfileCompletions(client: TypedSupabaseClient) {
+export async function getProfileCompletions(
+  client: TypedSupabaseClient,
+  data: { roomId: string },
+) {
   const {
     data: { session },
     error,
@@ -264,6 +304,7 @@ export async function getProfileCompletions(client: TypedSupabaseClient) {
   }
 
   const profileCompletionResponse = await client.rpc("get_profile_completion", {
+    room_id: data.roomId,
     current_user_id: session.user.id,
   });
 
@@ -291,10 +332,10 @@ export async function getOtherUserFromMath(
     throw new Error("Error fetching session");
   }
 
-  console.log("room_" + data.roomId);
+  const roomSchema = "room_" + data.roomId;
 
   const matchQuery = await client
-    .schema("room_" + data.roomId)
+    .schema(roomSchema)
     .from("match")
     .select("*")
     .eq("id", data.matchId)
@@ -311,7 +352,8 @@ export async function getOtherUserFromMath(
       : matchQuery.data.initiator;
 
   const userQuery = await client
-    .from("user")
+    .schema(roomSchema)
+    .from("joined_user")
     .select("*")
     .eq("id", otherUserId)
     .single();
@@ -326,7 +368,12 @@ export async function getOtherUserFromMath(
 
 export async function uploadUserImage(
   client: TypedSupabaseClient,
-  data: { file: File | Blob; imageId?: number; isProfile: boolean },
+  data: {
+    roomId: string;
+    file: File | Blob;
+    imageId?: number;
+    isProfile: boolean;
+  },
 ) {
   const {
     data: { session },
@@ -338,12 +385,16 @@ export async function uploadUserImage(
   }
 
   const path = getUserImagePath(
+    data.roomId,
     session.user.id,
     data.isProfile ? "profile" : `image_${data.imageId}`,
   );
   uploadToStorage(client, { file: data.file, path });
 
+  const roomSchema = "room_" + data.roomId;
+
   const mediaQuery = await client
+    .schema(roomSchema)
     .from("media")
     .select("id")
     .eq("owner_id", session.user.id)
@@ -354,6 +405,7 @@ export async function uploadUserImage(
 
   if (mediaQuery.data) {
     const mediaUpdateQuery = await client
+      .schema(roomSchema)
       .from("media")
       .update({
         updated_at: new Date(),
@@ -368,7 +420,7 @@ export async function uploadUserImage(
     }
   } else {
     const mediaId = uuidv4();
-    const mediaInsert = await client.from("media").insert({
+    const mediaInsert = await client.schema(roomSchema).from("media").insert({
       id: mediaId,
       owner_id: session.user.id,
       owner_type: "USER",
@@ -382,6 +434,7 @@ export async function uploadUserImage(
     }
 
     const userProfileImageInsertQuery = await client
+      .schema(roomSchema)
       .from("user_profile_image")
       .insert({
         user_id: session.user.id,
@@ -401,15 +454,21 @@ export async function uploadUserImage(
   return true;
 }
 
-export async function getCurrentUserImages(client: TypedSupabaseClient) {
+export async function getCurrentUserImages(
+  client: TypedSupabaseClient,
+  data: { roomId: string },
+) {
   const session = await getCurrentUserFromSession(client);
 
   if (!session.session?.user) {
     return null;
   }
 
+  const roomSchema = "room_" + data.roomId;
+
   const userQuery = await client
-    .from("user")
+    .schema(roomSchema)
+    .from("joined_user")
     .select("*")
     .eq("id", session.session.user.id)
     .throwOnError()
@@ -421,6 +480,7 @@ export async function getCurrentUserImages(client: TypedSupabaseClient) {
   }
 
   const userProfileImagesQuery = await client
+    .schema(roomSchema)
     .from("user_profile_image")
     .select("media_id")
     .eq("user_id", session.session.user.id)
@@ -437,6 +497,7 @@ export async function getCurrentUserImages(client: TypedSupabaseClient) {
 
   for (const userProfileImage of userProfileImagesQuery.data) {
     const mediaQuery = await client
+      .schema(roomSchema)
       .from("media")
       .select("bucket_name, path")
       .eq("id", userProfileImage.media_id)
@@ -460,8 +521,13 @@ export async function getCurrentUserImages(client: TypedSupabaseClient) {
   return userImages;
 }
 
-export async function getTags(client: TypedSupabaseClient) {
+export async function getTags(
+  client: TypedSupabaseClient,
+  data: { roomId: string },
+) {
+  const roomSchema = "room_" + data.roomId;
   const tagQuery = await client
+    .schema(roomSchema)
     .from("tag")
     .select("id ,name")
     .order("name", { ascending: true });

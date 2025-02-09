@@ -31,12 +31,15 @@ export async function addUserToRoom(
     throw new Error("Error fetching room");
   }
 
+  // Get room schema dynamically
+  const roomSchema = "room_" + roomQuery.data.id;
+
   // Check if user is already a member of the room
   const existingMember = await client
-    .from("room_participants")
+    .schema(roomSchema)
+    .from("joined_user")
     .select("*")
-    .eq("room_id", roomQuery.data.id)
-    .eq("user_id", session.user.id)
+    .eq("id", session.user.id)
     .single();
 
   if (existingMember.data) {
@@ -45,16 +48,14 @@ export async function addUserToRoom(
     throw error;
   }
 
-  // Get room schema dynamically
-  const roomSchema = "room_" + roomQuery.data.id;
-
   const insertQuery = await client
     .schema(roomSchema)
     .from("joined_user")
     .insert({
       id: session.user.id,
       role: "USER",
-      kozhi_meter: 50,
+      kozhi_meter: 50, //todo: set the details from the room uploader data
+      name: session.user.user_metadata.name,
     });
 
   if (insertQuery.error) {
@@ -62,7 +63,7 @@ export async function addUserToRoom(
     throw insertQuery.error;
   }
 
-  const addToRoomParticipants = await client.from("room_participants").insert({
+  const addToRoomParticipants = await client.from("user_room").insert({
     room_id: roomQuery.data.id,
     user_id: session.user.id,
   });
@@ -110,7 +111,7 @@ export async function getAllRoomsForCurrentUser(client: TypedSupabaseClient) {
   }
 
   const roomQuery = await client
-    .from("room_participants")
+    .from("user_room")
     .select("room_id")
     .eq("user_id", session.user.id)
     .throwOnError();
@@ -251,8 +252,10 @@ export async function getMatchedUsers(
     throw new Error("Error fetching session");
   }
 
+  const roomSchema = "room_" + data.roomId;
+
   const matchQuery = await client
-    .schema("room_" + data.roomId)
+    .schema(roomSchema)
     .from("match")
     .select("*")
     .eq("status", "MATCHED")
@@ -273,13 +276,14 @@ export async function getMatchedUsers(
       match.initiator === session.user.id ? match.receiver : match.initiator;
 
     const user = await client
-      .from("user")
+      .schema(roomSchema)
+      .from("joined_user")
       .select("*")
       .eq("id", otherUserId)
       .single();
 
     const lastMessageQuery = await client
-      .schema("room_" + data.roomId)
+      .schema(roomSchema)
       .from("message")
       .select("*")
       .eq("match_id", match.id)

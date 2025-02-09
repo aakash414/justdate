@@ -24,7 +24,7 @@ export const FeedCard = ({
 }) => {
   const likeUser = useLikeUser();
 
-  const { data: imageUrls } = useMediaUrls(feed.images || []);
+  const { data: imageUrls } = useMediaUrls(roomId, feed.images || []);
 
   const [index, setIndex] = useState(0);
   const [prevIndex, setPrevIndex] = useState(1);
@@ -124,12 +124,13 @@ export const FeedCard = ({
         {imageUrls?.map((src, i) => (
           <div
             key={i}
-            className={`absolute inset-0 transition-opacity duration-500 ${i === index
+            className={`absolute inset-0 transition-opacity duration-500 ${
+              i === index
                 ? "opacity-100 z-20"
                 : prevIndex === i
                   ? "opacity-0 z-30"
                   : "opacity-0 z-0"
-              }`}
+            }`}
           >
             {!loadedImages[i] && (
               <div className="absolute inset-0 flex items-center justify-center bg-gray-300 animate-pulse" />
@@ -138,8 +139,9 @@ export const FeedCard = ({
               src={src || ""}
               width={100}
               height={100}
-              className={`object-cover h-full w-full transition-opacity duration-500 ${loadedImages[i] || !isLoading ? "opacity-100" : "opacity-0"
-                }`}
+              className={`object-cover h-full w-full transition-opacity duration-500 ${
+                loadedImages[i] || !isLoading ? "opacity-100" : "opacity-0"
+              }`}
               alt={`slide-${i}`}
               onLoad={() => handleImageLoad(i)}
             />
@@ -216,8 +218,9 @@ export const FeedCard = ({
                   transition={{ duration: 0.3 }}
                 >
                   <Heart
-                    className={`w-7 h-7 ${isLiked ? "fill-white stroke-white" : "stroke-white"
-                      } transition-colors duration-200`}
+                    className={`w-7 h-7 ${
+                      isLiked ? "fill-white stroke-white" : "stroke-white"
+                    } transition-colors duration-200`}
                     strokeWidth={2}
                   />
                 </motion.div>

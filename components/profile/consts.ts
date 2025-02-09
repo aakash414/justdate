@@ -35,6 +35,18 @@ export const editUserformSchema = z
       message: "preferred gender is required",
       path: ["preferredGender"],
     },
+  )
+  .refine(
+    (data) => {
+      if (!data.dateOfBirth) {
+        return false;
+      }
+      return true;
+    },
+    {
+      message: "date of birth is required",
+      path: ["dateOfBirth"],
+    },
   );
 
 export type editUserFormValues = z.infer<typeof editUserformSchema>;

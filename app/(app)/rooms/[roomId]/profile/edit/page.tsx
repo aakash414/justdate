@@ -35,19 +35,24 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { MultiSelect } from "@/components/ui/multi-select";
-import { useEffect } from "react";
+import { use, useEffect } from "react";
 import {
   editUserformSchema,
   editUserFormValues,
 } from "@/components/profile/consts";
 import { toast } from "sonner";
 
-export default function EditProfile() {
+export default function EditProfile({
+  params,
+}: {
+  params: Promise<{ roomId: string }>;
+}) {
+  const { roomId } = use(params);
   const router = useRouter();
   const { data: userDetails, isLoading } =
-    useGetCurrentUserDetailsWithPreference();
-  const { data: tags } = useGetTags();
-  const updateUser = useUpdateUser();
+    useGetCurrentUserDetailsWithPreference(roomId);
+  const { data: tags } = useGetTags(roomId);
+  const updateUser = useUpdateUser(roomId);
 
   const interests =
     tags?.map((tag) => ({
@@ -91,7 +96,7 @@ export default function EditProfile() {
       await updateUser.mutateAsync(data).then((res) => {
         if (res) {
           toast.success("Profile updated successfully");
-          router.push("/profile");
+          router.push(`/rooms/${roomId}/profile`);
         } else {
           toast.error("Error updating profile");
         }
@@ -292,6 +297,7 @@ export default function EditProfile() {
                           field.onChange(values);
                         }}
                         placeholder="Select up to 3 interests"
+                        limit={3}
                       />
                     </FormControl>
                     <FormMessage />

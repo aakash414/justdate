@@ -2,8 +2,12 @@ import { TypedSupabaseClient } from "@/types/supabase/types";
 
 export const BUCKET_NAME = process.env.NEXT_PUBLIC_SUPABASE_BUCKET as string;
 
-export const getUserImagePath = (userId: string, fileName: string) => {
-  return `user/${userId}/${fileName}`;
+export const getUserImagePath = (
+  roomId: string,
+  userId: string,
+  fileName: string,
+) => {
+  return `${roomId}user/${userId}/${fileName}`;
 };
 
 export async function uploadToStorage(
@@ -46,9 +50,11 @@ export async function getFileSingedUrl(
 
 export async function getFileUrlFromMediaId(
   client: TypedSupabaseClient,
-  data: { mediaId: string },
+  data: { roomId: string; mediaId: string },
 ) {
+  const roomSchema = "room_" + data.roomId;
   const mediaQuery = await client
+    .schema(roomSchema)
     .from("media")
     .select("bucket_name, path")
     .eq("id", data.mediaId)
