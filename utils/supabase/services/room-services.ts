@@ -252,8 +252,10 @@ export async function getMatchedUsers(
     throw new Error("Error fetching session");
   }
 
+  const roomSchema = "room_" + data.roomId;
+
   const matchQuery = await client
-    .schema("room_" + data.roomId)
+    .schema(roomSchema)
     .from("match")
     .select("*")
     .eq("status", "MATCHED")
@@ -274,13 +276,14 @@ export async function getMatchedUsers(
       match.initiator === session.user.id ? match.receiver : match.initiator;
 
     const user = await client
-      .from("user")
+      .schema(roomSchema)
+      .from("joined_user")
       .select("*")
       .eq("id", otherUserId)
       .single();
 
     const lastMessageQuery = await client
-      .schema("room_" + data.roomId)
+      .schema(roomSchema)
       .from("message")
       .select("*")
       .eq("match_id", match.id)

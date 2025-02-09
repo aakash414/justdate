@@ -50,9 +50,11 @@ export async function getFileSingedUrl(
 
 export async function getFileUrlFromMediaId(
   client: TypedSupabaseClient,
-  data: { mediaId: string },
+  data: { roomId: string; mediaId: string },
 ) {
+  const roomSchema = "room_" + data.roomId;
   const mediaQuery = await client
+    .schema(roomSchema)
     .from("media")
     .select("bucket_name, path")
     .eq("id", data.mediaId)

@@ -146,11 +146,7 @@ export function ProfilePage({ roomId }: { roomId: string }) {
             size="icon"
             className="text-white"
             onClick={() => {
-              if (window.history.state?.idx > 0) {
-                router.back();
-              } else {
-                router.push("/");
-              }
+              router.push(`/rooms/${roomId}`);
             }}
           >
             <ArrowLeft className="w-6 h-6" />

@@ -332,10 +332,10 @@ export async function getOtherUserFromMath(
     throw new Error("Error fetching session");
   }
 
-  console.log("room_" + data.roomId);
+  const roomSchema = "room_" + data.roomId;
 
   const matchQuery = await client
-    .schema("room_" + data.roomId)
+    .schema(roomSchema)
     .from("match")
     .select("*")
     .eq("id", data.matchId)
@@ -352,7 +352,8 @@ export async function getOtherUserFromMath(
       : matchQuery.data.initiator;
 
   const userQuery = await client
-    .from("user")
+    .schema(roomSchema)
+    .from("joined_user")
     .select("*")
     .eq("id", otherUserId)
     .single();

@@ -7,12 +7,18 @@ import { motion } from "framer-motion";
 
 interface ProfileCompletionScreenProps {
   percentage: number;
+  roomId: string;
 }
 
 export const ProfileCompletionScreen = ({
   percentage,
+  roomId,
 }: ProfileCompletionScreenProps) => {
   const router = useRouter();
+
+  const navigateToProfile = () => {
+    router.push(`/rooms/${roomId}/profile`);
+  };
 
   return (
     <div className="h-dvh w-screen bg-gradient-to-br from-[#2D1B2E] to-[#1A1A2E] flex items-center justify-center">
@@ -67,7 +73,7 @@ export const ProfileCompletionScreen = ({
           }}
         >
           <Button
-            onClick={() => router.push("/profile")}
+            onClick={navigateToProfile}
             className="bg-[#FF9B5C] hover:bg-[#FF8C4B] text-white px-8 py-3 rounded-full text-lg font-semibold shadow-lg transition-all duration-300"
           >
             Complete Profile

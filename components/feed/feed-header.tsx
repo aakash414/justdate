@@ -14,7 +14,7 @@ const FeedHeader = ({ roomId }: { roomId: string }) => {
   };
 
   const navigateToProfile = () => {
-    router.push("/profile");
+    router.push(`/rooms/${roomId}/profile`);
   };
 
   const navigateToMessages = () => {

@@ -63,7 +63,7 @@ export function useGetOtherUserFromMatch({
 }) {
   const supabase = useSupabaseBrowser();
   return useQuery({
-    queryKey: ["otherUser", matchId],
+    queryKey: ["otherUser", roomId, matchId],
     queryFn: () => getOtherUserFromMath(supabase, { matchId, roomId }),
   });
 }

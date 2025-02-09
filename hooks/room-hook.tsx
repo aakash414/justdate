@@ -63,7 +63,7 @@ export function useLikeUser() {
 export function useGetMatchedUsers(roomId: string) {
   const supabase = useSupabaseBrowser();
   return useQuery({
-    queryKey: ["matched-users"],
+    queryKey: ["matched-users", roomId],
     queryFn: () => getMatchedUsers(supabase, { roomId }),
   });
 }
