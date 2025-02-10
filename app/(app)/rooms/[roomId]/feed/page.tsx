@@ -16,7 +16,7 @@ import NoProfileFoundScreen from "@/components/feed/no-profile-found-screen";
 import { FeedCompletionScreen } from "@/components/feed/feed-completion-screen";
 
 const SWIPE_THRESHOLD = 100;
-const WHEEL_TIMEOUT = 200; // Debounce timeout for wheel events
+const WHEEL_TIMEOUT = 200;
 
 export default function Match({
   params,
@@ -25,7 +25,6 @@ export default function Match({
 }) {
   const { roomId } = use(params);
   const { data: userFeeds, isLoading } = useGetRoomFeed(roomId);
-  console.log("userFeeds", userFeeds);
   const {
     data: profileCompletionPercentage,
     isLoading: isProfileCompletionPercentageLoading,
@@ -39,8 +38,8 @@ export default function Match({
   const y = useMotionValue(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isScrollLocked, setIsScrollLocked] = useState(false);
+  const [showFeedEnd, setShowFeedEnd] = useState(false);
 
-  // Add a ref to store timeouts
   const scrollTimeoutRef = useRef<{
     transition: NodeJS.Timeout | null;
     unlock: NodeJS.Timeout | null;
@@ -60,24 +59,27 @@ export default function Match({
     setIsScrollLocked(false);
   };
 
+  // Update isLastCard whenever feeds or currentIndex changes
+  useEffect(() => {
+    console.log("feeds.length", feeds.length);
+    if (feeds.length > 0) {
+      setShowFeedEnd(feeds.length > 0 ? currentIndex === feeds.length : false);
+    }
+  }, [feeds.length, currentIndex]);
+
+  // Initialize feeds when userFeeds data is available
   useEffect(() => {
     if (userFeeds) {
       setFeeds(userFeeds);
       setCurrentIndex(0);
+      setShowFeedEnd(false); // Reset isLastCard when new feeds are loaded
     }
   }, [userFeeds]);
 
   const handleScroll = (event: WheelEvent) => {
     event.preventDefault();
-    console.log("Scroll event triggered", {
-      deltaY: event.deltaY,
-      currentIndex,
-      feedsLength: feeds.length,
-      isScrollLocked,
-    });
 
-    if (isTransitioning || currentIndex === feeds.length || isScrollLocked)
-      return;
+    if (isTransitioning || isScrollLocked || showFeedEnd) return;
 
     const deltaY = event.deltaY;
     if (Math.abs(deltaY) > 5) {
@@ -148,7 +150,7 @@ export default function Match({
     info: PanInfo,
   ) => {
     setIsDragging(false);
-    if (isTransitioning) return;
+    if (isTransitioning || showFeedEnd) return;
 
     const yOffset = info.offset.y;
     const velocity = info.velocity.y;
@@ -172,26 +174,27 @@ export default function Match({
   };
 
   const handleRemoveFeed = (index: number) => {
-    setFeeds((prevFeeds) => prevFeeds.filter((_, i) => i !== index));
-    // setCurrentIndex((prevIndex) => {
-    //   if (prevIndex >= feeds.length - 1) {
-    //     return Math.max(0, feeds.length - 2);
-    //   }
-    //   return prevIndex;
-    // });
+    const newFeeds = feeds.filter((_, i) => i !== index);
+    setFeeds(newFeeds);
+    setCurrentIndex((prev) => Math.min(prev, newFeeds.length - 1));
+    setShowFeedEnd(newFeeds.length === 0);
   };
 
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    console.log("Setting up window scroll listener");
     window.addEventListener("wheel", handleScroll, { passive: false });
 
     return () => {
-      console.log("Cleaning up window scroll listener");
       window.removeEventListener("wheel", handleScroll);
     };
-  }, [feeds.length, currentIndex, isTransitioning, isScrollLocked]);
+  }, [
+    feeds.length,
+    currentIndex,
+    isTransitioning,
+    isScrollLocked,
+    showFeedEnd,
+  ]);
 
   if (isProfileCompletionPercentageLoading || isLoading || !userFeeds) {
     return <FeedSkeleton />;
@@ -209,24 +212,23 @@ export default function Match({
     );
   }
 
-  if (feeds.length === 0 && userFeeds.length == 0) {
+  if (feeds.length === 0 && !showFeedEnd) {
     return <NoProfileFoundScreen roomId={roomId} />;
   }
 
-  const isLastCard = feeds.length > 0 ? currentIndex === feeds.length : false;
-
   return (
-    <div className="h-screen w-full bg-gradient-to-br from-[#2D1B2E] to-[#1A1A2E]  overflow-hidden">
+    <div className="h-screen w-full bg-gradient-to-br from-[#2D1B2E] to-[#1A1A2E] overflow-hidden">
       <div
         className="relative h-full w-full max-w-lg mx-auto"
         ref={dragConstraints}
       >
         <AnimatePresence mode="popLayout">
-          {isLastCard ? (
+          {showFeedEnd ? (
             <FeedCompletionScreen
               onStartOver={() => {
                 setCurrentIndex(0);
                 setDirection(-1);
+                setShowFeedEnd(false);
               }}
             />
           ) : (
@@ -269,7 +271,6 @@ export default function Match({
                     onDragEnd={handleDragEnd}
                     onDrag={() => y.set(0)}
                     initial={{
-                      // y: direction > 0 ? window.innerHeight * 0.6 : -window.innerHeight * 0.6,
                       opacity: 0,
                       scale: 0.9,
                     }}

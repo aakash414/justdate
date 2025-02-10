@@ -82,6 +82,12 @@ export const FeedCard = ({
     });
   };
 
+  const removeFeedHandler = () => {
+    setTimeout(() => {
+      removeFeed();
+    }, 500);
+  };
+
   const likeHandler = () => {
     if (isLiked) return;
     setIsLiked(true);
@@ -95,7 +101,7 @@ export const FeedCard = ({
           if (data) {
             setShowMatchModal(true);
           } else {
-            removeFeed();
+            removeFeedHandler();
           }
         },
       },
@@ -103,7 +109,7 @@ export const FeedCard = ({
     setShowHeart(true);
     setTimeout(() => {
       setShowHeart(false);
-    }, 1000);
+    }, 700);
   };
 
   const onLickClick = () => {
@@ -112,7 +118,7 @@ export const FeedCard = ({
 
   const handleMathModalClose = () => {
     setShowMatchModal(false);
-    removeFeed();
+    removeFeedHandler();
   };
 
   return (
