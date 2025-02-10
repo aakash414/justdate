@@ -363,7 +363,21 @@ export async function getOtherUserFromMath(
     throw new Error("Error fetching user");
   }
 
-  return userQuery.data as User;
+  let profile = null;
+  try {
+    profile = await getUserProfile(client, {
+      userId: otherUserId,
+      roomId: data.roomId,
+    });
+  } catch {
+    profile = null;
+  }
+
+  const user: User = {
+    ...userQuery.data,
+    profile,
+  };
+  return user;
 }
 
 export async function uploadUserImage(
