@@ -190,7 +190,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-pink-50">
+    <div className="flex flex-col h-dvh bg-pink-50">
       <header className="flex items-center p-4 border-b bg-white">
         {isReceiverLoading || !receiver ? (
           <ChatHeaderSkeleton />
