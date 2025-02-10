@@ -2,13 +2,13 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import { MessageCircle, User } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useGetRoom, useGetRoomSummary } from "@/hooks/room-hook";
 import { useGetCurrentUser } from "@/hooks/user-hook";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { ProgressMeter } from "@/components/profile/progress-meter";
 import { use } from "react";
+import Link from "next/link";
 
 export default function Room({
   params,
@@ -16,24 +16,11 @@ export default function Room({
   params: Promise<{ roomId: string }>;
 }) {
   const { roomId } = use(params);
-  const router = useRouter();
   const { data: currentUser, isLoading: isCurrentUserDetailsLoading } =
     useGetCurrentUser(roomId);
   const { data: room } = useGetRoom(roomId);
   const { data: roomSummary, isLoading: isRoomSummaryLoading } =
     useGetRoomSummary(roomId);
-
-  const navigateToFeed = () => {
-    router.push(`/rooms/${roomId}/feed`);
-  };
-
-  const navigateToProfile = () => {
-    router.push(`/rooms/${roomId}/profile`);
-  };
-
-  const navigateToMessages = () => {
-    router.push(`/rooms/${roomId}/messages`);
-  };
 
   return (
     <div className="min-h-screen bg-[#F7EAEE]">
@@ -43,22 +30,24 @@ export default function Room({
           <div className="flex justify-between items-center">
             <h1 className="text-2xl font-bold text-pink-600">justdate.</h1>
             <div className="flex gap-4">
-              <motion.button
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                onClick={navigateToMessages}
-                className="text-gray-600 hover:text-pink-600 transition-colors"
-              >
-                <MessageCircle className="w-6 h-6" />
-              </motion.button>
-              <motion.button
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                onClick={navigateToProfile}
-                className="text-gray-600 hover:text-pink-600 transition-colors"
-              >
-                <User className="w-6 h-6" />
-              </motion.button>
+              <Link href={`/rooms/${roomId}/messages`} prefetch>
+                <motion.button
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  className="text-gray-600 hover:text-pink-600 transition-colors"
+                >
+                  <MessageCircle className="w-6 h-6" />
+                </motion.button>
+              </Link>
+              <Link href={`/rooms/${roomId}/profile`} prefetch>
+                <motion.button
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  className="text-gray-600 hover:text-pink-600 transition-colors"
+                >
+                  <User className="w-6 h-6" />
+                </motion.button>
+              </Link>
             </div>
           </div>
 
@@ -131,15 +120,16 @@ export default function Room({
                   />
                 </motion.div>
               </motion.div>
-              <motion.button
-                onClick={navigateToFeed}
-                className="px-6 py-3 bg-[#2D1B2E] text-white rounded-full text-sm md:text-lg transition-all duration-300 group-hover:bg-white group-hover:text-black group-hover:border group-hover:border-black"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ type: "spring", stiffness: 400 }}
-              >
-                Get Matched
-              </motion.button>
+              <Link href={`/rooms/${roomId}/feed`} prefetch>
+                <motion.button
+                  className="px-6 py-3 bg-[#2D1B2E] text-white rounded-full text-sm md:text-lg transition-all duration-300 group-hover:bg-white group-hover:text-black group-hover:border group-hover:border-black"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  transition={{ type: "spring", stiffness: 400 }}
+                >
+                  Get Matched
+                </motion.button>
+              </Link>
             </CardContent>
           </Card>
 
