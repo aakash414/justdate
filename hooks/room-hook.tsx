@@ -53,10 +53,16 @@ export function useGetRoomFeed(roomId: string) {
 }
 
 export function useLikeUser() {
+  const queryClient = useQueryClient();
   const supabase = useSupabaseBrowser();
   return useMutation({
     mutationFn: (data: { userId: string; roomId: string }) =>
       likeUser(supabase, data),
+    onSuccess: (_, variables) => {
+      void queryClient.invalidateQueries({
+        queryKey: ["kozhi-score", variables.roomId, variables.userId],
+      });
+    },
   });
 }
 
