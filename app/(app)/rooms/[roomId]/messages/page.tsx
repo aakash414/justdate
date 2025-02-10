@@ -9,6 +9,7 @@ import { MessageCard } from "@/components/messages/message-card";
 import { MessageCardSkeleton } from "@/components/messages/message-card-skeleton";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useMatchedUserProfiles } from "@/hooks/media-hook";
 
 export default function MessagesPage({
   params,
@@ -16,10 +17,13 @@ export default function MessagesPage({
   params: Promise<{ roomId: string }>;
 }) {
   const { roomId } = use(params);
-  const { data: users, isLoading } = useGetMatchedUsers(roomId);
+  const { data: matchedUsers, isLoading: isLoadingMatches } = useGetMatchedUsers(roomId);
+  const { data: usersWithProfiles, isLoading: isLoadingProfiles } = useMatchedUserProfiles(roomId, matchedUsers);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredUsers = users?.filter((user) =>
+  const isLoading = isLoadingMatches || isLoadingProfiles;
+
+  const filteredUsers = usersWithProfiles?.filter((user) =>
     user.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
