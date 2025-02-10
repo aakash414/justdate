@@ -38,7 +38,7 @@ export default function ChatPage({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 20 }}
         transition={{ duration: 0.3 }}
-        className="flex flex-col flex-1 h-screen bg-white max-w-xl mx-auto border-l border-r border-gray-300" 
+        className="flex flex-col flex-1 h-dvh bg-white max-w-xl mx-auto border-l border-r border-gray-300"
       >
         <Chat matchId={matchId} roomId={roomId} />
       </motion.div>
