@@ -297,7 +297,7 @@ export async function getMatchedUsers(
       ...user.data,
       match_id: match.id,
       last_message: lastMessageQuery.data
-        ? decryptText(lastMessageQuery.data.text)
+        ? decryptText(lastMessageQuery.data.text, match.id)
         : null,
       last_message_time: lastMessageQuery.data
         ? lastMessageQuery.data.created_at
