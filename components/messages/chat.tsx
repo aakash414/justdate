@@ -213,9 +213,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
 
         {showLoader && (
           <div className="absolute inset-0 z-50 flex items-center justify-center bg-transparent">
-            <div className="bg-white rounded-full p-4 shadow-lg">
-              <Loader2 className="h-8 w-8 animate-spin text-[#F5855D]" />
-            </div>
+            <Loader2 className="h-8 w-8 animate-spin text-[#F5855D]" />
           </div>
         )}
 
