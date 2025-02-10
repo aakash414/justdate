@@ -16,12 +16,9 @@ export function encodedRedirect(
   return redirect(`${path}?${type}=${encodeURIComponent(message)}`);
 }
 
-const getSecrete = (matchId: string) =>  {
-    return matchId.split("-").slice(1, 4).join("");
-}
 
 export function encryptText(text: string, matchId : string) {
-    const secret = crypto.createHash("sha256").update(getSecrete(matchId)).digest();
+    const secret = crypto.createHash("sha256").update(matchId).digest();
     const iv = crypto.randomBytes(16);
     const cipher = crypto.createCipheriv("aes-256-cbc", secret, iv);
     let encrypted = cipher.update(text, "utf8", "hex");
@@ -30,7 +27,7 @@ export function encryptText(text: string, matchId : string) {
 }
 
 export function decryptText(encryptedText: string, matchId : string) {
-    const secret = crypto.createHash("sha256").update(getSecrete(matchId)).digest();
+    const secret = crypto.createHash("sha256").update(matchId).digest();
     const iv = Buffer.from(encryptedText.slice(0, 32), "hex");
     const encrypted = encryptedText.slice(32);
     const decipher = crypto.createDecipheriv("aes-256-cbc", secret, iv);
