@@ -137,8 +137,7 @@ export const FeedCard = ({
             )}
             <Image
               src={src || ""}
-              width={100}
-              height={100}
+              layout="fill"
               className={`object-cover h-full w-full transition-opacity duration-500 ${
                 loadedImages[i] || !isLoading ? "opacity-100" : "opacity-0"
               }`}
@@ -232,9 +231,9 @@ export const FeedCard = ({
             {feed.tags.map((tag, i) => (
               <div
                 key={i}
-                className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-2"
+                className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-1"
               >
-                <p className="text-xs md:text-base font-medium text-white">
+                <p className="text-xs md:text-sm font-medium text-white">
                   {tag.length > 10 ? tag.substring(0, 10) + "..." : tag}
                 </p>
               </div>
