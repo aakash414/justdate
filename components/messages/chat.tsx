@@ -279,13 +279,6 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
             onChange={(e) => setNewMessage(e.target.value)}
             className="flex-1 rounded-full border-gray-300 focus:border-gray-400 focus:ring-0"
             disabled={isReceiverLoading || !receiver || sendMessage.isPending}
-            onBlur={() => {
-              if (!isReceiverLoading && receiver && !sendMessage.isPending) {
-                requestAnimationFrame(() => {
-                  inputRef.current?.focus();
-                });
-              }
-            }}
           />
           <Button
             type="submit"
