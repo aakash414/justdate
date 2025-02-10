@@ -18,7 +18,7 @@ export default function Room({
   const { roomId } = use(params);
   const { data: currentUser, isLoading: isCurrentUserDetailsLoading } =
     useGetCurrentUser(roomId);
-  const { data: room, isLoading: isRoomLoading, isFetched: isRoomFetched } = useGetRoom(roomId);
+  const { data: room, isFetched: isRoomFetched } = useGetRoom(roomId);
   const { data: roomSummary, isLoading: isRoomSummaryLoading } =
     useGetRoomSummary(roomId);
 
