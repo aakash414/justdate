@@ -156,7 +156,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
 
     const message: Message = {
       id: uuidv4(),
-      text: encryptText(newMessage),
+      text: encryptText(newMessage, matchId),
       send_by: me,
       match_id: matchId,
       created_at: new Date().toISOString(),
@@ -247,7 +247,7 @@ export function Chat({ matchId, roomId }: { matchId: string; roomId: string }) {
                         : "bg-[#FFE6E6] text-black"
                     }`}
                   >
-                    <p>{decryptText(message.text)}</p>
+                    <p>{decryptText(message.text, matchId)}</p>
                     <p className="text-xs text-gray-500 mt-1">
                       {formatDate(message.created_at)}
                     </p>

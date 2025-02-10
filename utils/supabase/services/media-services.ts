@@ -37,15 +37,9 @@ export async function getFileSingedUrl(
 ) {
   const response = await client.storage
     .from(data.bucket_name)
-    .createSignedUrl(data.path, 60);
+    .getPublicUrl(data.path);
 
-  console.log("response", response);
-
-  if (response.error) {
-    console.error("Error getting signed url", response.error);
-    // throw new Error("Error getting signed url");
-  }
-  return response.data?.signedUrl;
+  return response.data?.publicUrl;
 }
 
 export async function getFileUrlFromMediaId(

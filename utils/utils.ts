@@ -16,18 +16,21 @@ export function encodedRedirect(
   return redirect(`${path}?${type}=${encodeURIComponent(message)}`);
 }
 
+const getSecrete = (matchId: string) =>  {
+    return matchId.split("-").slice(1, 4).join("");
+}
 
-const secret = crypto.createHash("sha256").update(process.env.NEXT_PUBLIC_SECRET || "").digest();
-const iv = crypto.randomBytes(16);
-
-export function encryptText(text: string) {
+export function encryptText(text: string, matchId : string) {
+    const secret = crypto.createHash("sha256").update(getSecrete(matchId)).digest();
+    const iv = crypto.randomBytes(16);
     const cipher = crypto.createCipheriv("aes-256-cbc", secret, iv);
     let encrypted = cipher.update(text, "utf8", "hex");
     encrypted += cipher.final("hex");
     return iv.toString("hex") + encrypted;
 }
 
-export function decryptText(encryptedText: string) {
+export function decryptText(encryptedText: string, matchId : string) {
+    const secret = crypto.createHash("sha256").update(getSecrete(matchId)).digest();
     const iv = Buffer.from(encryptedText.slice(0, 32), "hex");
     const encrypted = encryptedText.slice(32);
     const decipher = crypto.createDecipheriv("aes-256-cbc", secret, iv);
