@@ -18,15 +18,25 @@ export default function Room({
   const { roomId } = use(params);
   const { data: currentUser, isLoading: isCurrentUserDetailsLoading } =
     useGetCurrentUser(roomId);
-  const { data: room } = useGetRoom(roomId);
+  const { data: room, isLoading: isRoomLoading, isFetched: isRoomFetched } = useGetRoom(roomId);
   const { data: roomSummary, isLoading: isRoomSummaryLoading } =
     useGetRoomSummary(roomId);
+
+
+
+  if (isRoomFetched && !room) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F7EAEE]">
+        <p className="mt-4 text-gray-700 text-lg font-semibold">No rooms found</p>
+        <p className="text-gray-500">Try joining a new one.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F7EAEE]">
       <div className="max-w-2xl mx-auto py-6 px-4">
         <div className="space-y-6">
-          {/* Header Card */}
           <div className="flex justify-between items-center">
             <h1 className="text-2xl font-bold text-pink-600">justdate.</h1>
             <div className="flex gap-4">
@@ -52,86 +62,109 @@ export default function Room({
           </div>
 
           {/* Main Room Card */}
-          <Card className="bg-[#F7EAEE] border-0 rounded-2xl overflow-hidden">
-            <div className="relative h-48">
-              <Image
-                src="https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9"
-                alt="Room background"
-                fill
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-6 text-white">
-                <h2 className="text-2xl font-semibold mb-2">
-                  {room?.name || "Loading..."}
-                </h2>
-                <p className="text-gray-200">
-                  Join the room to find your perfect match!
-                </p>
-              </div>
-            </div>
-          </Card>
+          {room && room.name ? (
+            <Card className="bg-[#F7EAEE] border-0 rounded-2xl overflow-hidden">
+              <div className="relative h-48">
+                <Image
+                  src="https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9"
+                  alt="Room background"
+                  fill
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-6 text-white">
+                  <h2 className="text-2xl font-semibold mb-2">
+                    {room?.name || "Loading..."}
+                  </h2>
+                  {room && (
+                    <div className="flex items-center space-x-2">
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${room.status === "NOT_STARTED"
+                          ? "bg-red-400"
+                          : room.status === "STARTED"
+                            ? "bg-green-400"
+                            : "bg-gray-400"
+                          }`}
+                      ></span>
+                      <p className="text-gray-400 text-xs">
+                        {room.status === "NOT_STARTED" && "Room has not started yet"}
+                        {room.status === "STARTED" && "Room is currently live"}
+                        {room.status === "COMPLETED" && "Room session has ended"}
 
-          <Card className="bg-[#F7EAEE] border-0 rounded-2xl group transition-all duration-300 hover:bg-[#E0C7CD] hover:shadow-lg">
-            <CardContent className="py-4 px-4 flex justify-between items-center">
-              <motion.div
-                className="flex flex-row"
-                initial="hidden"
-                animate="visible"
-                variants={{
-                  hidden: { opacity: 0, x: -20 },
-                  visible: { opacity: 1, x: 0 },
-                }}
-              >
-                <motion.div
-                  whileHover={{ scale: 1.1, zIndex: 10 }}
-                  transition={{ type: "spring", stiffness: 400 }}
-                >
-                  <Image
-                    src="https://randomuser.me/api/portraits/men/32.jpg"
-                    alt="User 1"
-                    className="rounded-full object-cover hover:ring-2 hover:ring-[#FF9B5C] transition-all"
-                    width={56}
-                    height={56}
-                  />
-                </motion.div>
-                <motion.div
-                  whileHover={{ scale: 1.1, zIndex: 10 }}
-                  transition={{ type: "spring", stiffness: 400 }}
-                >
-                  <Image
-                    src="https://randomuser.me/api/portraits/women/44.jpg"
-                    alt="User 2"
-                    className="rounded-full object-cover -ml-4 hover:ring-2 hover:ring-[#FF9B5C] transition-all"
-                    width={56}
-                    height={56}
-                  />
-                </motion.div>
-                <motion.div
-                  whileHover={{ scale: 1.1, zIndex: 10 }}
-                  transition={{ type: "spring", stiffness: 400 }}
-                >
-                  <Image
-                    src="https://randomuser.me/api/portraits/men/50.jpg"
-                    alt="User 3"
-                    className="rounded-full object-cover -ml-4 hover:ring-2 hover:ring-[#FF9B5C] transition-all"
-                    width={56}
-                    height={56}
-                  />
-                </motion.div>
-              </motion.div>
-              <Link href={`/rooms/${roomId}/feed`} prefetch>
-                <motion.button
-                  className="px-6 py-3 bg-[#2D1B2E] text-white rounded-full text-sm md:text-lg transition-all duration-300 group-hover:bg-white group-hover:text-black group-hover:border group-hover:border-black"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  transition={{ type: "spring", stiffness: 400 }}
-                >
-                  Get Matched
-                </motion.button>
-              </Link>
-            </CardContent>
-          </Card>
+                      </p>
+                    </div>
+                  )}
+                  <p className="text-gray-200 text-sm">
+                    Jump in and find your perfect match!
+                  </p>
+                </div>
+              </div>
+            </Card>
+          ) : (
+            <Card className="bg-gray-200 border-0 rounded-2xl overflow-hidden animate-pulse">
+              <div className="relative h-48 bg-gray-200">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-6 text-white">
+                  <div className="h-6 w-40 bg-gray-400 rounded mb-2" />
+                  <div className="h-4 w-60 bg-gray-400 rounded" />
+                </div>
+              </div>
+            </Card>
+          )
+          }
+          {room?.status === "STARTED" && (
+            room?.name ? (
+              <Card className="bg-[#F7EAEE] border-0 rounded-2xl group transition-all duration-300 hover:bg-[#E0C7CD] hover:shadow-lg">
+                <CardContent className="py-4 px-4 flex justify-between items-center">
+                  <motion.div
+                    className="flex flex-row"
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ type: "spring", stiffness: 200 }}
+                  >
+                    {[32, 44, 50].map((id, index) => (
+                      <motion.div
+                        key={id}
+                        whileHover={{ scale: 1.1, zIndex: 10 }}
+                        transition={{ type: "spring", stiffness: 400 }}
+                        className={index > 0 ? "-ml-4" : ""}
+                      >
+                        <Image
+                          src={`https://randomuser.me/api/portraits/${index % 2 === 0 ? "men" : "women"}/${id}.jpg`}
+                          alt={`User ${index + 1}`}
+                          className="rounded-full object-cover hover:ring-2 hover:ring-[#FF9B5C] transition-all"
+                          width={56}
+                          height={56}
+                        />
+                      </motion.div>
+                    ))}
+                  </motion.div>
+                  <Link href={`/rooms/${roomId}/feed`} prefetch>
+                    <motion.button
+                      className="px-6 py-3 bg-[#2D1B2E] text-white rounded-full text-sm md:text-lg transition-all duration-300 group-hover:bg-white group-hover:text-black group-hover:border group-hover:border-black"
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      transition={{ type: "spring", stiffness: 400 }}
+                    >
+                      Get Matched
+                    </motion.button>
+                  </Link>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card className="bg-gray-200 border-0 rounded-2xl animate-pulse">
+                <CardContent className="py-4 px-4 flex justify-between items-center">
+                  <div className="flex flex-row gap-2">
+                    {[...Array(3)].map((_, index) => (
+                      <div key={index} className={`w-14 h-14 bg-gray-300 rounded-full ${index > 0 ? "-ml-4" : ""}`} />
+                    ))}
+                  </div>
+                  <div className="px-6 py-3 bg-gray-300 rounded-full w-32" />
+                </CardContent>
+              </Card>
+            )
+          )}
+
 
           {/* Progress Meter */}
           <div className="px-4">
