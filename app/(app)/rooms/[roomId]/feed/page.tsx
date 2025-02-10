@@ -217,7 +217,7 @@ export default function Match({
   }
 
   return (
-    <div className="h-screen w-full bg-gradient-to-br from-[#2D1B2E] to-[#1A1A2E] overflow-hidden">
+    <div className="h-dvh w-full bg-gradient-to-br from-[#2D1B2E] to-[#1A1A2E] overflow-hidden">
       <div
         className="relative h-full w-full max-w-lg mx-auto"
         ref={dragConstraints}
