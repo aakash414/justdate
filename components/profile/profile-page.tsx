@@ -296,13 +296,13 @@ export function ProfilePage({ roomId }: { roomId: string }) {
               </>
             ) : (
               <>
+                <p className="text-center text-sm text-gray-400">{`${profileCompletionPercentage}% Completed`}</p>
                 <Button
-                  className="w-full py-6 bg-[#FF9B5C] hover:bg-[#FF8B4C] text-white "
+                  className="w-full mt-2  py-6 bg-[#FF9B5C] hover:bg-[#FF8B4C] text-white "
                   size="lg"
                 >
-                  FINISH PROFILE SETUP
+                  EDIT PROFILE
                 </Button>
-                <p className="text-center mt-2 text-sm text-gray-400">{`${profileCompletionPercentage}% Completed`}</p>
               </>
             )}
           </div>
