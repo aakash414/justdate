@@ -21,6 +21,7 @@ import {
 } from "@/hooks/user-hook";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useGetRoomSummary } from "@/hooks/room-hook";
 
 export function ProfilePage({ roomId }: { roomId: string }) {
   const router = useRouter();
@@ -33,6 +34,8 @@ export function ProfilePage({ roomId }: { roomId: string }) {
     data: profileCompletionPercentage,
     isLoading: isProfileCompletionPercentageLoading,
   } = useGetProfileCompletionPercentage(roomId);
+  const { data: roomSummary, isLoading: isRoomSummaryLoading } =
+    useGetRoomSummary(roomId);
 
   const [profilePicture, setProfilePicture] = useState<string>("");
   const [isProfilePicCropping, setIsProfilePicCropping] = useState(false);
@@ -290,8 +293,9 @@ export function ProfilePage({ roomId }: { roomId: string }) {
                 <Button
                   className="w-full py-6 bg-[#FF9B5C] text-white "
                   size="lg"
+                  onClick={() => router.push(`/rooms/${roomId}/feed`)}
                 >
-                  YOUR ARE READY TO GO
+                  YOU ARE READY TO GO
                 </Button>
               </>
             ) : (
@@ -300,6 +304,7 @@ export function ProfilePage({ roomId }: { roomId: string }) {
                 <Button
                   className="w-full mt-2  py-6 bg-[#FF9B5C] hover:bg-[#FF8B4C] text-white "
                   size="lg"
+                  onClick={() => router.push(`/rooms/${roomId}/profile/edit`)}
                 >
                   EDIT PROFILE
                 </Button>
@@ -309,41 +314,57 @@ export function ProfilePage({ roomId }: { roomId: string }) {
         )}
 
         {/* Stats */}
-        <div className="grid grid-cols-3 gap-4 px-4 mt-8 mb-8">
-          <Card className="bg-[#F7EAEE] border-0 rounded-2xl">
-            <CardContent className="p-4 text-center">
-              <p className="text-2xl flex items-center justify-center">
-                50
-                <span className="ml-1 w-3 h-3 rounded-full bg-[#FF9B5C]" />
-              </p>
-              <p className="text-sm mt-1 text-black">You Liked</p>
-            </CardContent>
-          </Card>
-          <Card className="bg-[#F7EAEE] border-0 rounded-2xl">
-            <CardContent className="p-4 text-center">
-              <p className="text-2xl flex items-center justify-center">
-                12
-                <Image
-                  src="/icons/pinkHeart.svg"
-                  alt="Heart"
-                  width={12}
-                  height={12}
-                  className="ml-1"
-                />
-              </p>
-              <p className="text-sm mt-1 text-black">Liked You</p>
-            </CardContent>
-          </Card>
-          <Card className="bg-[#F7EAEE] border-0 rounded-2xl">
-            <CardContent className="p-4 text-center ">
-              <p className="text-2xl  flex items-center justify-center">
-                7
-                <span className="ml-1 w-3 h-3 rounded-full bg-gradient-to-r from-[#FF9B5C] to-pink-500" />
-              </p>
-              <p className="text-sm mt-1 text-black">Matches</p>
-            </CardContent>
-          </Card>
-        </div>
+        {isRoomSummaryLoading ? (
+          <div className="grid grid-cols-3 gap-4 px-4 mt-8 mb-8">
+            {[...Array(3)].map((_, index) => (
+              <Card key={index} className="bg-[#F7EAEE] border-0 rounded-2xl animate-pulse">
+                <CardContent className="p-4 text-center">
+                  <div className="h-6 w-12 bg-gray-300 rounded mx-auto" />
+                  <div className="h-4 w-20 bg-gray-300 rounded mt-2 mx-auto" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 gap-4 px-4 mt-8 mb-8">
+            <Card className="bg-[#F7EAEE] border-0 rounded-2xl">
+              <CardContent className="p-4 text-center">
+                <p className="text-2xl flex items-center justify-center">
+                  {roomSummary?.likes}
+                  <span className="ml-1 w-3 h-3 rounded-full bg-[#FF9B5C]" />
+                </p>
+                <p className="text-sm mt-1 text-black">You Liked</p>
+              </CardContent>
+            </Card>
+            <Card className="bg-[#F7EAEE] border-0 rounded-2xl">
+              <CardContent className="p-4 text-center">
+                <p className="text-2xl flex items-center justify-center">
+                  {roomSummary?.liked}
+                  <Image
+                    src="/icons/pinkHeart.svg"
+                    alt="Heart"
+                    width={12}
+                    height={12}
+                    className="ml-1"
+                  />
+                </p>
+                <p className="text-sm mt-1 text-black">Liked You</p>
+              </CardContent>
+            </Card>
+            <Card className="bg-[#F7EAEE] border-0 rounded-2xl"
+             onClick={() => router.push(`/rooms/${roomId}/messages`)}
+            >
+              <CardContent className="p-4 text-center ">
+                <p className="text-2xl  flex items-center justify-center">
+                  {roomSummary?.matched}
+                  <span className="ml-1 w-3 h-3 rounded-full bg-gradient-to-r from-[#FF9B5C] to-pink-500" />
+                </p>
+                <p className="text-sm mt-1 text-black">Matches</p>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
 
         {/* Profile Picture Cropper */}
         <ImageCropper

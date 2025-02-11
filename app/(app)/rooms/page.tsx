@@ -24,26 +24,24 @@ export default function Match() {
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {isLoading || !rooms ? (
-              <>
-                <RoomCardSkeleton />
-                <RoomCardSkeleton />
-                <RoomCardSkeleton />
-                <RoomCardSkeleton />
-                <RoomCardSkeleton />
-                <RoomCardSkeleton />
-              </>
+              Array.from({ length: 6 }).map((_, index) => (
+                <RoomCardSkeleton key={index} />
+              ))
             ) : (
-              rooms.map((date, index) => (
+              rooms.map((room, index) => (
                 <RoomCard
                   key={index}
-                  id={date.id}
-                  image={
-                    "https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9"
-                  }
-                  date={date.start_date}
-                  title={date.name}
+                  id={room.id}
+                  image="https://images.unsplash.com/photo-1620320682113-e86f0eeb6ec9"
+                  date={room.start_date}
+                  title={room.name}
                 />
               ))
+            )}
+            {rooms && rooms.length === 0 && (
+              <div className="col-span-full text-center">
+                <p className="text-lg text-gray-500">No rooms available</p>
+              </div>
             )}
           </div>
         </div>

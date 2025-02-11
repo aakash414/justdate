@@ -42,7 +42,7 @@ export function RoomCard({ id, image, date, title }: DateCardProps) {
             </div>
           </div>
           <Button
-            className="w-full bg-pink-600 hover:bg-pink-700"
+            className="w-full bg-pink-600 hover:bg-pink-700 text-white"
             onClick={handleClick}
           >
             CHECK OUT
