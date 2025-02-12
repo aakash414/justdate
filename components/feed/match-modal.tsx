@@ -1,24 +1,42 @@
 "use client";
+
 import Image from "next/image";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { AnimatePresence, motion } from "framer-motion";
+import { useGetCurrentUser } from "@/hooks/user-hook";
+import { useGetUserProfile } from "@/hooks/media-hook";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 
 interface MatchModalProps {
   isOpen: boolean;
   onClose: () => void;
-  matchedUserImage: string;
-  currentUserImage: string;
+  roomId: string;
+  matchedUserId: string;
   matchedUsername: string;
+  matchId: string;
 }
 
 export const MatchModal = ({
   isOpen,
   onClose,
-  matchedUserImage,
-  currentUserImage,
+  roomId,
+  matchedUserId,
   matchedUsername,
+  matchId,
 }: MatchModalProps) => {
+  const { data: currentUser } = useGetCurrentUser(roomId);
+  const { data: matchedUserProfile } = useGetUserProfile(roomId, matchedUserId);
+
+  const [currentUserImageLoaded, setCurrentUserImageLoaded] = useState(false);
+  const [matchedUserImageLoaded, setMatchedUserImageLoaded] = useState(false);
+
+  useEffect(() => {
+    setCurrentUserImageLoaded(false);
+    setMatchedUserImageLoaded(false);
+  }, [roomId, matchedUserId]);
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -38,9 +56,9 @@ export const MatchModal = ({
               </div>
 
               {/* Title */}
-              <h2 className="text-3xl font-bold text-[#2D1B2E]">
+              <DialogTitle className="text-3xl font-bold text-[#2D1B2E]">
                 It&#39;s a Match
-              </h2>
+              </DialogTitle>
 
               {/* Profile Images */}
               <motion.div
@@ -50,29 +68,64 @@ export const MatchModal = ({
                 transition={{ type: "spring", stiffness: 260, damping: 20 }}
               >
                 <motion.div
-                  className="h-16 w-16 overflow-hidden rounded-full ring-[3px] ring-[#FF9B5C]"
+                  className="relative h-16 w-16 overflow-hidden rounded-full ring-[3px] ring-[#FF9B5C]"
                   whileHover={{ scale: 1.1 }}
                   transition={{ type: "spring", stiffness: 400, damping: 10 }}
                 >
+                  {!currentUserImageLoaded && !currentUser?.profile && (
+                    <motion.div
+                      className="absolute inset-0 bg-gradient-to-r from-gray-200 to-gray-300"
+                      animate={{ opacity: [0.5, 1, 0.5] }}
+                      transition={{
+                        repeat: Number.POSITIVE_INFINITY,
+                        duration: 1.5,
+                        ease: "easeInOut",
+                      }}
+                    />
+                  )}
                   <Image
-                    src={currentUserImage || "/placeholder.svg"}
+                    src={
+                      currentUser?.profile ||
+                      "/placeholder.svg?height=64&width=64"
+                    }
                     alt="Your profile"
                     width={64}
                     height={64}
                     className="h-full w-full object-cover"
+                    onLoad={() => setCurrentUserImageLoaded(true)}
+                    style={{
+                      opacity:
+                        currentUserImageLoaded && currentUser?.profile ? 1 : 0,
+                    }}
                   />
                 </motion.div>
                 <motion.div
-                  className="h-16 w-16 overflow-hidden rounded-full ring-[3px] ring-pink-400"
+                  className="relative h-16 w-16 overflow-hidden rounded-full ring-[3px] ring-pink-400"
                   whileHover={{ scale: 1.1 }}
                   transition={{ type: "spring", stiffness: 400, damping: 10 }}
                 >
+                  {!matchedUserImageLoaded && !matchedUserProfile && (
+                    <motion.div
+                      className="absolute inset-0 bg-gradient-to-r from-gray-200 to-gray-300"
+                      animate={{ opacity: [0.5, 1, 0.5] }}
+                      transition={{
+                        repeat: Number.POSITIVE_INFINITY,
+                        duration: 1.5,
+                        ease: "easeInOut",
+                      }}
+                    />
+                  )}
                   <Image
-                    src={matchedUserImage || "/placeholder.svg"}
+                    src={
+                      matchedUserProfile ||
+                      "/placeholder.svg?height=64&width=64"
+                    }
                     alt="Matched profile"
                     width={64}
                     height={64}
                     className="h-full w-full object-cover"
+                    onLoad={() => setMatchedUserImageLoaded(true)}
+                    style={{ opacity: matchedUserImageLoaded ? 1 : 0 }}
                   />
                 </motion.div>
               </motion.div>
@@ -88,19 +141,22 @@ export const MatchModal = ({
               </motion.p>
 
               {/* Chat Button */}
-              <motion.div
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.3 }}
-                className="w-full"
+              <Link
+                href={`/rooms/${roomId}/messages/${matchId}`}
+                prefetch
+                onClick={onClose}
               >
-                <Button
-                  onClick={onClose}
-                  className="w-full rounded-full bg-[#FF9B5C] hover:bg-[#FF8B4C] text-white font-semibold py-6 text-base"
+                <motion.div
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ delay: 0.3 }}
+                  className="w-full"
                 >
-                  CHAT NOW
-                </Button>
-              </motion.div>
+                  <Button className="w-full rounded-full bg-[#FF9B5C] hover:bg-[#FF8B4C] text-white font-semibold py-6 text-base">
+                    CHAT NOW
+                  </Button>
+                </motion.div>
+              </Link>
             </motion.div>
           </DialogContent>
         </Dialog>

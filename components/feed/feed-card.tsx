@@ -36,6 +36,7 @@ export const FeedCard = ({
     new Array(imageUrls?.length || 0).fill(false),
   );
   const [showMatchModal, setShowMatchModal] = useState(false);
+  const [matchId, setMatchId] = useState<string | null>(null);
 
   useEffect(() => {
     setIsLiked(false);
@@ -100,6 +101,7 @@ export const FeedCard = ({
         onSuccess: (data) => {
           if (data) {
             setShowMatchModal(true);
+            setMatchId(data);
           } else {
             removeFeedHandler();
           }
@@ -194,13 +196,14 @@ export const FeedCard = ({
         )}
       </AnimatePresence>
 
-      {showMatchModal && (
+      {showMatchModal && matchId && (
         <MatchModal
           isOpen={true}
           onClose={handleMathModalClose}
-          matchedUserImage={imageUrls?.[0] || ""}
-          currentUserImage={imageUrls?.[1] || ""}
+          matchedUserId={feed.id}
           matchedUsername={feed.name}
+          matchId={matchId}
+          roomId={roomId}
         />
       )}
 

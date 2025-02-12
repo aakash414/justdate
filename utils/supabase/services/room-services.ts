@@ -181,8 +181,6 @@ export async function likeUser(
     error,
   } = await client.auth.getSession();
 
-  console.log("session", session);
-
   if (error || !session) {
     console.error("Error fetching session", error);
     throw new Error("Error fetching session");
@@ -196,8 +194,6 @@ export async function likeUser(
     .eq("receiver", session.user.id)
     .single();
 
-  console.log("matchQuery", matchQuery);
-
   if (!matchQuery.data) {
     const insertMatch = await client
       .schema("room_" + data.roomId)
@@ -210,8 +206,6 @@ export async function likeUser(
           status: "PENDING",
         },
       ]);
-
-    console.log("insertMatch", insertMatch);
 
     if (insertMatch.error) {
       console.error("Error inserting match", insertMatch.error);
@@ -236,7 +230,7 @@ export async function likeUser(
       throw new Error("Error updating match");
     }
 
-    return true; // Matched
+    return matchQuery.data.id;
   }
 
   return false;
