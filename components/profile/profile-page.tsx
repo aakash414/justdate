@@ -141,7 +141,7 @@ export function ProfilePage({ roomId }: { roomId: string }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#2D1B2E] text-white ">
+    <div className="min-h-dvh bg-[#2D1B2E] text-white ">
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <header className="flex items-center justify-between p-4">
@@ -317,7 +317,10 @@ export function ProfilePage({ roomId }: { roomId: string }) {
         {isRoomSummaryLoading ? (
           <div className="grid grid-cols-3 gap-4 px-4 mt-8 mb-8">
             {[...Array(3)].map((_, index) => (
-              <Card key={index} className="bg-[#F7EAEE] border-0 rounded-2xl animate-pulse">
+              <Card
+                key={index}
+                className="bg-[#F7EAEE] border-0 rounded-2xl animate-pulse"
+              >
                 <CardContent className="p-4 text-center">
                   <div className="h-6 w-12 bg-gray-300 rounded mx-auto" />
                   <div className="h-4 w-20 bg-gray-300 rounded mt-2 mx-auto" />
@@ -351,8 +354,9 @@ export function ProfilePage({ roomId }: { roomId: string }) {
                 <p className="text-sm mt-1 text-black">Liked You</p>
               </CardContent>
             </Card>
-            <Card className="bg-[#F7EAEE] border-0 rounded-2xl"
-             onClick={() => router.push(`/rooms/${roomId}/messages`)}
+            <Card
+              className="bg-[#F7EAEE] border-0 rounded-2xl"
+              onClick={() => router.push(`/rooms/${roomId}/messages`)}
             >
               <CardContent className="p-4 text-center ">
                 <p className="text-2xl  flex items-center justify-center">
@@ -364,7 +368,6 @@ export function ProfilePage({ roomId }: { roomId: string }) {
             </Card>
           </div>
         )}
-
 
         {/* Profile Picture Cropper */}
         <ImageCropper

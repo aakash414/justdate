@@ -16,7 +16,7 @@ import { motion } from "framer-motion";
 
 export const Hero = () => {
   return (
-    <section className="relative min-h-screen overflow-hidden bg-gradient-to-br from-primary-50 via-secondary-50 to-navy-50">
+    <section className="relative min-h-dvh overflow-hidden bg-gradient-to-br from-primary-50 via-secondary-50 to-navy-50">
       {/* Valentine&apos;s Day Theme Pattern */}
       <div className="absolute inset-0 opacity-10">
         <svg
@@ -41,7 +41,7 @@ export const Hero = () => {
       </div>
 
       {/* Content */}
-      <div className="container relative mx-auto px-6 py-24 flex flex-col items-center justify-center min-h-screen">
+      <div className="container relative mx-auto px-6 py-24 flex flex-col items-center justify-center min-h-dvh">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

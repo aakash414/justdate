@@ -51,7 +51,7 @@ export default function Page({
   }, [code, router, addUserToRoom, isJoining]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#2D1B2E] to-[#1A1A2E]">
+    <div className="min-h-dvh flex items-center justify-center bg-gradient-to-br from-[#2D1B2E] to-[#1A1A2E]">
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}

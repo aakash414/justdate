@@ -24,7 +24,8 @@ export default function Match({
   params: Promise<{ roomId: string }>;
 }) {
   const { roomId } = use(params);
-  const { data: userFeeds, isLoading } = useGetRoomFeed(roomId);
+  const [page, setPage] = useState(1);
+  const { data: roomFeeds, isLoading } = useGetRoomFeed(roomId, page);
   const {
     data: profileCompletionPercentage,
     isLoading: isProfileCompletionPercentageLoading,
@@ -61,20 +62,22 @@ export default function Match({
 
   // Update isLastCard whenever feeds or currentIndex changes
   useEffect(() => {
-    console.log("feeds.length", feeds.length);
     if (feeds.length > 0) {
-      setShowFeedEnd(feeds.length > 0 ? currentIndex === feeds.length : false);
+      setShowFeedEnd(
+        feeds.length > 0 && !roomFeeds?.hasNext
+          ? currentIndex === feeds.length
+          : false,
+      );
     }
   }, [feeds.length, currentIndex]);
 
-  // Initialize feeds when userFeeds data is available
+  // Initialize feeds when roomFeeds data is available
   useEffect(() => {
-    if (userFeeds) {
-      setFeeds(userFeeds);
-      setCurrentIndex(0);
-      setShowFeedEnd(false); // Reset isLastCard when new feeds are loaded
+    if (roomFeeds) {
+      setFeeds((prev) => [...prev, ...roomFeeds.users]);
+      setShowFeedEnd(false);
     }
-  }, [userFeeds]);
+  }, [roomFeeds]);
 
   const handleScroll = (event: WheelEvent) => {
     event.preventDefault();
@@ -93,6 +96,9 @@ export default function Match({
         setCurrentIndex((prev) => prev - 1);
         setIsTransitioning(true);
       } else if (deltaY > 0 && currentIndex < feeds.length) {
+        if (roomFeeds?.hasNext && currentIndex === feeds.length - 1) {
+          setPage((prev) => prev + 1);
+        }
         setDirection(-1);
         setCurrentIndex((prev) => prev + 1);
         setIsTransitioning(true);
@@ -164,6 +170,9 @@ export default function Match({
         (yOffset < 0 || velocity < -500) &&
         currentIndex < feeds.length
       ) {
+        if (roomFeeds?.hasNext && currentIndex === feeds.length - 1) {
+          setPage((prev) => prev + 1);
+        }
         setDirection(-1);
         setCurrentIndex((prev) => prev + 1);
         setIsTransitioning(true);
@@ -182,9 +191,7 @@ export default function Match({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-
     window.addEventListener("wheel", handleScroll, { passive: false });
-
     return () => {
       window.removeEventListener("wheel", handleScroll);
     };
@@ -196,7 +203,7 @@ export default function Match({
     showFeedEnd,
   ]);
 
-  if (isProfileCompletionPercentageLoading || isLoading || !userFeeds) {
+  if (isProfileCompletionPercentageLoading || isLoading || !roomFeeds) {
     return <FeedSkeleton />;
   }
 

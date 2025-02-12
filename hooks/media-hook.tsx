@@ -41,11 +41,14 @@ export const useMediaUrls = (roomId: string, mediaIds: string[]) => {
 };
 
 // Add this new hook
-export const useMatchedUserProfiles = (roomId: string, users: MessageUser[] | undefined) => {
+export const useMatchedUserProfiles = (
+  roomId: string,
+  users: MessageUser[] | undefined,
+) => {
   const supabase = useSupabaseBrowser();
 
   return useQuery({
-    queryKey: ["matched-user-profiles", roomId, users?.map(u => u.id)],
+    queryKey: ["matched-user-profiles", roomId, users?.map((u) => u.id)],
     queryFn: async () => {
       if (!users?.length) return [];
 
@@ -67,11 +70,22 @@ export const useMatchedUserProfiles = (roomId: string, users: MessageUser[] | un
               profile: null,
             };
           }
-        })
+        }),
       );
 
       return usersWithProfiles;
     },
     enabled: !!users?.length && !!roomId,
+  });
+};
+
+export const useGetUserProfile = (roomId: string, userId: string) => {
+  const supabase = useSupabaseBrowser();
+  return useQuery({
+    queryKey: ["user-profile", roomId, userId],
+    queryFn: async () => {
+      return getUserProfile(supabase, { userId, roomId });
+    },
+    enabled: !!userId && !!roomId,
   });
 };

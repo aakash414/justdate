@@ -12,8 +12,8 @@ import {
   likeUser,
   sendMessage,
 } from "@/utils/supabase/services/room-services";
-import { LIMIT_MESSAGE } from "@/store/message";
 import { Message } from "@/types/supabase/room";
+import { LIMIT_FEED, LIMIT_MESSAGE } from "@/constants/constants";
 
 export function useAddToRoom() {
   const queryClient = useQueryClient();
@@ -44,11 +44,11 @@ export function useGetRooms() {
   });
 }
 
-export function useGetRoomFeed(roomId: string) {
+export function useGetRoomFeed(roomId: string, page: number) {
   const supabase = useSupabaseBrowser();
   return useQuery({
-    queryKey: ["roomFeed", roomId],
-    queryFn: () => getRoomFeed(supabase, { roomId }),
+    queryKey: ["roomFeed", roomId, page],
+    queryFn: () => getRoomFeed(supabase, { roomId, page, size: LIMIT_FEED }),
   });
 }
 

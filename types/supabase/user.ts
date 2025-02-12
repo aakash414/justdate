@@ -21,6 +21,11 @@ export interface FeedUser {
   tags: string[];
 }
 
+export interface Feed {
+    users: FeedUser[];
+    hasNext: boolean;
+}
+
 export interface MessageUser extends User {
   match_id: string;
   last_message: string;

@@ -1,7 +1,7 @@
 import { TypedSupabaseClient } from "@/types/supabase/types";
 import { getRoomDetailsById } from "@/utils/supabase/queries/room-queries";
 import { Message, Room, RoomSummary } from "@/types/supabase/room";
-import { FeedUser, MessageUser } from "@/types/supabase/user";
+import { Feed, FeedUser, MessageUser } from "@/types/supabase/user";
 import { v4 as uuidv4 } from "uuid";
 import { decryptText } from "@/utils/utils";
 
@@ -83,7 +83,6 @@ export async function getRoom(
   client: TypedSupabaseClient,
   data: { roomId: string },
 ) {
-  console.log("asdfasdfasdfasdfasdfasdfasdf");
   const roomQuery = await client
     .from("room")
     .select("*")
@@ -139,7 +138,7 @@ export async function getAllRoomsForCurrentUser(client: TypedSupabaseClient) {
 
 export async function getRoomFeed(
   client: TypedSupabaseClient,
-  data: { roomId: string },
+  data: { roomId: string; page: number; size: number },
 ) {
   const {
     data: { session },
@@ -153,20 +152,23 @@ export async function getRoomFeed(
   const feedQuery = await client.rpc("get_matching_users", {
     room_id: data.roomId,
     current_user_id: session.user.id,
-    page: 1,
-    size: 10,
+    page: data.page,
+    size: data.size,
   });
 
-  // console.log("feedQuery", feedQuery);
+  console.log("feedQuery", feedQuery);
 
   if (feedQuery.error && feedQuery.error.code !== "PGRST116") {
     console.error("Error fetching user feed", error);
     throw new Error("Error fetching user feed");
   }
 
-  const users: FeedUser[] = feedQuery.data || [];
+  const feed: Feed = {
+    users: feedQuery.data.users as FeedUser[],
+    hasNext: feedQuery.data.has_next,
+  };
 
-  return users;
+  return feed;
 }
 
 export async function likeUser(
@@ -177,8 +179,6 @@ export async function likeUser(
     data: { session },
     error,
   } = await client.auth.getSession();
-
-  console.log("session", session);
 
   if (error || !session) {
     console.error("Error fetching session", error);
@@ -193,8 +193,6 @@ export async function likeUser(
     .eq("receiver", session.user.id)
     .single();
 
-  console.log("matchQuery", matchQuery);
-
   if (!matchQuery.data) {
     const insertMatch = await client
       .schema("room_" + data.roomId)
@@ -207,8 +205,6 @@ export async function likeUser(
           status: "PENDING",
         },
       ]);
-
-    console.log("insertMatch", insertMatch);
 
     if (insertMatch.error) {
       console.error("Error inserting match", insertMatch.error);
@@ -233,7 +229,7 @@ export async function likeUser(
       throw new Error("Error updating match");
     }
 
-    return true; // Matched
+    return matchQuery.data.id;
   }
 
   return false;
