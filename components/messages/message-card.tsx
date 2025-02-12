@@ -1,8 +1,9 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
 import { MessageUser } from "@/types/supabase/user";
-import { formatTime } from "@/utils/utils";
+import { decryptText, formatTime } from "@/utils/utils";
 import { motion } from "framer-motion";
+import { useMessage } from "@/store/message";
 
 export function MessageCard({
   roomId,
@@ -11,7 +12,12 @@ export function MessageCard({
   roomId: string;
   user: MessageUser;
 }) {
+  const messages = useMessage((state) => state.messages[user.match_id]);
   const isNewMatch = user.last_message === null;
+  const lastMessage =
+    messages?.length > 0
+      ? decryptText(messages[messages.length - 1].text, user.match_id)
+      : user.last_message;
 
   return (
     <motion.div
@@ -39,7 +45,7 @@ export function MessageCard({
             ) : (
               <div className={"flex flex-row justify-between w-full gap-2"}>
                 <p className="text-sm text-gray-500  flex-1 truncate">
-                  {user.last_message}
+                  {lastMessage}
                 </p>
                 <p className="text-sm text-left  text-gray-500 truncate">
                   {formatTime(user.last_message_time)}
