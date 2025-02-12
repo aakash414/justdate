@@ -219,7 +219,7 @@ export default function Match({
     );
   }
 
-  if (feeds.length === 0 && !showFeedEnd) {
+  if (true) {
     return <NoProfileFoundScreen roomId={roomId} />;
   }
 

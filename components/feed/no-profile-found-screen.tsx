@@ -43,9 +43,15 @@ const NoProfileFoundScreen = ({ roomId }: { roomId: string }) => {
         >
           <Button
             onClick={() => router.push(`/rooms/${roomId}`)}
-            className="bg-[#FF9B5C] hover:bg-[#FF8C4B] text-white mt-4 px-8 py-3 rounded-full text-lg font-semibold shadow-lg transition-all duration-300"
+            className="bg-[#FF9B5C] hover:bg-[#FF8C4B] text-white mt-4 mx-1 px-8 py-3 rounded-full text-lg font-semibold shadow-lg transition-all duration-300"
           >
             Go back
+          </Button>
+          <Button
+            onClick={() => router.push(`/rooms/${roomId}/message`)}
+            className="bg-[#FF9B5C] hover:bg-[#FF8C4B] text-white mt-4 mx-1 px-8 py-3 rounded-full text-lg font-semibold shadow-lg transition-all duration-300"
+          >
+            Chat to Chat
           </Button>
         </motion.div>
       </motion.div>
