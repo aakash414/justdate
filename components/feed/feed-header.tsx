@@ -7,7 +7,6 @@ const FeedHeader = ({ roomId }: { roomId: string }) => {
   const router = useRouter();
   const { data: roomDetails, isLoading: isRoomDetailsLoading } =
     useGetRoom(roomId);
-  console.log(roomDetails);
 
   const navigateToRoom = () => {
     router.push(`/rooms/${roomId}`);

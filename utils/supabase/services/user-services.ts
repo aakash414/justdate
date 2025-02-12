@@ -90,7 +90,6 @@ export async function getCurrentUser(
     profile,
   };
 
-  console.log("user", user);
   return user;
 }
 
@@ -308,8 +307,6 @@ export async function getProfileCompletions(
     current_user_id: session.user.id,
   });
 
-  console.log("profileCompletionResponse", profileCompletionResponse);
-
   if (profileCompletionResponse.error) {
     console.error("Error fetching profile completion:", error);
     throw new Error("Error fetching profile completion");
@@ -426,8 +423,6 @@ export async function uploadUserImage(
       })
       .eq("id", mediaQuery.data.id);
 
-    console.log("mediaUpdateQuery", mediaUpdateQuery);
-
     if (mediaUpdateQuery.error) {
       console.error("Error fetching media", mediaQuery.error);
       throw new Error("Error fetching media");
@@ -499,8 +494,6 @@ export async function getCurrentUserImages(
     .select("media_id")
     .eq("user_id", session.session.user.id)
     .eq("is_profile_picture", false);
-
-  console.log("userImagesQuery", userProfileImagesQuery);
 
   if (userProfileImagesQuery.error) {
     console.error("Error fetching user images", userProfileImagesQuery.error);

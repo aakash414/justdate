@@ -1,8 +1,6 @@
 import { create } from "zustand";
 import { Message } from "@/types/supabase/room";
 
-export const LIMIT_MESSAGE = 10;
-
 interface MessageState {
   page: Record<string, number>;
   hasMore: Record<string, boolean>;
