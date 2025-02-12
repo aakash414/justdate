@@ -14,6 +14,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAddToRoom } from "@/hooks/room-hook";
+import Link from "next/link";
 
 const formSchema = z.object({
   inviteCode: z.string().min(1, "Invalid code"),
@@ -25,6 +26,7 @@ export const JoinRoom = () => {
   const addToRoom = useAddToRoom();
   const [isLoading, setIsLoading] = useState(false);
   const [open, setOpen] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -58,42 +60,87 @@ export const JoinRoom = () => {
           Join Room
         </Button>
       </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Join Room</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="inviteCode">Room Invite Code</Label>
-            <Input
-              id="inviteCode"
-              {...form.register("inviteCode")}
-              placeholder="Enter invite code"
-              disabled={isLoading}
-            />
-            {form.formState.errors.inviteCode && (
-              <p className="text-red-500 text-sm">
-                {form.formState.errors.inviteCode.message}
-              </p>
-            )}
+      <DialogContent className="w-[95vw] max-w-2xl h-[50vh] max-h-[800px] p-0 flex flex-col">
+        <div className="px-6 py-4 border-b">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-semibold">Join Room</DialogTitle>
+          </DialogHeader>
+        </div>
+
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full">
+          <div className="flex-1 overflow-y-auto px-6 py-4">
+            {/* Invite Code Section */}
+            <div className="space-y-2">
+              <Label htmlFor="inviteCode" className="text-base font-medium">
+                Room Invite Code
+              </Label>
+              <Input
+                id="inviteCode"
+                {...form.register("inviteCode")}
+                placeholder="Enter invite code"
+                disabled={isLoading}
+                className="w-full"
+              />
+              {form.formState.errors.inviteCode && (
+                <p className="text-red-500 text-sm">
+                  {form.formState.errors.inviteCode.message}
+                </p>
+              )}
+              <div className="flex items-start space-x-2 pt-4">
+                <input
+                  type="checkbox"
+                  id="terms"
+                  checked={acceptedTerms}
+                  onChange={(e) => setAcceptedTerms(e.target.checked)}
+                  className="mt-1 h-4 w-4 rounded border-gray-300 focus:ring-purple-500"
+                />
+                <Label htmlFor="terms" className="text-sm text-gray-500">
+                  I agree to the{" "}
+                  <Link
+                    href="/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-purple-600 hover:text-purple-800 underline"
+                  >
+                    Terms and Conditions
+                  </Link>
+                  {" "}
+                  and {" "}
+                  <Link
+                    href="/privacy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-purple-600 hover:text-purple-800 underline"
+                  >
+                    Privacy Policy
+                  </Link>
+                  {" "}
+                  of JustDate
+                </Label>
+              </div>
+            </div>
           </div>
-          <div className="flex justify-end gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-              disabled={isLoading}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={isLoading}
-              className="bg-gradient-to-r from-pink-500 to-purple-600"
-            >
-              {isLoading && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
-              {isLoading ? "Joining..." : "Join Room"}
-            </Button>
+
+          <div className="flex-none px-6 py-4 border-t bg-gray-50">
+            <div className="flex justify-end gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onClose}
+                disabled={isLoading}
+                className="px-4"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={isLoading || !acceptedTerms}
+                className="bg-gradient-to-r from-pink-500 to-purple-600 px-4"
+              >
+                {isLoading && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
+                {isLoading ? "Joining..." : "Join Room"}
+              </Button>
+            </div>
           </div>
         </form>
       </DialogContent>
