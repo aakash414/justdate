@@ -4,11 +4,10 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useGetMatchedUsers } from "@/hooks/room-hook";
-import { use } from "react";
+import { use, useState } from "react";
 import { MessageCard } from "@/components/messages/message-card";
 import { MessageCardSkeleton } from "@/components/messages/message-card-skeleton";
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useMatchedUserProfiles } from "@/hooks/media-hook";
 
 export default function MessagesPage({
@@ -17,20 +16,22 @@ export default function MessagesPage({
   params: Promise<{ roomId: string }>;
 }) {
   const { roomId } = use(params);
-  const { data: matchedUsers, isLoading: isLoadingMatches } = useGetMatchedUsers(roomId);
-  const { data: usersWithProfiles, isLoading: isLoadingProfiles } = useMatchedUserProfiles(roomId, matchedUsers);
+  const { data: matchedUsers, isLoading: isLoadingMatches } =
+    useGetMatchedUsers(roomId);
+  const { data: usersWithProfiles, isLoading: isLoadingProfiles } =
+    useMatchedUserProfiles(roomId, matchedUsers);
   const [searchQuery, setSearchQuery] = useState("");
 
   const isLoading = isLoadingMatches || isLoadingProfiles;
 
   const filteredUsers = usersWithProfiles?.filter((user) =>
-    user.name.toLowerCase().includes(searchQuery.toLowerCase())
+    user.name.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   return (
     <div className="w-full bg-pink-50">
       <motion.div
-        className="flex flex-col h-screen bg-pink-50 max-w-xl mx-auto"
+        className="flex flex-col h-dvh bg-pink-50 max-w-xl mx-auto"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}

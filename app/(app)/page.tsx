@@ -7,7 +7,7 @@ import { MainNav } from "@/components/landing/main-nav";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-dvh bg-white">
       <MainNav />
       <Hero />
       <Features />

@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 const NoProfileFoundScreen = ({ roomId }: { roomId: string }) => {
   const router = useRouter();
   return (
-    <div className="h-screen w-full bg-gradient-to-br from-[#2D1B2E] to-[#1A1A2E] overflow-hidden flex items-center justify-center">
+    <div className="h-dvh w-full bg-gradient-to-br from-[#2D1B2E] to-[#1A1A2E] overflow-hidden flex items-center justify-center">
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}

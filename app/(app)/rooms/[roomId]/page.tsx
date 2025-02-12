@@ -22,19 +22,19 @@ export default function Room({
   const { data: roomSummary, isLoading: isRoomSummaryLoading } =
     useGetRoomSummary(roomId);
 
-
-
   if (isRoomFetched && !room) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F7EAEE]">
-        <p className="mt-4 text-gray-700 text-lg font-semibold">No rooms found</p>
+      <div className="min-h-dvh flex flex-col items-center justify-center bg-[#F7EAEE]">
+        <p className="mt-4 text-gray-700 text-lg font-semibold">
+          No rooms found
+        </p>
         <p className="text-gray-500">Try joining a new one.</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F7EAEE]">
+    <div className="min-h-dvh bg-[#F7EAEE]">
       <div className="max-w-2xl mx-auto py-6 px-4">
         <div className="space-y-6">
           <div className="flex justify-between items-center">
@@ -79,18 +79,20 @@ export default function Room({
                   {room && (
                     <div className="flex items-center space-x-2">
                       <span
-                        className={`w-1.5 h-1.5 rounded-full ${room.status === "NOT_STARTED"
-                          ? "bg-red-400"
-                          : room.status === "STARTED"
-                            ? "bg-green-400"
-                            : "bg-gray-400"
-                          }`}
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          room.status === "NOT_STARTED"
+                            ? "bg-red-400"
+                            : room.status === "STARTED"
+                              ? "bg-green-400"
+                              : "bg-gray-400"
+                        }`}
                       ></span>
                       <p className="text-gray-400 text-xs">
-                        {room.status === "NOT_STARTED" && "Room has not started yet"}
+                        {room.status === "NOT_STARTED" &&
+                          "Room has not started yet"}
                         {room.status === "STARTED" && "Room is currently live"}
-                        {room.status === "COMPLETED" && "Room session has ended"}
-
+                        {room.status === "COMPLETED" &&
+                          "Room session has ended"}
                       </p>
                     </div>
                   )}
@@ -110,10 +112,9 @@ export default function Room({
                 </div>
               </div>
             </Card>
-          )
-          }
-          {room?.status === "STARTED" && (
-            room?.name ? (
+          )}
+          {room?.status === "STARTED" &&
+            (room?.name ? (
               <Card className="bg-[#F7EAEE] border-0 rounded-2xl group transition-all duration-300 hover:bg-[#E0C7CD] hover:shadow-lg">
                 <CardContent className="py-4 px-4 flex justify-between items-center">
                   <motion.div
@@ -156,15 +157,16 @@ export default function Room({
                 <CardContent className="py-4 px-4 flex justify-between items-center">
                   <div className="flex flex-row gap-2">
                     {[...Array(3)].map((_, index) => (
-                      <div key={index} className={`w-14 h-14 bg-gray-300 rounded-full ${index > 0 ? "-ml-4" : ""}`} />
+                      <div
+                        key={index}
+                        className={`w-14 h-14 bg-gray-300 rounded-full ${index > 0 ? "-ml-4" : ""}`}
+                      />
                     ))}
                   </div>
                   <div className="px-6 py-3 bg-gray-300 rounded-full w-32" />
                 </CardContent>
               </Card>
-            )
-          )}
-
+            ))}
 
           {/* Progress Meter */}
           <div className="px-4">
