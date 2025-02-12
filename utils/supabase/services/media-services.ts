@@ -7,7 +7,7 @@ export const getUserImagePath = (
   userId: string,
   fileName: string,
 ) => {
-  return `${roomId}user/${userId}/${fileName}`;
+  return `${roomId}/user/${userId}/${fileName}`;
 };
 
 export async function uploadToStorage(
