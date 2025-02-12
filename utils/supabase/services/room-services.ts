@@ -83,7 +83,6 @@ export async function getRoom(
   client: TypedSupabaseClient,
   data: { roomId: string },
 ) {
-  console.log("asdfasdfasdfasdfasdfasdfasdf");
   const roomQuery = await client
     .from("room")
     .select("*")

@@ -249,7 +249,7 @@ export const FeedCard = ({
             ))}
           </div>
 
-          <KMeter value={feed.kozhi_meter} />
+          <KMeter userId={feed.id} roomId={roomId} />
         </div>
       </div>
     </div>
