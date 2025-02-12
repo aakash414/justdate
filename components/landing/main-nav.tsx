@@ -61,9 +61,8 @@ export const MainNav = () => {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback${
-            next ? `?next=${encodeURIComponent(next)}` : ""
-          }`,
+          redirectTo: `${window.location.origin}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ""
+            }`,
         },
       });
 
@@ -107,7 +106,7 @@ export const MainNav = () => {
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className={`bg-gradient-to-r from-${colorClass}-500 to-${secondaryColorClass}-500 text-${secondaryColorClass}-100 px-4 py-2 rounded-full font-semibold text-sm shadow-sm hover:shadow-md transition-shadow hidden md:block`}
+            className={`text-white bg-gradient-to-r from-${colorClass}-500 to-${secondaryColorClass}-500 text-${secondaryColorClass}-100 px-4 py-2 rounded-full font-semibold text-sm shadow-sm hover:shadow-md transition-shadow hidden md:block`}
             onClick={() => router.push(config.buttonLink)}
           >
             {config.buttonText}
@@ -115,7 +114,7 @@ export const MainNav = () => {
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className={`bg-gradient-to-r from-${colorClass}-500 to-${secondaryColorClass}-500 text-${secondaryColorClass}-100 px-4 py-2 rounded-full font-semibold text-sm shadow-sm hover:shadow-md transition-shadow blue-primart`}
+            className={`text-white bg-gradient-to-r from-${colorClass}-500 to-${secondaryColorClass}-500 px-4 py-2 rounded-full font-semibold text-sm shadow-sm hover:shadow-md transition-shadow blue-primart`}
             onClick={() => {
               if (isAuthenticated) {
                 router.push("/rooms");
