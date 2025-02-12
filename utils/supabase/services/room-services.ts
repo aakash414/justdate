@@ -164,7 +164,7 @@ export async function getRoomFeed(
   }
 
   const feed: Feed = {
-    users: feedQuery.data.users as FeedUser[],
+    users: feedQuery.data.users || ([] as FeedUser[]),
     hasNext: feedQuery.data.has_next,
   };
 
