@@ -21,6 +21,7 @@ import {
 } from "@/hooks/user-hook";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import Link from "next/link";
 import { useGetRoomSummary } from "@/hooks/room-hook";
 
 export function ProfilePage({ roomId }: { roomId: string }) {
@@ -368,6 +369,16 @@ export function ProfilePage({ roomId }: { roomId: string }) {
             </Card>
           </div>
         )}
+        <div className="text-center text-xs text-gray-400 mb-8 px-4">
+          By using JustDate, you agree to our{" "}
+          <Link href="/terms" className="text-purple-500 hover:text-purple-700 underline">
+            Terms & Conditions
+          </Link>
+          {" "}and{" "}
+          <Link href="/privacy" className="text-purple-500 hover:text-purple-700 underline">
+            Privacy Policy
+          </Link>
+        </div>
 
         {/* Profile Picture Cropper */}
         <ImageCropper
