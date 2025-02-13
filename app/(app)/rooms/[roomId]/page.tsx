@@ -11,7 +11,6 @@ import { use } from "react";
 import Link from "next/link";
 import {
   Tooltip,
-  TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
@@ -110,29 +109,25 @@ export default function Room({
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger>
-                              <motion.span
-                                className={`block w-3 h-3 rounded-full ${
-                                  room.status === "NOT_STARTED"
-                                    ? "bg-orange-400"
-                                    : room.status === "STARTED"
-                                      ? "bg-green-400"
-                                      : "bg-red-400"
-                                }`}
+                              <motion.div
+                                className="flex items-center gap-2 px-3 py-1 shadow-sm bg-white rounded-full"
                                 initial={{ scale: 0 }}
                                 animate={{ scale: 1 }}
                                 transition={{ delay: 0.5, type: "spring" }}
-                              />
+                              >
+                                <span
+                                  className={`block w-2 h-2 rounded-full ${room.status === "NOT_STARTED"
+                                      ? "bg-orange-400"
+                                      : room.status === "STARTED"
+                                        ? "bg-green-400"
+                                        : "bg-red-400"
+                                    }`}
+                                />
+                                <span className="text-sm font-medium ">
+                                  {room.status.replace("_", " ")}
+                                </span>
+                              </motion.div>
                             </TooltipTrigger>
-                            <TooltipContent side="left">
-                              <p>
-                                {room.status === "NOT_STARTED" &&
-                                  "Room has not started yet"}
-                                {room.status === "STARTED" &&
-                                  "Room is currently live"}
-                                {room.status === "COMPLETED" &&
-                                  "Room session has ended"}
-                              </p>
-                            </TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
                       </motion.div>
