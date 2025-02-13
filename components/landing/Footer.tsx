@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { Logo } from "@/components/ui/Logo";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { Instagram } from "lucide-react";
 
 const footerLinks = {
   Product: [
@@ -14,14 +14,17 @@ const footerLinks = {
     { name: "Terms", href: "/terms" },
     { name: "Privacy", href: "/privacy" },
   ],
-}
+};
 
 const socialLinks = [
-  { name: "Instagram", href: "https://instagram.com", icon: "/instagram.png" },
+  {
+    name: "Instagram",
+    href: "https://www.instagram.com/justdateclub/",
+    icon: Instagram,
+  },
 ];
 
 export const Footer = () => {
-
   return (
     <footer className="bg-navy-50 border-t border-navy-100">
       <div className="container mx-auto px-6 py-12">
@@ -32,28 +35,39 @@ export const Footer = () => {
             <div className="max-w-xs mx-auto md:mx-0">
               <Logo size={45} />
               <p className="mt-4 text-navy-600">
-                Connecting visionary founders to build the next generation of world-changing startups.
+                Connecting visionary founders to build the next generation of
+                world-changing startups.
               </p>
               {/* Social Links */}
-              <div className="flex gap-4 mt-6 justify-center md:justify-start">
-                {socialLinks.map((item) => (
-                  <a
+              <motion.div
+                className="flex gap-4 mt-6 justify-center md:justify-start"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+              >
+                {socialLinks.map((item, index) => (
+                  <motion.div
                     key={item.name}
-                    href={item.href}
-                    className="text-navy-500 hover:text-navy-700"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    whileHover={{
+                      scale: 1.2,
+                      rotate: 10,
+                      transition: { type: "spring", stiffness: 300 },
+                    }}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: index * 0.1 }}
                   >
-                    <Image
-                      src={item.icon}
-                      alt={item.name}
-                      width={30}
-                      height={30}
-                      className="hover:opacity-80 transition-opacity"
-                    />
-                  </a>
+                    <Link
+                      href={item.href}
+                      className="text-navy-500 hover:text-navy-700"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <item.icon size={30} />
+                    </Link>
+                  </motion.div>
                 ))}
-              </div>
+              </motion.div>
             </div>
           </div>
 
@@ -62,8 +76,13 @@ export const Footer = () => {
             <div className="flex flex-wrap justify-center md:justify-end gap-8">
               {/* Links Sections */}
               {Object.entries(footerLinks).map(([title, links]) => (
-                <div key={title} className="text-center md:text-right flex-1 min-w-[200px] max-w-[250px]">
-                  <h3 className="font-display font-bold text-navy-800 mb-4">{title}</h3>
+                <div
+                  key={title}
+                  className="text-center md:text-right flex-1 min-w-[200px] max-w-[250px]"
+                >
+                  <h3 className="font-display font-bold text-navy-800 mb-4">
+                    {title}
+                  </h3>
                   <ul className="space-y-3">
                     {links.map((link) => (
                       <li key={link.name}>
@@ -71,7 +90,7 @@ export const Footer = () => {
                           href={link.href}
                           className={cn(
                             "text-navy-600 hover:text-pink-600 transition-colors",
-                            "block w-full text-center md:text-right"
+                            "block w-full text-center md:text-right",
                           )}
                         >
                           {link.name}

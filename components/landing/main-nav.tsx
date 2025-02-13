@@ -39,7 +39,6 @@ const navConfig = {
 export const MainNav = () => {
   const { data: userDetails, isLoading: isUserDetailsLoading } =
     useGetAuthenticatedUser();
-  console.log({ userDetails });
   const isAuthenticated = userDetails?.session;
   const router = useRouter();
   const [isGoogleLoading, setIsGoogleLoading] = useState<boolean>(false);
@@ -61,8 +60,9 @@ export const MainNav = () => {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ""
-            }`,
+          redirectTo: `${window.location.origin}/auth/callback${
+            next ? `?next=${encodeURIComponent(next)}` : ""
+          }`,
         },
       });
 
