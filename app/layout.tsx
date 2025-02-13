@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { ThemeProvider } from "@/lib/ThemeContext";
 import { Toaster } from "@/components/ui/sonner";
 import Script from "next/script";
+import FirebaseProvider from "@/providers/FirebaseProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -52,18 +53,20 @@ export default function RootLayout({
             `}
         </Script>
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${opensans.variable} ${poppins.variable} antialiased`}
-      >
-        <ThemeProvider>
-          <Suspense>
-            <QueryClientProvider>
-              {children}
-              <Toaster position="top-center" richColors />
-            </QueryClientProvider>
-          </Suspense>
-        </ThemeProvider>
-      </body>
+      <FirebaseProvider>
+        <body
+          className={`${geistSans.variable} ${geistMono.variable} ${opensans.variable} ${poppins.variable} antialiased`}
+        >
+          <ThemeProvider>
+            <Suspense>
+              <QueryClientProvider>
+                {children}
+                <Toaster position="top-center" richColors />
+              </QueryClientProvider>
+            </Suspense>
+          </ThemeProvider>
+        </body>
+      </FirebaseProvider>
     </html>
   );
 }
