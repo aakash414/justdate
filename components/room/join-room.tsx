@@ -60,14 +60,19 @@ export const JoinRoom = () => {
           Join Room
         </Button>
       </DialogTrigger>
-      <DialogContent className="w-[95vw] max-w-2xl h-[50vh] max-h-[800px] p-0 flex flex-col">
+      <DialogContent className="w-[95vw] max-w-2xl h-[50vh] md:h-[35vh] max-h-[800px] p-0 flex flex-col">
         <div className="px-6 py-4 border-b">
           <DialogHeader>
-            <DialogTitle className="text-xl font-semibold">Join Room</DialogTitle>
+            <DialogTitle className="text-xl font-semibold">
+              Join Room
+            </DialogTitle>
           </DialogHeader>
         </div>
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full">
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="flex flex-col h-full"
+        >
           <div className="flex-1 overflow-y-auto px-6 py-4">
             {/* Invite Code Section */}
             <div className="space-y-2">
@@ -103,9 +108,8 @@ export const JoinRoom = () => {
                     className="text-purple-600 hover:text-purple-800 underline"
                   >
                     Terms and Conditions
-                  </Link>
-                  {" "}
-                  and {" "}
+                  </Link>{" "}
+                  and{" "}
                   <Link
                     href="/privacy"
                     target="_blank"
@@ -113,8 +117,7 @@ export const JoinRoom = () => {
                     className="text-purple-600 hover:text-purple-800 underline"
                   >
                     Privacy Policy
-                  </Link>
-                  {" "}
+                  </Link>{" "}
                   of JustDate
                 </Label>
               </div>
